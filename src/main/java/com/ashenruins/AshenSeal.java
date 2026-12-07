@@ -13,14 +13,21 @@ public final class AshenSeal extends Item {
     @Override public InteractionResult useOn(UseOnContext context) {
         var level = context.getLevel(); var player = context.getPlayer();
         BlockPos altar = context.getClickedPos();
-        if (!level.getBlockState(altar).is(Blocks.CRYING_OBSIDIAN)) return InteractionResult.PASS;
+        if (!level.getBlockState(altar).is(AshenRuins.ALTAR.get())) {
+            if (!level.isClientSide && player != null) player.displayClientMessage(Component.translatable("message.ashenruins.altar"), true);
+            return InteractionResult.PASS;
+        }
         if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
         if (!server.dimension().equals(net.minecraft.world.level.Level.NETHER)) {
             if (player != null) player.displayClientMessage(Component.translatable("message.ashenruins.nether"), true);
             return InteractionResult.FAIL;
         }
         if (player instanceof net.minecraft.server.level.ServerPlayer sp && !sp.getAbilities().instabuild) {
-            for (String id : new String[]{"end/kill_dragon", "nether/summon_wither", "nether/create_beacon"}) {
+            if (sp.getStats().getValue(net.minecraft.stats.Stats.ENTITY_KILLED.get(net.minecraft.world.entity.EntityType.WITHER)) <= 0) {
+                sp.displayClientMessage(Component.translatable("message.ashenruins.wither"), true);
+                return InteractionResult.FAIL;
+            }
+            for (String id : new String[]{"end/kill_dragon"}) {
                 var advancement = server.getServer().getAdvancements().get(net.minecraft.resources.ResourceLocation.withDefaultNamespace(id));
                 if (advancement == null || !sp.getAdvancements().getOrStartProgress(advancement).isDone()) {
                     sp.displayClientMessage(Component.translatable("message.ashenruins.progression"), true);

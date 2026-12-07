@@ -18,10 +18,12 @@ jobs:
           gradle-version: '8.12.1'
       - name: Generate original textures
         run: python3 tools/generate_textures.py
+      - name: Generate arena structure
+        run: python3 tools/generate_arena.py
       - name: Compile mod
         run: gradle --no-daemon build
       - uses: actions/upload-artifact@v4
         with:
           name: Ashen-Ruins-NeoForge-1.21.1
-          path: build/libs/ashen-ruins-neoforge-1.21.1-2.0.0.jar
+          path: build/libs/ashen-ruins-neoforge-1.21.1-2.1.0.jar
           if-no-files-found: error

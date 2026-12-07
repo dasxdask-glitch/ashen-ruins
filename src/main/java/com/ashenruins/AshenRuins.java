@@ -13,6 +13,9 @@ import net.neoforged.neoforge.registries.*;
 public final class AshenRuins {
     public static final String ID = "ashenruins";
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, ID);
+    private static final DeferredRegister<net.minecraft.world.level.block.Block> BLOCKS = DeferredRegister.create(Registries.BLOCK, ID);
+    public static final DeferredHolder<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.Block> ALTAR = BLOCKS.register("sovereign_altar",
+        () -> new net.minecraft.world.level.block.Block(net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.CRYING_OBSIDIAN).strength(-1.0F, 3600000.0F).lightLevel(state -> 12)));
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, ID);
     public static final DeferredHolder<EntityType<?>, EntityType<Sovereign>> SOVEREIGN = ENTITIES.register("ashen_sovereign",
             () -> EntityType.Builder.<Sovereign>of(Sovereign::new, MobCategory.MONSTER)
@@ -23,7 +26,7 @@ public final class AshenRuins {
     public static final DeferredHolder<Item, Item> SPEAR = ITEMS.register("sovereign_spear", () -> new SovereignSpear(new Item.Properties().rarity(Rarity.EPIC).fireResistant().attributes(SovereignSpear.attributes())));
     public static final DeferredHolder<Item, Item> EGG = ITEMS.register("ashen_sovereign_spawn_egg", () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(SOVEREIGN, 0x29232D, 0xFF992D, new Item.Properties()));
     public AshenRuins(IEventBus bus) {
-        ENTITIES.register(bus); ITEMS.register(bus);
+        BLOCKS.register(bus); ENTITIES.register(bus); ITEMS.register(bus);
         bus.addListener(this::attributes); bus.addListener(this::creative);
     }
     private void attributes(EntityAttributeCreationEvent event) { event.put(SOVEREIGN.get(), Sovereign.attributes().build()); }
