@@ -22,6 +22,10 @@ public final class VictoryReward {
         BlockPos center = altar.above();
         var rng = level.getRandom();
         List<ItemStack> loot = new ArrayList<>();
+        loot.add(new ItemStack(AshenRuins.SPEAR.get()));
+        loot.add(new ItemStack(AshenRuins.HEART.get()));
+        loot.add(new ItemStack(Items.NETHERITE_SCRAP,2+rng.nextInt(3)));
+        loot.add(new ItemStack(Items.EXPERIENCE_BOTTLE,22));
         loot.add(new ItemStack(Items.NETHERITE_INGOT, 1 + rng.nextInt(2)));
         loot.add(new ItemStack(Items.DIAMOND, 6 + rng.nextInt(7)));
         loot.add(new ItemStack(Items.ANCIENT_DEBRIS, 2 + rng.nextInt(3)));
@@ -36,10 +40,10 @@ public final class VictoryReward {
         BlockPos rewardPos = null;
         // Prefer the exact center. If blocked, choose another clear floor-level
         // location within three blocks of the altar; never overwrite a chest or build.
-        for (int radius=0; radius<=3 && rewardPos==null; radius++) {
+        for (int radius=0; radius<=22 && rewardPos==null; radius++) {
             for (int dx=-radius; dx<=radius && rewardPos==null; dx++) {
                 for (int dz=-radius; dz<=radius; dz++) {
-                    if (Math.max(Math.abs(dx),Math.abs(dz))!=radius) continue;
+                    if (Math.max(Math.abs(dx),Math.abs(dz))!=radius || Math.abs(dx)+Math.abs(dz)>38) continue;
                     BlockPos p=center.offset(dx,0,dz);
                     if (level.getBlockState(p).isAir() && level.getBlockState(p.above()).isAir()
                         && level.getBlockState(p.below()).isFaceSturdy(level,p.below(),net.minecraft.core.Direction.UP)) {
@@ -57,18 +61,26 @@ public final class VictoryReward {
                 }
             }
         }
-        // A completely obstructed altar must not destroy player blocks or lose rewards.
-        boolean chestCreated=rewardPos!=null;
-        if (!chestCreated) {
-            rewardPos=center;
-            while (!level.getBlockState(rewardPos).isAir() && rewardPos.getY()<level.getMaxBuildHeight()-2)
-                rewardPos=rewardPos.above();
-            for(ItemStack stack:loot) {
-                ItemEntity item=new ItemEntity(level,rewardPos.getX()+.5,rewardPos.getY()+.25,rewardPos.getZ()+.5,stack);
-                item.setDefaultPickUpDelay();
-                level.addFreshEntity(item);
-            }
+        if(rewardPos==null) {
+            for(int dy=1;dy<=14 && rewardPos==null;dy++)
+                for(int dx=-22;dx<=22 && rewardPos==null;dx++)
+                    for(int dz=-22;dz<=22;dz++) {
+                        if(Math.abs(dx)+Math.abs(dz)>38) continue;
+                        BlockPos p=center.offset(dx,dy,dz);
+                        if(level.getBlockState(p).isAir()&&level.getBlockState(p.above()).isAir()
+                            && level.setBlock(p,Blocks.CHEST.defaultBlockState(),3)
+                            && level.getBlockEntity(p) instanceof ChestBlockEntity chest) {
+                            for(int i=0;i<loot.size();i++) chest.setItem(i,loot.get(i));
+                            chest.setChanged();rewardPos=p;break;
+                        }
+                    }
         }
+        if(rewardPos==null) {
+            for(var player:level.players()) if(player.blockPosition().distSqr(altar)<64*64)
+                player.displayClientMessage(Component.translatable("message.ashenruins.reward_blocked"),false);
+            return;
+        }
+        boolean chestCreated=true;
         level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING,rewardPos.getX()+.5,rewardPos.getY()+.8,rewardPos.getZ()+.5,100,.7,.8,.7,.12);
         level.playSound(null,rewardPos,SoundEvents.PLAYER_LEVELUP,SoundSource.BLOCKS,1F,.9F);
         for (var player:level.players()) {

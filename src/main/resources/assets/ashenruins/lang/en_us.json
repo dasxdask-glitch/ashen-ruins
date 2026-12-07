@@ -16,9 +16,9 @@
   "message.ashenruins.wither": "You must defeat the Wither yourself before awakening the Sovereign.",
   "container.ashenruins.victory": "Sovereign's Treasure",
   "message.ashenruins.victory": "The Ashen Sovereign has fallen! A treasure chest has appeared at the arena altar.",
-  "message.ashenruins.reward_dropped": "The Sovereign has fallen! The altar is obstructed, so your bonus treasure has been dropped above it.",
   "message.ashenruins.claim_reward": "Claim the previous victory chest and remove it before summoning again.",
   "phase.ashenruins.1": "Gilded Sentinel",
   "phase.ashenruins.2": "Infernal Wrath",
-  "phase.ashenruins.3": "Soulfire Ascendant"
+  "phase.ashenruins.3": "Soulfire Ascendant",
+  "message.ashenruins.reward_blocked": "The arena is completely obstructed. No safe treasure chest location was available."
 }

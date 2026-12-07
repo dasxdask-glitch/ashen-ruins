@@ -55,16 +55,29 @@ for phase,hot in enumerate([(255,149,35),(255,70,23),(59,209,255)],1):
                         put(p,w,h,fx+xx,fy+yy,(*c,255))
     png(ROOT/"entity"/("sovereign_%d.png"%phase),w,h,p)
     png(ROOT/"entity"/("sovereign_glow_%d.png"%phase),w,h,glow)
+# Distinct 32px seal and molten heart icons.
 for name in ("ashen_seal","sovereign_heart"):
-    p=canvas(16,16)
-    for y in range(1,15):
-        for x in range(1,15):
-            d=abs(x-7.5)+abs(y-7.5)
-            if d<8:
-                c=(46,34,49,255) if d>5 else (180,82,24,255) if d>3 else (255,187,49,255)
-                if name=="sovereign_heart" and d<4: c=(255,76,34,255)
-                put(p,16,16,x,y,c)
-    png(ROOT/"item"/(name+".png"),16,16,p)
+    p=canvas(32,32)
+    for y in range(32):
+        for x in range(32):
+            dx=x-15.5; dy=y-15.5
+            if name=="ashen_seal":
+                d=max(abs(dx),abs(dy), (abs(dx)+abs(dy))*.70)
+                if d>13: continue
+                c=(36,25,42,255) if d>11 else (211,143,54,255) if d>9 else (64,48,69,255)
+                if d<7 and (abs(dx)<1.5 or abs(dy+abs(dx)-3)<1.2 or abs(dy-abs(dx)+3)<1.2): c=(255,146,40,255)
+                if 8<d<11 and (x+y)%5==0: c=(255,215,112,255)
+            else:
+                q=(dx/12)**2+((dy+3)/10)**2
+                top=((dx-5)/7)**2+((dy+5)/7)**2<1 or ((dx+5)/7)**2+((dy+5)/7)**2<1
+                lower=dy>=-4 and abs(dx)<(13-dy*.7) and dy<12
+                if not(top or lower): continue
+                edge=abs(dx)>10-dy*.4 or dy>9
+                c=(52,31,44,255) if edge else (142,38,47,255)
+                if abs(dx)<5 and -5<dy<7: c=(245,91,29,255)
+                if abs(dx-(int(dy)//3)%3)<1.4 and -8<dy<8: c=(255,214,105,255)
+            put(p,32,32,x,y,c)
+    png(ROOT/"item"/(name+".png"),32,32,p)
 
 p=canvas(64,64)
 # diagonal ornate spear item: dark shaft, gilded collars, glowing three-prong head
