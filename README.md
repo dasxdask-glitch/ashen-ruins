@@ -1,4 +1,4 @@
-# Ashen Ruins 2.3 — Soulfire Ascendant
+# Ashen Ruins 2.4 — Sovereign Theme
 Minecraft Java 1.21.1 / NeoForge 21.1.172+ / Java 21. Original Cataclysm-inspired boss, no dependency.
 ## Survival
 Defeat the dragon and kill the Wither yourself (checked using the player's saved Wither kill statistic). Craft an Ashen Seal:
@@ -16,5 +16,7 @@ Sovereign Spear (12 base attack damage including player base, extended reach); r
 The boss summoned with an Ashen Seal remembers its altar across world saves. On death, with mob loot enabled, a treasure chest appears directly above that altar, even if the boss moved away. It contains 1–2 netherite ingots, 6–12 diamonds, 2–4 ancient debris, 12–24 gold ingots, a netherite upgrade template, 2–4 golden apples, 16–32 experience bottles, 4–8 blaze rods and 8–16 gilded blackstone, plus independent 25% enchanted golden apple and 15% four-scrap chances. Normal spear and heart drops are unchanged. Each ritual boss awards one chest. If the exact center is blocked, the reward uses a clear nearby spot, or drops items above the altar if no spot is available. Claim and remove the previous chest before summoning again. Command/spawn egg bosses do not have a bound altar and do not generate this chest.
 ## Custom spear artwork
 Upload a transparent square PNG named `sovereign_spear.png` into `custom_textures/` to replace the item artwork automatically at build time. Recommended 64x64, handle bottom-left, tip top-right. The boss model uses a separate texture atlas.
+## Optional boss music
+See `custom_music/README.md` for a local resource-pack template. No track is bundled. Music plays on clients while a living boss is within 48 blocks, loops and stops after the encounter; it uses the Music slider. Supply a recording you have permission to use.
 ## Build
-Actions > Build Ashen Ruins JAR > Artifacts. Extract the 2.3.0 jar. Local: Java 21, Gradle 8.12.1, Python 3; run python3 tools/generate_textures.py and python3 tools/generate_arena.py, then gradle build. Concept artwork is a visual reference, not the exact in-game model. Version 2.3 has not been playtested.
+Actions > Build Ashen Ruins JAR > Artifacts. Extract the 2.4.0 jar. Local: Java 21, Gradle 8.12.1, Python 3; run python3 tools/generate_textures.py and python3 tools/generate_arena.py, then gradle build. Concept artwork is a visual reference, not the exact in-game model. Version 2.4 has not been playtested.

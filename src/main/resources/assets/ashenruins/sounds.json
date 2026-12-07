@@ -1,0 +1,10 @@
+{
+  "sovereign_theme": {
+    "sounds": [
+      {
+        "name": "ashenruins:music/sovereign_theme",
+        "stream": true
+      }
+    ]
+  }
+}

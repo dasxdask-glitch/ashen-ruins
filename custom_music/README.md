@@ -1,0 +1,3 @@
+# Optional boss soundtrack
+Requested reference: https://www.youtube.com/watch?v=vlJAI62gFYU
+The audio is not bundled. Use only a legally obtained recording that you have permission to use. The mod does not stream YouTube. For private local playback, place an Ogg Vorbis recording at `assets/ashenruins/sounds/music/sovereign_theme.ogg` in a Minecraft 1.21.1 resource pack. Enable the pack on the client. A nearby living Ashen Sovereign triggers looped music; death, leaving range or disconnecting stops the theme. Music volume controls it. Each multiplayer client can use its own local resource pack.
