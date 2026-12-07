@@ -1,4 +1,4 @@
-# Ashen Ruins 2.4 — Sovereign Theme
+# Ashen Ruins 2.4.1 — Arena generation fix
 Minecraft Java 1.21.1 / NeoForge 21.1.172+ / Java 21. Original Cataclysm-inspired boss, no dependency.
 ## Survival
 Defeat the dragon and kill the Wither yourself (checked using the player's saved Wither kill statistic). Craft an Ashen Seal:
@@ -19,4 +19,7 @@ Upload a transparent square PNG named `sovereign_spear.png` into `custom_texture
 ## Optional boss music
 See `custom_music/README.md` for a local resource-pack template. No track is bundled. Music plays on clients while a living boss is within 48 blocks, loops and stops after the encounter; it uses the Music slider. Supply a recording you have permission to use.
 ## Build
-Actions > Build Ashen Ruins JAR > Artifacts. Extract the 2.4.0 jar. Local: Java 21, Gradle 8.12.1, Python 3; run python3 tools/generate_textures.py and python3 tools/generate_arena.py, then gradle build. Concept artwork is a visual reference, not the exact in-game model. Version 2.4 has not been playtested.
+Actions > Build Ashen Ruins JAR > Artifacts. Extract the 2.4.1 jar. Local: Java 21, Gradle 8.12.1, Python 3; run python3 tools/generate_textures.py and python3 tools/generate_arena.py, then gradle build. Concept artwork is a visual reference, not the exact in-game model. Version 2.4.1 has not been playtested.
+
+## Arena generation troubleshooting
+Version 2.4.1 sets jigsaw depth to 1 (the template has no child connectors), and reduces random-spread spacing from 32 to 24 chunks, with separation 8. Try in a new world with Generate Structures enabled, or explore new Nether chunks in an existing world. Use `/locate structure ashenruins:cinder_colosseum` in the Nether. In a disposable test world, `/place template ashenruins:cinder_colosseum ~ ~ ~` directly places the 47x18x47 template; this overwrites blocks in its footprint. The arena template includes the central altar but no boss.
