@@ -1,0 +1,10 @@
+{
+  "entity.ashenruins.ashen_sovereign": "The Ashen Sovereign",
+  "item.ashenruins.ashen_seal": "Ashen Seal",
+  "item.ashenruins.sovereign_heart": "Sovereign Heart",
+  "item.ashenruins.ashen_sovereign_spawn_egg": "Ashen Sovereign Spawn Egg",
+  "boss.ashenruins.phase": "%s — Phase %s",
+  "message.ashenruins.peaceful": "The Sovereign cannot awaken in Peaceful.",
+  "message.ashenruins.existing": "A Sovereign already prowls nearby.",
+  "message.ashenruins.space": "The Sovereign needs a clear space to awaken."
+}

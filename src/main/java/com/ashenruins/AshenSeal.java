@@ -1,0 +1,36 @@
+package com.ashenruins;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+public final class AshenSeal extends Item {
+    public AshenSeal(Properties properties) { super(properties); }
+    @Override public InteractionResult useOn(UseOnContext context) {
+        var level = context.getLevel(); var player = context.getPlayer();
+        BlockPos altar = context.getClickedPos();
+        if (!level.getBlockState(altar).is(Blocks.CRYING_OBSIDIAN)) return InteractionResult.PASS;
+        if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
+        if (server.getDifficulty() == Difficulty.PEACEFUL) {
+            if (player != null) player.displayClientMessage(Component.translatable("message.ashenruins.peaceful"), true);
+            return InteractionResult.FAIL;
+        }
+        if (!server.getEntitiesOfClass(Sovereign.class, new AABB(altar).inflate(48), Sovereign::isAlive).isEmpty()) {
+            if (player != null) player.displayClientMessage(Component.translatable("message.ashenruins.existing"), true);
+            return InteractionResult.FAIL;
+        }
+        Sovereign boss = AshenRuins.SOVEREIGN.get().create(server);
+        if (boss == null) return InteractionResult.FAIL;
+        boss.moveTo(altar.getX()+0.5, altar.getY()+1, altar.getZ()+0.5, 0, 0);
+        if (!server.noCollision(boss) || !server.addFreshEntity(boss)) {
+            if (player != null) player.displayClientMessage(Component.translatable("message.ashenruins.space"), true);
+            return InteractionResult.FAIL;
+        }
+        if (player == null || !player.getAbilities().instabuild) context.getItemInHand().shrink(1);
+        return InteractionResult.CONSUME;
+    }
+}
