@@ -1,4 +1,4 @@
-# Ashen Ruins 2.1 — Cinder Colosseum
+# Ashen Ruins 2.2 — Sovereign's Treasure
 Minecraft Java 1.21.1 / NeoForge 21.1.172+ / Java 21. Original Cataclysm-inspired boss, no dependency.
 ## Survival
 Defeat the dragon and kill the Wither yourself (checked using the player's saved Wither kill statistic). Craft an Ashen Seal:
@@ -11,6 +11,8 @@ Find a Cinder Colosseum in newly generated Nether chunks. The structure is 47 ×
 ## Boss
 500 HP, 18 armor, three phases. Armored crown, gilded layered plate, red cape, shield and modeled three-prong spear; orange/red/blue phase textures. Attacks: slam, rings, directional burst, multi-hit spear combo, targeted eruption, charge, directional guard and counter, transition pulse.
 ## Drop
-Sovereign Spear (12 base attack damage including player base, extended reach); right-click Flame Wave, sprint + right-click Infernal Dash, sneak + right-click Cleave, sneak + aim down + right-click Eruption. Shared cooldown. Attacks target hostile mobs. The heart and scraps still drop.
+Sovereign Spear (12 base attack damage including player base, extended reach); right-click Infernal Dash (5-second cooldown), the only special ability. It propels the player forward and damages and ignites hostile mobs ahead. The heart and scraps still drop.
+## Victory chest
+The boss summoned with an Ashen Seal remembers its altar across world saves. On death, with mob loot enabled, a named Sovereign's Treasure chest appears directly above that altar, even if the boss moved away. It contains 1–2 netherite ingots, 6–12 diamonds, 2–4 ancient debris, 12–24 gold ingots, a netherite upgrade template, 2–4 golden apples, 16–32 experience bottles, 4–8 blaze rods and 8–16 gilded blackstone, plus independent 25% enchanted golden apple and 15% four-scrap chances. Normal spear and heart drops are unchanged. Each ritual boss awards one chest. If the exact center is blocked, the reward uses a clear nearby spot, or drops items above the altar if no spot is available. Claim and remove the previous chest before summoning again. Command/spawn egg bosses do not have a bound altar and do not generate this chest.
 ## Build
-Actions > Build Ashen Ruins JAR > Artifacts. Extract the 2.1.0 jar. Local: Java 21, Gradle 8.12.1, Python 3; run python3 tools/generate_textures.py and python3 tools/generate_arena.py, then gradle build. Concept artwork is a visual reference, not the exact in-game model. Version 2.1 has not been playtested.
+Actions > Build Ashen Ruins JAR > Artifacts. Extract the 2.2.0 jar. Local: Java 21, Gradle 8.12.1, Python 3; run python3 tools/generate_textures.py and python3 tools/generate_arena.py, then gradle build. Concept artwork is a visual reference, not the exact in-game model. Version 2.2 has not been playtested.

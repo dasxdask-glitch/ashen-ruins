@@ -23,6 +23,9 @@ public final class Sovereign extends Monster {
     private static final EntityDataAccessor<Integer> ATTACK = SynchedEntityData.defineId(Sovereign.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> FRAME = SynchedEntityData.defineId(Sovereign.class, EntityDataSerializers.INT);
     private final ServerBossEvent bar = new ServerBossEvent(Component.translatable("entity.ashenruins.ashen_sovereign"), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS);
+    private net.minecraft.core.BlockPos arenaAltar;
+    private boolean victoryRewardCreated;
+    public void bindArena(net.minecraft.core.BlockPos pos) { arenaAltar = pos.immutable(); }
     private int cooldown = 45;
     private int lastAttack;
     private Vec3 eruptionCenter = Vec3.ZERO;
@@ -53,9 +56,22 @@ public final class Sovereign extends Monster {
     @Override public void stopSeenByPlayer(ServerPlayer player) { super.stopSeenByPlayer(player); bar.removePlayer(player); }
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag); tag.putInt("AshenPhase", phase());
+        if (arenaAltar != null) tag.putLong("ArenaAltar", arenaAltar.asLong());
+        tag.putBoolean("VictoryRewardCreated", victoryRewardCreated);
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag); entityData.set(PHASE, Math.max(1, Math.min(3, tag.getInt("AshenPhase"))));
+        arenaAltar = tag.contains("ArenaAltar") ? net.minecraft.core.BlockPos.of(tag.getLong("ArenaAltar")) : null;
+        victoryRewardCreated = tag.getBoolean("VictoryRewardCreated");
+    }
+    @Override protected void tickDeath() {
+        if (!victoryRewardCreated && arenaAltar != null && level() instanceof ServerLevel server) {
+            victoryRewardCreated = true;
+            if (server.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBLOOT))
+                VictoryReward.create(server, arenaAltar);
+            bar.removeAllPlayers();
+        }
+        super.tickDeath();
     }
     @Override protected void customServerAiStep() {
         super.customServerAiStep();

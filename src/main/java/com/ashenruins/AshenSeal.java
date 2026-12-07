@@ -43,8 +43,13 @@ public final class AshenSeal extends Item {
             if (player != null) player.displayClientMessage(Component.translatable("message.ashenruins.existing"), true);
             return InteractionResult.FAIL;
         }
+        if (server.getBlockState(altar.above()).is(Blocks.CHEST)) {
+            if (player != null) player.displayClientMessage(Component.translatable("message.ashenruins.claim_reward"), true);
+            return InteractionResult.FAIL;
+        }
         Sovereign boss = AshenRuins.SOVEREIGN.get().create(server);
         if (boss == null) return InteractionResult.FAIL;
+        boss.bindArena(altar);
         boss.moveTo(altar.getX()+0.5, altar.getY()+1, altar.getZ()+0.5, 0, 0);
         if (!server.noCollision(boss) || !server.addFreshEntity(boss)) {
             if (player != null) player.displayClientMessage(Component.translatable("message.ashenruins.space"), true);
