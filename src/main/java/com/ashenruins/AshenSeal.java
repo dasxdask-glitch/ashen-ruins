@@ -15,6 +15,19 @@ public final class AshenSeal extends Item {
         BlockPos altar = context.getClickedPos();
         if (!level.getBlockState(altar).is(Blocks.CRYING_OBSIDIAN)) return InteractionResult.PASS;
         if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
+        if (!server.dimension().equals(net.minecraft.world.level.Level.NETHER)) {
+            if (player != null) player.displayClientMessage(Component.translatable("message.ashenruins.nether"), true);
+            return InteractionResult.FAIL;
+        }
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp && !sp.getAbilities().instabuild) {
+            for (String id : new String[]{"end/kill_dragon", "nether/summon_wither", "nether/create_beacon"}) {
+                var advancement = server.getServer().getAdvancements().get(net.minecraft.resources.ResourceLocation.withDefaultNamespace(id));
+                if (advancement == null || !sp.getAdvancements().getOrStartProgress(advancement).isDone()) {
+                    sp.displayClientMessage(Component.translatable("message.ashenruins.progression"), true);
+                    return InteractionResult.FAIL;
+                }
+            }
+        }
         if (server.getDifficulty() == Difficulty.PEACEFUL) {
             if (player != null) player.displayClientMessage(Component.translatable("message.ashenruins.peaceful"), true);
             return InteractionResult.FAIL;

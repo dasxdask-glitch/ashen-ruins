@@ -18,13 +18,14 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.nbt.CompoundTag;
 
 public final class Sovereign extends Monster {
-    public static final int IDLE=0, SLAM=1, RINGS=2, BURST=3, TRANSITION=4;
+    public static final int IDLE=0, SLAM=1, RINGS=2, BURST=3, TRANSITION=4, COMBO=5, ERUPTION=6, DASH=7, GUARD=8;
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(Sovereign.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ATTACK = SynchedEntityData.defineId(Sovereign.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> FRAME = SynchedEntityData.defineId(Sovereign.class, EntityDataSerializers.INT);
     private final ServerBossEvent bar = new ServerBossEvent(Component.translatable("entity.ashenruins.ashen_sovereign"), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS);
     private int cooldown = 45;
     private int lastAttack;
+    private Vec3 eruptionCenter = Vec3.ZERO;
     private Vec3 direction = new Vec3(0,0,1);
 
     public Sovereign(EntityType<? extends Monster> type, Level level) {
@@ -70,7 +71,7 @@ public final class Sovereign extends Monster {
         }
         if (attack() != IDLE) {
             getNavigation().stop();
-            if (attack() == BURST) {
+            if (attack() == BURST || attack() == COMBO || attack() == DASH || attack() == GUARD) {
                 float yaw = (float)(Math.atan2(-direction.x, direction.z) * 180 / Math.PI);
                 setYRot(yaw); setYHeadRot(yaw); yBodyRot = yaw;
             }
@@ -87,17 +88,17 @@ public final class Sovereign extends Monster {
             if (tickCount % 8 == 0) getNavigation().moveTo(target, 1.0 + (phase()-1)*.15);
         } else getNavigation().stop();
         if (cooldown > 0 || distance > 18 || !hasLineOfSight(target)) return;
-        int next;
-        if (distance > 8) next = BURST;
-        else if (phase() > 1 && lastAttack != RINGS && random.nextBoolean()) next = RINGS;
-        else if (distance < 7 && lastAttack != SLAM) next = SLAM;
-        else next = phase() > 1 ? RINGS : BURST;
+        int[] choices = distance > 9 ? (phase()==1?new int[]{BURST,DASH}:new int[]{BURST,DASH,ERUPTION}) :
+                phase()==1?new int[]{COMBO,SLAM,GUARD,DASH}:phase()==2?new int[]{COMBO,RINGS,ERUPTION,GUARD,DASH,SLAM}:new int[]{COMBO,RINGS,ERUPTION,DASH,SLAM,BURST};
+        int next=choices[random.nextInt(choices.length)];
+        if(next==lastAttack) next=choices[(java.util.stream.IntStream.range(0,choices.length).filter(i->choices[i]==lastAttack).findFirst().orElse(0)+1)%choices.length];
         begin(next, target);
     }
     private void begin(int attack, LivingEntity target) {
         entityData.set(ATTACK, attack); entityData.set(FRAME, 0); getNavigation().stop();
         if (attack != TRANSITION) lastAttack = attack;
         if (target != null) {
+            eruptionCenter=target.position();
             Vec3 delta = new Vec3(target.getX()-getX(), 0, target.getZ()-getZ());
             if (delta.lengthSqr() > .001) direction=delta.normalize();
         }
@@ -136,6 +137,38 @@ public final class Sovereign extends Monster {
                 }
                 if (t >= 48) finish();
             }
+            case COMBO -> {
+                if(t<=16 && t%3==0 || t>=24 && t<=34 && t%3==0) arc(server,7,ParticleTypes.FLAME);
+                if(t==17 || t==35 || (phase()==3 && t==53)) { arc(server,7,ParticleTypes.LAVA); impact(); hitArc(7,11+phase()*3,.25); }
+                if(phase()==3 && t>=40 && t<53 && t%3==0) arc(server,7,ParticleTypes.SOUL_FIRE_FLAME);
+                if(t >= (phase()==3?70:52)) finish();
+            }
+            case ERUPTION -> {
+                if(t<=32 && t%4==0) circle(server,eruptionCenter.x,eruptionCenter.y,eruptionCenter.z,4,ParticleTypes.SOUL_FIRE_FLAME);
+                if(t==33) {
+                    impact();
+                    for(int i=0;i<90;i++) { double a=i*Math.PI*2/90; double d=(i%5)*.8;
+                        server.sendParticles(ParticleTypes.LAVA,eruptionCenter.x+Math.cos(a)*d,eruptionCenter.y+(i%6)*.65,eruptionCenter.z+Math.sin(a)*d,1,0,0,0,0);
+                    }
+                    for(Player p:players(26)) if(p.position().distanceTo(eruptionCenter)<4.5 && p.hurt(damageSources().mobAttack(this),18+phase()*3)) p.push(0,.8,0);
+                }
+                if(t>=55) finish();
+            }
+            case DASH -> {
+                if(t<=20 && t%4==0) beam(server,ParticleTypes.FLAME);
+                if(t>=21 && t<=29) {
+                    setDeltaMovement(direction.scale(.7+phase()*.1).add(0,getDeltaMovement().y,0));
+                    server.sendParticles(ParticleTypes.FLAME,getX(),getY()+1,getZ(),24,.7,.5,.7,.03);
+                    if(t==23 || t==29) hitCircle(3.5,0,14+phase()*2,true);
+                }
+                if(t==30) { setDeltaMovement(0,getDeltaMovement().y,0); impact(); hitCircle(5,0,12,true); }
+                if(t>=48) finish();
+            }
+            case GUARD -> {
+                if(t<=30 && t%5==0) circle(server,getX(),getY(),getZ(),2.8,ParticleTypes.SMOKE);
+                if(t==31) { impact(); arc(server,7,ParticleTypes.FLAME); hitArc(7,17+phase()*2,.1); }
+                if(t>=50) finish();
+            }
             case TRANSITION -> {
                 if (t%4==0) circle(server,getX(),getY(),getZ(),2.5+t*.09,ParticleTypes.SOUL_FIRE_FLAME);
                 if (t==38) { impact(); hitCircle(6,0,12,true); }
@@ -162,6 +195,27 @@ public final class Sovereign extends Monster {
         for(int i=1;i<=36;i++) for(int edge=-1;edge<=1;edge++) {
             double d=i*.5, w=edge*1.8;
             server.sendParticles(particle,getX()+direction.x*d-direction.z*w,getY()+.4,getZ()+direction.z*d+direction.x*w,1,0,0,0,0);
+        }
+    }
+    @Override public boolean hurt(net.minecraft.world.damagesource.DamageSource source,float amount) {
+        if(attack()==GUARD && frame()<30 && source.getEntity()!=null) {
+            Vec3 v=source.getEntity().position().subtract(position());
+            if(v.x*direction.x+v.z*direction.z>0) amount*=.25F;
+        }
+        return super.hurt(source,amount);
+    }
+    private void arc(ServerLevel server,double radius,ParticleOptions type) {
+        double heading=Math.atan2(direction.z,direction.x);
+        for(int i=0;i<48;i++) {
+            double a=heading+(i-23.5)*.045;
+            server.sendParticles(type,getX()+Math.cos(a)*radius,getY()+.35,getZ()+Math.sin(a)*radius,1,0,0,0,0);
+        }
+    }
+    private void hitArc(double radius,float damage,double dot) {
+        for(Player p:players(radius)) {
+            Vec3 v=p.position().subtract(position()); double d=Math.hypot(v.x,v.z);
+            if(d>.01 && d<=radius && Math.abs(v.y)<3 && (v.x*direction.x+v.z*direction.z)/d>=dot && hasLineOfSight(p))
+                if(p.hurt(damageSources().mobAttack(this),damage)) p.igniteForSeconds(3);
         }
     }
     private void impact() { playSound(SoundEvents.GENERIC_EXPLODE.value(), 1.5F, .65F); }

@@ -2,16 +2,22 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "MBM",
-    "BOB",
-    "MBM"
+    "DBD",
+    "BSB",
+    "NON"
   ],
   "key": {
-    "M": {
-      "item": "minecraft:magma_cream"
+    "D": {
+      "item": "minecraft:dragon_breath"
     },
     "B": {
       "item": "minecraft:blaze_rod"
+    },
+    "S": {
+      "item": "minecraft:nether_star"
+    },
+    "N": {
+      "item": "minecraft:netherite_scrap"
     },
     "O": {
       "item": "minecraft:crying_obsidian"

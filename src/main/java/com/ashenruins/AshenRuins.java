@@ -20,6 +20,7 @@ public final class AshenRuins {
                     .updateInterval(1).build(ID + ":ashen_sovereign"));
     public static final DeferredHolder<Item, Item> SEAL = ITEMS.register("ashen_seal", () -> new AshenSeal(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
     public static final DeferredHolder<Item, Item> HEART = ITEMS.register("sovereign_heart", () -> new SovereignHeart(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
+    public static final DeferredHolder<Item, Item> SPEAR = ITEMS.register("sovereign_spear", () -> new SovereignSpear(new Item.Properties().rarity(Rarity.EPIC).fireResistant().attributes(SovereignSpear.attributes())));
     public static final DeferredHolder<Item, Item> EGG = ITEMS.register("ashen_sovereign_spawn_egg", () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(SOVEREIGN, 0x29232D, 0xFF992D, new Item.Properties()));
     public AshenRuins(IEventBus bus) {
         ENTITIES.register(bus); ITEMS.register(bus);
@@ -28,6 +29,7 @@ public final class AshenRuins {
     private void attributes(EntityAttributeCreationEvent event) { event.put(SOVEREIGN.get(), Sovereign.attributes().build()); }
     private void creative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) { event.accept(SEAL.get()); event.accept(HEART.get()); }
+        if (event.getTabKey() == CreativeModeTabs.COMBAT) event.accept(SPEAR.get());
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) event.accept(EGG.get());
     }
 }

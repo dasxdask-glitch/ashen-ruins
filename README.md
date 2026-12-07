@@ -1,17 +1,16 @@
-# Ashen Ruins — NeoForge 1.21.1
-Original boss mod inspired by Cataclysm's multi-stage battles. No Cataclysm assets or dependency. Java 21, NeoForge 21.1.172 or newer 21.1.x.
-
-## Download
-Open Actions > Build Ashen Ruins JAR. Select a successful run and download the artifact ZIP, extract the JAR, and put the JAR in your NeoForge profile's mods folder. Install on both server and clients for multiplayer.
-
-## Local build
-Install Java 21, Python 3 and Gradle 8.12.1. Run `python3 tools/generate_textures.py` (Windows: `py -3 tools/generate_textures.py`), then `gradle build`. The output is build/libs/ashen-ruins-neoforge-1.21.1-1.0.0.jar.
-
-## Play
-- Summon with `/summon ashenruins:ashen_sovereign` or the spawn egg.
-- Craft the Ashen Seal with magma cream in the corners, blaze rods on the edges, and crying obsidian in the center. Use it on crying obsidian in a clear area, not on Peaceful.
-- 500 HP, 18 armor, fire immunity, three phases at 65% and 30% health. Slam, expanding flame rings, directional burst, phase transition pulse. Original model, phase textures, animation and glow layer.
-- Defeat the boss for a Sovereign Heart, netherite scraps, experience and an advancement. Right-click the heart for 12 seconds of fire resistance and Resistance II, with a 60-second cooldown.
-- No automatically generated dungeon is included. This initial build is not gameplay tested. Use a new world first.
-
-Textures are generated from the model's UV layout by the included deterministic script; they are a revised version of the initial source ZIP's artwork.
+# Ashen Ruins 2.0 — The Nether Sovereign
+Minecraft Java 1.21.1 / NeoForge 21.1.172+ / Java 21. Original Cataclysm-inspired boss, no dependency.
+## Survival
+Defeat the dragon, summon the Wither and complete the beacon advancement. Craft an Ashen Seal:
+```
+Dragon Breath | Blaze Rod | Dragon Breath
+Blaze Rod    | Nether Star | Blaze Rod
+Netherite Scrap | Crying Obsidian | Netherite Scrap
+```
+Use it on crying obsidian in the Nether, with ample space. Creative spawn egg and /summon ashenruins:ashen_sovereign are testing bypasses.
+## Boss
+500 HP, 18 armor, three phases. Armored crown, gilded layered plate, red cape, shield and modeled three-prong spear; orange/red/blue phase textures. Attacks: slam, rings, directional burst, multi-hit spear combo, targeted eruption, charge, directional guard and counter, transition pulse.
+## Drop
+Sovereign Spear (12 base attack damage including player base, extended reach); right-click Flame Wave, sprint + right-click Infernal Dash, sneak + right-click Cleave, sneak + aim down + right-click Eruption. Shared cooldown. Attacks target hostile mobs. The heart and scraps still drop.
+## Build
+Actions > Build Ashen Ruins JAR > Artifacts. Extract the 2.0.0 jar. Local: Java 21, Gradle 8.12.1, Python 3; run python3 tools/generate_textures.py then gradle build. No generated arena. Concept artwork is a visual reference, not the exact in-game model. Version 2 has not been playtested.

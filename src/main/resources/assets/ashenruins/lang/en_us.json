@@ -6,5 +6,12 @@
   "boss.ashenruins.phase": "%s — Phase %s",
   "message.ashenruins.peaceful": "The Sovereign cannot awaken in Peaceful.",
   "message.ashenruins.existing": "A Sovereign already prowls nearby.",
-  "message.ashenruins.space": "The Sovereign needs a clear space to awaken."
+  "message.ashenruins.space": "The Sovereign needs a clear space to awaken.",
+  "item.ashenruins.sovereign_spear": "Sovereign Spear",
+  "message.ashenruins.nether": "The Sovereign can only awaken in the Nether.",
+  "message.ashenruins.progression": "Defeat the Dragon, summon the Wither and construct a beacon first.",
+  "ability.ashenruins.dash": "Infernal Dash",
+  "ability.ashenruins.wave": "Flame Wave",
+  "ability.ashenruins.cleave": "Sovereign Cleave",
+  "ability.ashenruins.eruption": "Magma Eruption"
 }

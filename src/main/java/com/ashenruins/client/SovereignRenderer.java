@@ -11,7 +11,7 @@ public final class SovereignRenderer extends MobRenderer<Sovereign, SovereignMod
             ResourceLocation.fromNamespaceAndPath(AshenRuins.ID,"textures/entity/sovereign_1.png"),
             ResourceLocation.fromNamespaceAndPath(AshenRuins.ID,"textures/entity/sovereign_2.png"),
             ResourceLocation.fromNamespaceAndPath(AshenRuins.ID,"textures/entity/sovereign_3.png")};
-    private static final RenderType GLOW = RenderType.eyes(ResourceLocation.fromNamespaceAndPath(AshenRuins.ID,"textures/entity/sovereign_glow.png"));
+    private static final RenderType GLOW = RenderType.eyes(ResourceLocation.fromNamespaceAndPath(AshenRuins.ID,"textures/entity/sovereign_glow_1.png"));
     public SovereignRenderer(EntityRendererProvider.Context context) {
         super(context,new SovereignModel(context.bakeLayer(SovereignModel.LAYER)),1.25F);
         addLayer(new EyesLayer<Sovereign,SovereignModel>(this) {
