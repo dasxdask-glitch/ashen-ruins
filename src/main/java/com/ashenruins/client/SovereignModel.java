@@ -130,8 +130,21 @@ public final class SovereignModel extends HierarchicalModel<Sovereign> {
         rightLeg.xRot=walk; leftLeg.xRot=-walk;
         rightArm.xRot=-walk*.65F; leftArm.xRot=walk*.65F;
         rightArm.zRot=.10F; leftArm.zRot=-.10F;
-        float t=boss.frame()+Math.max(0,age-boss.tickCount);
+        float t=boss.frame()+Math.max(0,age-boss.tickCount)*boss.animationRate();
         cape.xRot=.12F+Math.abs(walk)*.3F+Mth.sin(age*.12F)*.05F;
+        // Idle breathing and cloak sway; combat poses blend with movement.
+        if(boss.attack()==Sovereign.IDLE) {
+            float breath=Mth.sin(age*.12F);
+            torso.y+=breath*.35F; head.y+=breath*.30F;
+            rightArm.xRot-=.16F+breath*.035F; leftArm.xRot-=.12F;
+            cape.zRot=Mth.sin(age*.09F)*.04F;
+        }
+        if(boss.isDeadOrDying()) {
+            float fall=Mth.clamp(boss.deathTime/20F,0,1);
+            root.xRot=fall*.28F; torso.xRot=fall*.4F; head.xRot=fall*.7F;
+            rightArm.xRot=.6F*fall; leftArm.xRot=.8F*fall; cape.xRot=.6F*fall;
+            return;
+        }
         switch(boss.attack()) {
             case Sovereign.SLAM -> {
                 float wind=Mth.clamp(t/24F,0,1);
@@ -151,6 +164,43 @@ public final class SovereignModel extends HierarchicalModel<Sovereign> {
             case Sovereign.ERUPTION -> { rightArm.xRot=t<33?-2.5F*Mth.clamp(t/24F,0,1):.45F; torso.xRot=t<33?-.12F:.25F; }
             case Sovereign.DASH -> { rightArm.xRot=-.65F; leftArm.xRot=-.85F; torso.xRot=.25F; cape.xRot=.85F; }
             case Sovereign.GUARD -> { leftArm.xRot=-1.2F; leftArm.yRot=-.25F; rightArm.xRot=t<30?-.4F:-1.35F; }
+            case Sovereign.THRUST -> {
+                float cycle=t>=23?t-18:t;
+                float drive=cycle<18?Mth.clamp(cycle/18F,0,1):1-Mth.clamp((cycle-18)/13F,0,1);
+                rightArm.xRot=-.35F-.9F*drive;
+                rightArm.z=-10F*drive; rightArm.yRot=-.2F;
+                torso.xRot=.23F*drive; head.xRot=.1F; leftArm.xRot=-.6F;
+                rightLeg.xRot=-.45F*drive; leftLeg.xRot=.35F*drive;
+            }
+            case Sovereign.BASH -> {
+                float drive=t<19?Mth.clamp(t/19F,0,1):1-Mth.clamp((t-19)/15F,0,1);
+                leftArm.xRot=-.3F-1.25F*drive; leftArm.z=-7F*drive;
+                torso.yRot=-.35F*drive;
+                rightArm.yRot=t<23?.8F:-.9F*Mth.clamp((t-23)/12F,0,1);
+                rightArm.xRot=-.6F;
+            }
+            case Sovereign.METEOR -> {
+                float lift=Mth.clamp(t/17F,0,1)*(1-Mth.clamp((t-61)/14F,0,1));
+                rightArm.xRot=-2.2F*lift; leftArm.xRot=-.9F*lift;
+                head.xRot=-.25F*lift; cape.xRot=.25F+.12F*Mth.sin(t*.25F);
+                torso.yRot=.12F*Mth.sin(t*.2F);
+            }
+            case Sovereign.TEMPEST -> {
+                float charge=Mth.clamp(t/25F,0,1);
+                float spin=charge*(1-Mth.clamp((t-(boss.phase()==3?65:45))/14F,0,1));
+                root.yRot=spin*Mth.sin(t*.32F)*.7F;
+                rightArm.yRot=Mth.sin(t*.32F)*1.5F*spin;
+                rightArm.xRot=-.8F; leftArm.zRot=-.9F*spin;
+                cape.xRot=.6F*spin; cape.zRot=Mth.sin(t*.32F)*.18F;
+            }
+            case Sovereign.CATACLYSM -> {
+                float rise=Mth.clamp(t/35F,0,1);
+                float pulse=Mth.sin(t*.24F);
+                rightArm.xRot=-2.3F*rise+.25F*pulse; leftArm.zRot=-1.2F*rise;
+                torso.xRot=-.18F*rise; head.xRot=-.42F*rise;
+                cape.xRot=.5F+.25F*pulse; cape.zRot=.15F*pulse;
+                if(t>82) { float relax=1-Mth.clamp((t-82)/22F,0,1); rightArm.xRot*=relax; leftArm.zRot*=relax; }
+            }
             case Sovereign.TRANSITION -> { rightArm.zRot=1.25F; leftArm.zRot=-1.25F; head.xRot=-.2F+Mth.sin(t*.3F)*.1F; }
         }
     }

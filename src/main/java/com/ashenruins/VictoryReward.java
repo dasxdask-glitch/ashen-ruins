@@ -45,7 +45,6 @@ public final class VictoryReward {
                         && level.getBlockState(p.below()).isFaceSturdy(level,p.below(),net.minecraft.core.Direction.UP)) {
                         if (level.setBlock(p,Blocks.CHEST.defaultBlockState(),3)
                             && level.getBlockEntity(p) instanceof ChestBlockEntity chest) {
-                            chest.setCustomName(Component.translatable("container.ashenruins.victory"));
                             // Scatter rewards among unique slots.
                             List<Integer> slots = new ArrayList<>();
                             for (int slot=0; slot<chest.getContainerSize(); slot++) slots.add(slot);

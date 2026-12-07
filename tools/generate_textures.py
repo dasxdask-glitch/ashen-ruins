@@ -85,4 +85,12 @@ line(p,64,64,56,27,62,15,(115,108,136,255),2)
 line(p,64,64,40,18,49,26,(218,146,52,255),3)
 line(p,64,64,39,22,35,34,(125,25,48,255),3)
 line(p,64,64,43,25,40,37,(94,18,41,255),3)
-png(ROOT/"item"/"sovereign_spear.png",64,64,p)
+# A user-supplied PNG takes priority over the procedural default.
+override = Path(__file__).resolve().parents[1] / "custom_textures/sovereign_spear.png"
+target = ROOT/"item"/"sovereign_spear.png"
+if override.is_file():
+    import shutil
+    target.parent.mkdir(parents=True,exist_ok=True)
+    shutil.copyfile(override,target)
+else:
+    png(target,64,64,p)

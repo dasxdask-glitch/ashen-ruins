@@ -1,0 +1,2 @@
+# Replace the Sovereign Spear texture
+Upload a transparent square PNG named sovereign_spear.png in this directory. Recommended resolution 64x64 (32x32 or 128x128 also works). Handle bottom-left, tip top-right. The build script copies your PNG instead of generating its default. This changes the held/inventory item, not the boss's 3D spear, which uses the entity atlas. Delete the override to restore the default.
