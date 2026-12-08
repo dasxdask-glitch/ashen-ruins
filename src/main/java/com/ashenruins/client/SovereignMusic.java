@@ -31,10 +31,12 @@ public final class SovereignMusic {
             current=new Theme(desired==1?"imperial_trial":"sovereign_theme");
             mc.getSoundManager().play(current);
         }
+        current.duck=boss.speechTicks()>0;
     }
     private static void stop(Minecraft mc){if(current!=null){mc.getSoundManager().stop(current);current=null;}stage=0;}
     private static final class Theme extends AbstractTickableSoundInstance{
         Theme(String name){super(SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(AshenRuins.ID,name)),SoundSource.MUSIC,SoundInstance.createUnseededRandom());relative=true;attenuation=SoundInstance.Attenuation.NONE;looping=true;delay=0;volume=.8F;pitch=1F;}
-        @Override public void tick(){}
+        boolean duck;
+        @Override public void tick(){float target=duck?.19F:.8F;volume+=(target-volume)*.18F;}
     }
 }

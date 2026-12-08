@@ -33,6 +33,9 @@ public final class Sovereign extends Monster {
     private int trialStage=5, trialWait=40, trialSpawned=0, trialLeap;
     private boolean audienceGreeted;
     private Vec3 throneStart=Vec3.ZERO;
+    private int gateTicks=0;
+    private static final EntityDataAccessor<Integer> SPEECH=SynchedEntityData.defineId(Sovereign.class,EntityDataSerializers.INT);
+    public int speechTicks(){return entityData.get(SPEECH);}
     private Vec3 commandCourtCenter;
     public boolean boundTo(net.minecraft.core.BlockPos altar){return arenaAltar!=null&&arenaAltar.equals(altar);}
     public boolean locksGates(){return trialStage>0&&!isRemoved();}
@@ -41,12 +44,14 @@ public final class Sovereign extends Monster {
         for(var p:server.players()) if(arenaPlayer(p)&&distanceToSqr(p)<64*64)
             p.displayClientMessage(Component.translatable("dialogue.ashenruins."+line),false);
         var sound=AshenRuins.VOICE.get(line);
-        if(sound!=null) server.playSound(null,blockPosition(),sound.get(),net.minecraft.sounds.SoundSource.VOICE,2F,1F);
+        if(sound!=null) server.playSound(null,blockPosition(),sound.get(),net.minecraft.sounds.SoundSource.VOICE,4F,1F);
+        entityData.set(SPEECH,line.equals("entrance")?240:110);
     }
     public void acceptTrial(ServerLevel server,Player player){
         if(!waitingAudience()||!arenaPlayer(player)||player.isSpectator())return;
         trialStage=1;trialSpawned=0;trialWait=50;entityData.set(MUSIC_STAGE,1);
-        ArenaTrial.gates(server,arenaAltar,true);
+        gateTicks=0;
+        playSound(SoundEvents.IRON_DOOR_CLOSE,1.5F,.6F);
         speak(server,"wave1");
     }
     private void audienceTick(ServerLevel server){
@@ -54,7 +59,7 @@ public final class Sovereign extends Monster {
         if(trialStage<4) {
             entityData.set(ATTACK,THRONE);
             Vec3 throne=ArenaTrial.throne(server,arenaAltar);
-            setPos(throne.x,throne.y,throne.z);setYRot(180);setYHeadRot(180);yBodyRot=180;
+            setPos(throne.x,throne.y,throne.z);setYRot(135);setYHeadRot(135);yBodyRot=135;
             entityData.set(FRAME,Math.floorMod(tickCount,1200));
             if(trialStage==0){
                 if(!audienceGreeted){audienceGreeted=true;speak(server,"entrance");}
@@ -253,6 +258,7 @@ public final class Sovereign extends Monster {
         }
     }
     @Override public void tick() {
+        if(!level().isClientSide&&speechTicks()>0)entityData.set(SPEECH,speechTicks()-1);
         if(level() instanceof ServerLevel server && isAlive()&&arenaAltar!=null) {
             if(!inside(getX(),getY(),getZ(),true)) {
                 teleportTo(arenaAltar.getX()+.5,arenaAltar.getY()+1,arenaAltar.getZ()+.5);
@@ -268,7 +274,7 @@ public final class Sovereign extends Monster {
                 emptySince=-1;
                 if(tickCount%20==1) EmpressAttendant.gather(server,this,arenaAltar);
                 if(trialStage<5){setNoGravity(true);audienceTick(server);}
-                if(trialStage>0&&tickCount%40==1)ArenaTrial.gates(server,arenaAltar,true);
+                if(trialStage>0){if(gateTicks<30){gateTicks++;if(gateTicks%6==0){ArenaTrial.gateRows(server,arenaAltar,gateTicks/6);playSound(SoundEvents.IRON_DOOR_CLOSE,1.2F,.65F);}}else if(tickCount%20==1)ArenaTrial.gates(server,arenaAltar,true);}
             }
             else {
                 if(emptySince<0) emptySince=server.getGameTime();
@@ -330,7 +336,7 @@ public final class Sovereign extends Monster {
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(PHASE, 1); builder.define(ATTACK, AWAKENING); builder.define(FRAME, 0);
-        builder.define(MUSIC_STAGE,2);
+        builder.define(MUSIC_STAGE,2);builder.define(SPEECH,0);
     }
     public int phase() { return entityData.get(PHASE); }
     public int attack() { return entityData.get(ATTACK); }
@@ -345,7 +351,7 @@ public final class Sovereign extends Monster {
         super.addAdditionalSaveData(tag); tag.putInt("AshenPhase", phase());
         if (arenaAltar != null) tag.putLong("ArenaAltar", arenaAltar.asLong());
         tag.putBoolean("VictoryRewardCreated", victoryRewardCreated);
-        tag.putInt("TrialStage",trialStage);tag.putInt("TrialWait",trialWait);tag.putInt("TrialSpawned",trialSpawned);tag.putInt("TrialLeap",trialLeap);
+        tag.putInt("GateTicks",gateTicks);tag.putInt("TrialStage",trialStage);tag.putInt("TrialWait",trialWait);tag.putInt("TrialSpawned",trialSpawned);tag.putInt("TrialLeap",trialLeap);
         tag.putBoolean("AudienceGreeted",audienceGreeted);
         tag.putDouble("ThroneX",throneStart.x);tag.putDouble("ThroneY",throneStart.y);tag.putDouble("ThroneZ",throneStart.z);
         tag.putLong("ArenaEmptySince",emptySince);
@@ -360,7 +366,7 @@ public final class Sovereign extends Monster {
         victoryRewardCreated = tag.getBoolean("VictoryRewardCreated");
         trialStage=tag.contains("TrialStage")?Math.max(0,Math.min(5,tag.getInt("TrialStage"))):5;
         entityData.set(MUSIC_STAGE,trialStage==0?0:trialStage<4?1:2);
-        trialWait=tag.getInt("TrialWait");trialSpawned=tag.getInt("TrialSpawned");trialLeap=tag.getInt("TrialLeap");
+        gateTicks=tag.getInt("GateTicks");trialWait=tag.getInt("TrialWait");trialSpawned=tag.getInt("TrialSpawned");trialLeap=tag.getInt("TrialLeap");
         audienceGreeted=tag.getBoolean("AudienceGreeted");throneStart=new Vec3(tag.getDouble("ThroneX"),tag.getDouble("ThroneY"),tag.getDouble("ThroneZ"));
         emptySince=tag.contains("ArenaEmptySince")?tag.getLong("ArenaEmptySince"):-1;
         entityData.set(ATTACK,tag.contains("AwakeningFrame")?AWAKENING:IDLE);

@@ -42,10 +42,11 @@ public final class EmpressAttendant extends PathfinderMob {
             float yaw=(float)Math.toDegrees(Math.atan2(-v.x,v.z));
             setYRot(yaw);setYHeadRot(yaw);yBodyRot=yaw;
         }
-        int cycle=Math.floorMod(tickCount+getId()*17,120);
+        int cycle=Math.floorMod(tickCount+getId()*37,320);
         if(cycle==0){
             setCustomName(Component.translatable("praise.ashenruins."+(1+random.nextInt(3))));
             setCustomNameVisible(true);
+            if(boss.speechTicks()==0&&random.nextInt(3)==0)server.playSound(null,blockPosition(),AshenRuins.VOICE.get("cheer"+(1+random.nextInt(3))).get(),net.minecraft.sounds.SoundSource.NEUTRAL,.65F,.9F+random.nextFloat()*.2F);
             server.sendParticles(ParticleTypes.HAPPY_VILLAGER,getX(),getY()+2.1,getZ(),3,.25,.15,.25,0);
         }else if(cycle==36)setCustomNameVisible(false);
     }
@@ -55,14 +56,15 @@ public final class EmpressAttendant extends PathfinderMob {
     public static void gatherCommand(ServerLevel level,Sovereign boss,Vec3 center){gatherAt(level,boss,center,5,-4,4);}
     private static void gatherAt(ServerLevel level,Sovereign boss,Vec3 center,int radius,int low,int high){
         var existing=level.getEntitiesOfClass(EmpressAttendant.class,new net.minecraft.world.phys.AABB(center,center).inflate(36),a->boss.getUUID().equals(a.sovereign));
-        boolean[] occupied=new boolean[6];
-        for(var a:existing){if(a.seat>=0&&a.seat<6&&!occupied[a.seat])occupied[a.seat]=true;else a.discard();}
+        int total=radius>=18?32:8;
+        boolean[] occupied=new boolean[total];
+        for(var a:existing){if(a.seat>=0&&a.seat<total&&!occupied[a.seat])occupied[a.seat]=true;else a.discard();}
         BlockPos origin=BlockPos.containing(center);
-        for(int i=0;i<6;i++)if(!occupied[i]){
-            double angle=(i+.5)*Math.PI/3;
+        for(int i=0;i<total;i++)if(!occupied[i]){
+            double angle=(i+.5)*2*Math.PI/total;
             boolean spawned=false;
             for(int offset=0;offset<=3&&!spawned;offset++){
-                int dx=(int)Math.round(Math.cos(angle)*(radius-offset)),dz=(int)Math.round(Math.sin(angle)*(radius-offset));
+                int rr=radius-offset-(i%2==0?0:2);int dx=(int)Math.round(Math.cos(angle)*rr),dz=(int)Math.round(Math.sin(angle)*rr);
                 for(int dy=high;dy>=low;dy--){
                     BlockPos pos=origin.offset(dx,dy,dz);
                     if(!level.hasChunkAt(pos)||!level.getBlockState(pos.below()).isFaceSturdy(level,pos.below(),Direction.UP)||!level.getBlockState(pos).isAir()||!level.getBlockState(pos.above()).isAir()||!level.getFluidState(pos).isEmpty())continue;
@@ -70,7 +72,7 @@ public final class EmpressAttendant extends PathfinderMob {
                     if(a==null)break;
                     a.sovereign=boss.getUUID();a.seat=i;a.moveTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5,0,0);
                     a.setCustomName(Component.translatable("praise.ashenruins.1"));a.setCustomNameVisible(true);
-                    if(level.noCollision(a)&&level.addFreshEntity(a)){spawned=true;break;}
+                    if(level.noCollision(a)&&level.getEntitiesOfClass(EmpressAttendant.class,a.getBoundingBox().inflate(.3)).isEmpty()&&level.addFreshEntity(a)){spawned=true;break;}
                 }
             }
         }

@@ -20,17 +20,23 @@ jobs:
         run: python3 tools/generate_textures.py
       - name: Generate arena structure
         run: python3 tools/generate_arena.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
       - name: Generate original Empress voice lines
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq espeak-ng ffmpeg
-          python3 -m venv /tmp/ashen-voice
-          timeout 240 /tmp/ashen-voice/bin/pip install --disable-pip-version-check 'kokoro>=0.9.4,<1' soundfile || true
-          timeout 180 /tmp/ashen-voice/bin/python tools/generate_voice.py --kokoro || python3 tools/generate_voice.py
+          python -m pip install --disable-pip-version-check torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check 'kokoro==0.9.4' soundfile
+          python tools/generate_voice.py
+      - name: Verify generated voice files
+        run: |
+          test "$(find src/main/resources/assets/ashenruins/sounds/voice -name '*.ogg' | wc -l)" -eq 12
       - name: Compile mod
         run: gradle --no-daemon build
       - uses: actions/upload-artifact@v4
         with:
           name: Ashen-Ruins-NeoForge-1.21.1
-          path: build/libs/ashen-ruins-neoforge-1.21.1-3.4.7.jar
+          path: build/libs/ashen-ruins-neoforge-1.21.1-3.4.8.jar
           if-no-files-found: error

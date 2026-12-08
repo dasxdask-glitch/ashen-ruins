@@ -135,3 +135,6 @@ Wave 1 wears iron armor, wave 2 wears diamond chestplate and leggings with iron 
 
 ## 3.4.7 — Molten Axe artwork fix
 Restores the original burgundy and gold 16x16 Molten Axe artwork from the user's custom equipment pack rather than the turquoise axe in the later template ZIP. Item model and stats unchanged.
+
+## 3.4.8 — Imperial court overhaul
+Three distinct custom troops (melee guard, ranged pyromancer, healing cleric), waves 5/7/9, up to 32 court attendants with staggered audible praise. Elevated diagonal throne above the floor, animated descending gate rows. Neural Kokoro voice generation pinned to Python 3.11, no robotic fallback. Louder normalized dialogue, music ducks during speeches. All previous boss balance retained. In-game testing pending.

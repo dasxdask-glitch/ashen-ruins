@@ -26,6 +26,7 @@ public final class ArenaTrial {
     private static final String OWNER="AshenTrialOwner";
     private ArenaTrial(){}
     public static boolean isWaveMob(Entity e){return e.getPersistentData().hasUUID(OWNER);}
+    public static boolean sameWave(Entity a,Entity b){return isWaveMob(a)&&isWaveMob(b)&&a.getPersistentData().getUUID(OWNER).equals(b.getPersistentData().getUUID(OWNER));}
     private static boolean owned(Mob m,UUID owner){return isWaveMob(m)&&m.getPersistentData().getUUID(OWNER).equals(owner);}
     private static AABB bounds(BlockPos altar){return new AABB(altar).inflate(32,18,32);}
     @SubscribeEvent public static void accept(PlayerInteractEvent.RightClickBlock event){
@@ -35,7 +36,9 @@ public final class ArenaTrial {
         if(boss!=null){boss.acceptTrial(level,event.getEntity());event.setCancellationResult(InteractionResult.SUCCESS);event.setCanceled(true);}
     }
     // Only fill existing arena door openings. Never replace terrain or player blocks.
-    public static void gates(ServerLevel level,BlockPos altar,boolean closed){
+    public static void gates(ServerLevel level,BlockPos altar,boolean closed){gateRows(level,altar,closed?5:0);}
+    public static void gateRows(ServerLevel level,BlockPos altar,int rows){
+        boolean closed=rows>0;
         for(int axis=0;axis<2;axis++)for(int sign:new int[]{-1,1}){
             BlockPos center=axis==0?altar.offset(sign*23,0,0):altar.offset(0,0,sign*23);
             if(!level.hasChunkAt(center))continue;
@@ -45,52 +48,61 @@ public final class ArenaTrial {
                 BlockPos pos=center.offset(axis==0?0:side,dy,axis==0?side:0);
                 if(!closed){
                     if(level.getBlockState(pos).is(AshenRuins.ARENA_GATE.get()))level.setBlock(pos,Blocks.AIR.defaultBlockState(),3);
-                }else if(doorway&&level.getBlockState(pos).isAir()&&level.getEntitiesOfClass(Player.class,new AABB(pos)).isEmpty()){
+                }else if(dy>=6-rows&&doorway&&level.getBlockState(pos).isAir()&&level.getEntitiesOfClass(Player.class,new AABB(pos)).isEmpty()){
                     level.setBlock(pos,AshenRuins.ARENA_GATE.get().defaultBlockState(),3);
                 }
             }
         }
     }
-    // Permanent decorative throne in an existing arena; use only air above a solid arena floor.
+    // Elevated diagonal balcony, clear of all four cardinal gate lanes.
     public static Vec3 throne(ServerLevel level,BlockPos altar){
-        BlockPos seat=altar.offset(0,0,13);
-        if(!level.hasChunkAt(seat)||!level.getBlockState(seat).isFaceSturdy(level,seat,Direction.UP))
-            return Vec3.atBottomCenterOf(altar.above());
-        if(!level.getBlockState(seat.above(3)).is(Blocks.POLISHED_BLACKSTONE_BRICKS)){
+        // Remove the previous version's throne only when its distinctive blocks still match.
+        BlockPos old=altar.offset(0,0,13);
+        if(level.getBlockState(old.above(3)).is(Blocks.POLISHED_BLACKSTONE_BRICKS)&&level.getBlockState(old.offset(0,6,2)).is(Blocks.GILDED_BLACKSTONE)){
             for(int dx=-2;dx<=2;dx++)for(int dz=-1;dz<=1;dz++)for(int y=1;y<=3;y++){
-                BlockPos p=seat.offset(dx,y,dz);
-                if(level.getBlockState(p).isAir()&&level.getEntitiesOfClass(Player.class,new AABB(p)).isEmpty())
-                    level.setBlock(p,y==3?Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState():Blocks.BLACKSTONE.defaultBlockState(),3);
+                BlockPos p=old.offset(dx,y,dz);
+                if(level.getBlockState(p).is(y==3?Blocks.POLISHED_BLACKSTONE_BRICKS:Blocks.BLACKSTONE))level.setBlock(p,Blocks.AIR.defaultBlockState(),3);
             }
             for(int dx=-2;dx<=2;dx++)for(int y=4;y<=6;y++){
-                BlockPos p=seat.offset(dx,y,2);
-                if(level.getBlockState(p).isAir()&&level.getEntitiesOfClass(Player.class,new AABB(p)).isEmpty())
-                    level.setBlock(p,(y==6||Math.abs(dx)==2?Blocks.GILDED_BLACKSTONE:Blocks.POLISHED_BLACKSTONE_BRICKS).defaultBlockState(),3);
+                BlockPos p=old.offset(dx,y,2);
+                if(level.getBlockState(p).is(y==6||Math.abs(dx)==2?Blocks.GILDED_BLACKSTONE:Blocks.POLISHED_BLACKSTONE_BRICKS))level.setBlock(p,Blocks.AIR.defaultBlockState(),3);
             }
         }
-        return Vec3.atBottomCenterOf(seat.above(4));
+        BlockPos seat=altar.offset(11,0,11);
+        if(!level.hasChunkAt(seat))return Vec3.atBottomCenterOf(altar.above());
+        for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){
+            BlockPos p=seat.offset(dx,7,dz);
+            if(level.getBlockState(p).isAir()&&level.getEntitiesOfClass(Player.class,new AABB(p)).isEmpty())
+                level.setBlock(p,(Math.abs(dx)==2||Math.abs(dz)==2?Blocks.GILDED_BLACKSTONE:Blocks.POLISHED_BLACKSTONE_BRICKS).defaultBlockState(),3);
+        }
+        for(int dx:new int[]{-2,2})for(int dz:new int[]{-2,2})for(int y=1;y<7;y++){
+            BlockPos p=seat.offset(dx,y,dz);
+            if(level.getBlockState(p).isAir()&&level.getEntitiesOfClass(Player.class,new AABB(p)).isEmpty())
+                level.setBlock(p,Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(),3);
+        }
+        for(int dx=-2;dx<=2;dx++)for(int y=8;y<=11;y++){
+            BlockPos p=seat.offset(dx,y,2);
+            if(level.getBlockState(p).isAir()&&level.getEntitiesOfClass(Player.class,new AABB(p)).isEmpty())
+                level.setBlock(p,(y==11||Math.abs(dx)==2?Blocks.GILDED_BLACKSTONE:Blocks.POLISHED_BLACKSTONE_BRICKS).defaultBlockState(),3);
+        }
+        return Vec3.atBottomCenterOf(seat.above(8));
     }
     public static int spawnWave(ServerLevel level,Sovereign boss,BlockPos altar,int wave){
-        int count=wave==1?4:wave==2?5:6, spawned=0;
+        int count=wave==1?5:wave==2?7:9, spawned=0;
         var players=level.players().stream().filter(p->p.isAlive()&&!p.isSpectator()&&ArenaEnvironment.room(altar,p.blockPosition())).toList();
         if(players.isEmpty())return 0;
         for(int i=0;i<count;i++){
-            EntityType<? extends Mob> type=wave==1?EntityType.ZOMBIFIED_PIGLIN:wave==2?EntityType.WITHER_SKELETON:(i%2==0?EntityType.PIGLIN_BRUTE:EntityType.WITHER_SKELETON);
+            EntityType<? extends Mob> type=i<(wave==1?3:wave==2?4:5)?AshenRuins.IMPERIAL_GUARD.get():i<count-(wave==3?2:1)?AshenRuins.IMPERIAL_PYROMANCER.get():AshenRuins.IMPERIAL_CLERIC.get();
             for(int attempt=0;attempt<12;attempt++){
                 int gate=(i+attempt)%4;
-                int axis=gate/2, sign=gate%2==0?-1:1,dist=20-attempt/4, side=(i%3)-1;
+                int axis=gate/2, sign=gate%2==0?-1:1,dist=20-attempt/3, side=(i%3)-1;
                 BlockPos pos=axis==0?altar.offset(sign*dist,1,side):altar.offset(side,1,sign*dist);
                 if(!level.hasChunkAt(pos)||!level.getBlockState(pos.below()).isFaceSturdy(level,pos.below(),Direction.UP)||!level.getFluidState(pos).isEmpty())continue;
                 Mob mob=type.create(level);
                 if(mob==null)break;
                 mob.getPersistentData().putUUID(OWNER,boss.getUUID());
                 mob.setPersistenceRequired();
-                mob.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(type==EntityType.WITHER_SKELETON?Items.STONE_SWORD:type==EntityType.PIGLIN_BRUTE?Items.GOLDEN_AXE:Items.GOLDEN_SWORD));
-                mob.setItemSlot(EquipmentSlot.HEAD,new ItemStack(wave>=3?Items.DIAMOND_HELMET:Items.IRON_HELMET));
-                mob.setItemSlot(EquipmentSlot.CHEST,new ItemStack(wave>=2?Items.DIAMOND_CHESTPLATE:Items.IRON_CHESTPLATE));
-                mob.setItemSlot(EquipmentSlot.LEGS,new ItemStack(wave>=2?Items.DIAMOND_LEGGINGS:Items.IRON_LEGGINGS));
-                mob.setItemSlot(EquipmentSlot.FEET,new ItemStack(wave>=3?Items.DIAMOND_BOOTS:Items.IRON_BOOTS));
-                for(EquipmentSlot slot:new EquipmentSlot[]{EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET})mob.setDropChance(slot,0F);
+                if(mob instanceof ImperialTroop troop)troop.equip(wave);
                 mob.moveTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5,0,0);
                 if(!level.noCollision(mob))continue;
                 if(level.addFreshEntity(mob)){

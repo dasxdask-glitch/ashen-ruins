@@ -433,3 +433,18 @@ for kind,u,v,a,b,d in [("head",0,0,8,8,8),("body",16,16,8,12,4),("arm",40,16,4,1
                 if kind=="body" and face==3 and abs(xx-3.5)+abs(yy-4)<=2.5: c=(237,185,55)
                 put(p,64,64,fx+xx,fy+yy,c+(255,))
 png(ROOT/"entity"/"empress_attendant.png",64,64,p)
+
+# Imperial troop skins, distinct humanoid silhouettes and role palettes.
+for role,base,trim in [("guard",(52,38,47),(202,145,54)),("pyromancer",(112,24,16),(255,122,41)),("cleric",(35,65,66),(125,228,188))]:
+    p=canvas(64,64)
+    for kind,u,v,a,b,d in [("head",0,0,8,8,8),("body",16,16,8,12,4),("arm",40,16,4,12,4),("arm",32,48,4,12,4),("leg",0,16,4,12,4),("leg",16,48,4,12,4)]:
+        for face,(fx,fy,fw,fh) in enumerate([(u+d,v,a,d),(u+d+a,v,a,d),(u,v+d,d,b),(u+d,v+d,a,b),(u+d+a,v+d,d,b),(u+2*d+a,v+d,a,b)]):
+            for yy in range(fh):
+                for xx in range(fw):
+                    c=blend(base,[12,-10,-4,8,-8,-6][face]+((xx+yy)%3)*4)
+                    if kind=="head" and face==3 and 1<=xx<=6 and 2<=yy<=5:
+                        c=(19,13,22)
+                        if yy==3 and xx in (2,5): c=trim
+                    if yy in (0,fh-1) or kind=="body" and face==3 and abs(xx-3.5)+abs(yy-5)<=2.5: c=trim
+                    put(p,64,64,fx+xx,fy+yy,c+(255,))
+    png(ROOT/"entity"/("imperial_"+role+".png"),64,64,p)

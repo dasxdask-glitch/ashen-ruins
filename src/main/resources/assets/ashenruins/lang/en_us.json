@@ -60,5 +60,8 @@
   "dialogue.ashenruins.phase3": "Ashen Empress: Behold the fire of my sovereign soul.",
   "dialogue.ashenruins.laststand": "Ashen Empress: An empire does not fall so easily.",
   "dialogue.ashenruins.defeat": "Ashen Empress: You have earned your victory.",
-  "block.ashenruins.arena_gate": "Imperial Gate"
+  "block.ashenruins.arena_gate": "Imperial Gate",
+  "entity.ashenruins.imperial_guard": "Imperial Guard",
+  "entity.ashenruins.imperial_pyromancer": "Imperial Pyromancer",
+  "entity.ashenruins.imperial_cleric": "Imperial Cleric"
 }

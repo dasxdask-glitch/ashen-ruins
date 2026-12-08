@@ -77,5 +77,26 @@
         "stream": true
       }
     ]
+  },
+  "voice_cheer1": {
+    "sounds": [
+      {
+        "name": "ashenruins:voice/cheer1"
+      }
+    ]
+  },
+  "voice_cheer2": {
+    "sounds": [
+      {
+        "name": "ashenruins:voice/cheer2"
+      }
+    ]
+  },
+  "voice_cheer3": {
+    "sounds": [
+      {
+        "name": "ashenruins:voice/cheer3"
+      }
+    ]
   }
 }
