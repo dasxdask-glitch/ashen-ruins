@@ -120,3 +120,6 @@ Raises the original perimeter walls to the sealed roof in newly generated arenas
 
 ## 3.4.2 — Empress's court and mobile combat
 Adds up to six passive robed attendants on the terraces of ritual-summoned encounters. They face and cheer for the Empress, do not fight, heal, buff, block movement or drop loot, and vanish when she is gone. Base boss movement 0.27 (previously 0.29), charge speed multiplier 1.04 (previously 1.08). More frequent pursuit, lateral recovery movement and longer reposition windows; attack telegraphs unchanged. Player Sovereign Blade dash reach is 9 blocks (was 6), propulsion 1.55 (was 1.25); damage and cooldown unchanged. Gameplay testing pending.
+
+## 3.4.3 — Health rebalance
+Reduces Sovereign maximum health to 750. Existing bosses with 500 or 1000 base HP migrate to 750, preserving the percentage remaining. Phase thresholds, 15% Last Stand threshold and 5% empty-arena healing remain proportional. No other changes.

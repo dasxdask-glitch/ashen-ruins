@@ -261,7 +261,7 @@ public final class Sovereign extends Monster {
         xpReward = 0;
     }
     public static AttributeSupplier.Builder attributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 1000).add(Attributes.ARMOR, 18)
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 750).add(Attributes.ARMOR, 18)
                 .add(Attributes.ARMOR_TOUGHNESS, 8).add(Attributes.KNOCKBACK_RESISTANCE, 1)
                 .add(Attributes.MOVEMENT_SPEED, .27).add(Attributes.STEP_HEIGHT, 1.25).add(Attributes.FOLLOW_RANGE, 48).add(Attributes.ATTACK_DAMAGE, 16);
     }
@@ -302,9 +302,9 @@ public final class Sovereign extends Monster {
         var movementAttribute=getAttribute(Attributes.MOVEMENT_SPEED);
         if(movementAttribute!=null&&(Math.abs(movementAttribute.getBaseValue()-.26)<.00001||Math.abs(movementAttribute.getBaseValue()-.29)<.00001)) movementAttribute.setBaseValue(.27);
         var healthAttribute=getAttribute(Attributes.MAX_HEALTH);
-        if(healthAttribute!=null&&healthAttribute.getBaseValue()==500) {
+        if(healthAttribute!=null&&(healthAttribute.getBaseValue()==500||healthAttribute.getBaseValue()==1000)) {
             float oldMax=getMaxHealth(), oldHealth=getHealth();
-            healthAttribute.setBaseValue(1000);
+            healthAttribute.setBaseValue(750);
             setHealth(oldHealth/oldMax*getMaxHealth());
         }
         if(tag.contains("LastStandFrame")) {
