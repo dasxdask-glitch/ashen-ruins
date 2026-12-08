@@ -21,8 +21,8 @@ public final class SlimSoulforgedArmor {
                 return new HumanoidArmorModel<>(LayerDefinition.create(HumanoidArmorModel.createBodyLayer(new CubeDeformation(dilation)),64,32).bakeRoot());
             }
             @Override public HumanoidModel<?> getHumanoidArmorModel(LivingEntity entity,ItemStack stack,EquipmentSlot slot,HumanoidModel<?> original) {
-                if(slot==EquipmentSlot.LEGS) { if(inner==null) inner=build(.24F);return inner; }
-                if(outer==null) outer=build(.38F);
+                if(slot==EquipmentSlot.LEGS) { if(inner==null) inner=build(.45F);return inner; }
+                if(outer==null) outer=build(.68F);
                 return outer;
             }
         },AshenRuins.HELMET.get(),AshenRuins.CHESTPLATE.get(),AshenRuins.LEGGINGS.get(),AshenRuins.BOOTS.get());

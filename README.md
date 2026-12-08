@@ -69,3 +69,6 @@ Remove duplicate and overlapping front armor plates; apply small depth separatio
 
 ## 3.0.2 — Unmasked Empress
 Visible ash-toned face, glowing eyes, layered dark crimson hair with four animated hair parts, wrist-mounted shield with a grip, and a redesigned tapered greatsword with matching illuminated patterns on both broad faces. Existing combat mechanics and player item texture retained. Visual alignment requires playtesting.
+
+## 3.0.3 — Knight Empress
+Restores a closed knight helmet with a rotated angular visor and animated crimson plume. Greatsword rolls 90 degrees; enlarged shield follows the forearm with mounting straps. Soulforged worn armor has increased clearance and an open-face, partially open sleeve monochrome atlas. Existing boss combat and item stats remain unchanged. Concept images are artistic references, not exact in-game renders.

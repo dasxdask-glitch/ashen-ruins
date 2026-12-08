@@ -8,7 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 public final class SovereignModel extends HierarchicalModel<Sovereign> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(AshenRuins.ID,"sovereign"),"main");
-    private final ModelPart root, torso, head, rightArm, leftArm, rightLeg, leftLeg, cape, upperBody, rightElbow, rightWrist, greatsword, rightKnee, rightAnkle, leftElbow, leftWrist, shield, leftKnee, leftAnkle, hairBack, hairTail, hairLeft, hairRight;
+    private final ModelPart root, torso, head, rightArm, leftArm, rightLeg, leftLeg, cape, upperBody, rightElbow, rightWrist, greatsword, rightKnee, rightAnkle, leftElbow, leftWrist, shield, leftKnee, leftAnkle, plume, plumeTail;
     public SovereignModel(ModelPart root) {
         this.root=root;
         rightLeg=root.getChild("right_leg");
@@ -20,8 +20,7 @@ public final class SovereignModel extends HierarchicalModel<Sovereign> {
         upperBody=root.getChild("upper_body");
         torso=upperBody.getChild("torso");
         head=upperBody.getChild("head");
-        hairBack=head.getChild("hair_back");hairTail=hairBack.getChild("hair_tail");
-        hairLeft=head.getChild("hair_left");hairRight=head.getChild("hair_right");
+        plume=head.getChild("plume");plumeTail=plume.getChild("plume_tail");
         rightArm=upperBody.getChild("right_arm");
         rightElbow=rightArm.getChild("right_elbow");
         rightWrist=rightElbow.getChild("right_wrist");
@@ -29,7 +28,7 @@ public final class SovereignModel extends HierarchicalModel<Sovereign> {
         leftArm=upperBody.getChild("left_arm");
         leftElbow=leftArm.getChild("left_elbow");
         leftWrist=leftElbow.getChild("left_wrist");
-        shield=leftWrist.getChild("shield");
+        shield=leftElbow.getChild("shield");
         cape=upperBody.getChild("cape");
     }
     @Override public ModelPart root() { return root; }
@@ -102,29 +101,38 @@ public final class SovereignModel extends HierarchicalModel<Sovereign> {
             .texOffs(58,300).addBox(-7,-10,-10,14,2,2,new CubeDeformation(-0.0647F))
             .texOffs(92,300).addBox(-7,-2,-10,14,1,1,new CubeDeformation(-0.0664F)), PartPose.offset(0,-11,0));
         PartDefinition headPart=upperBodyPart.addOrReplaceChild("head", CubeListBuilder.create()
-            .texOffs(0,350).addBox(-5,-12,-5,10,12,10)
-            .texOffs(42,350).addBox(-3,0,-3,6,3,6,new CubeDeformation(-0.010F))
-            .texOffs(68,350).addBox(-6,-14,-6,12,3,12,new CubeDeformation(-0.011F))
-            .texOffs(118,350).addBox(-6,-11,-6,2,5,11,new CubeDeformation(-0.012F))
-            .texOffs(146,350).addBox(4,-11,-6,2,5,11,new CubeDeformation(-0.013F))
-            .texOffs(174,350).addBox(-4,-12,-6,4,2,1,new CubeDeformation(-0.014F))
-            .texOffs(186,350).addBox(0,-12,-6,4,3,1,new CubeDeformation(-0.015F))
-            .texOffs(198,350).addBox(3,-10,-6,2,3,1,new CubeDeformation(-0.016F))
-            .texOffs(206,350).addBox(-6,-5,-3,1,2,1,new CubeDeformation(-0.017F))
-            .texOffs(212,350).addBox(5,-5,-3,1,2,1,new CubeDeformation(-0.018F)), PartPose.offset(0,-25,0));
-        PartDefinition hairBackPart=headPart.addOrReplaceChild("hair_back", CubeListBuilder.create()
-            .texOffs(218,350).addBox(-5,0,0,10,12,3)
-            .texOffs(246,350).addBox(-4,12,1,8,7,3,new CubeDeformation(-0.010F)), PartPose.offset(0,-11,4));
-        PartDefinition hairTailPart=hairBackPart.addOrReplaceChild("hair_tail", CubeListBuilder.create()
-            .texOffs(270,350).addBox(-4,0,0,8,8,3)
-            .texOffs(294,350).addBox(-3,8,1,6,5,2,new CubeDeformation(-0.010F))
-            .texOffs(312,350).addBox(-2,13,1,4,3,2,new CubeDeformation(-0.011F)), PartPose.offset(0,19,1));
-        PartDefinition hairLeftPart=headPart.addOrReplaceChild("hair_left", CubeListBuilder.create()
-            .texOffs(326,350).addBox(-1,0,-1,3,10,3)
-            .texOffs(340,350).addBox(0,10,0,2,6,2,new CubeDeformation(-0.010F)), PartPose.offset(5,-7,-2));
-        PartDefinition hairRightPart=headPart.addOrReplaceChild("hair_right", CubeListBuilder.create()
-            .texOffs(350,350).addBox(-2,0,-1,3,10,3)
-            .texOffs(364,350).addBox(-2,10,0,2,6,2,new CubeDeformation(-0.010F)), PartPose.offset(-5,-7,-2));
+            .texOffs(0,420).addBox(-5,-2,-4,10,5,8)
+            .texOffs(38,420).addBox(-6,-12,-5,12,11,11,new CubeDeformation(-0.010F))
+            .texOffs(86,420).addBox(-5,-15,-4,10,3,9,new CubeDeformation(-0.011F))
+            .texOffs(126,420).addBox(-4,-16,-3,8,2,7,new CubeDeformation(-0.012F))
+            .texOffs(158,420).addBox(-6,-12,-6,12,2,2,new CubeDeformation(-0.013F))
+            .texOffs(188,420).addBox(-7,-10,-3,2,6,6,new CubeDeformation(-0.014F))
+            .texOffs(206,420).addBox(5,-10,-3,2,6,6,new CubeDeformation(-0.015F))
+            .texOffs(224,420).addBox(-2,-15,-6,4,4,2,new CubeDeformation(-0.016F))
+            .texOffs(238,420).addBox(-1,-14,-7,2,2,1,new CubeDeformation(-0.017F))
+            .texOffs(246,420).addBox(-3,-17,0,6,3,5,new CubeDeformation(-0.018F)), PartPose.offset(0,-25,0));
+        PartDefinition visorPart=headPart.addOrReplaceChild("visor", CubeListBuilder.create()
+            .texOffs(270,420).addBox(-4,-3,-4,8,7,8)
+            .texOffs(304,420).addBox(-4,-4,-4,8,1,8,new CubeDeformation(-0.010F))
+            .texOffs(338,420).addBox(-4,4,-4,8,1,8,new CubeDeformation(-0.011F))
+            .texOffs(372,420).addBox(-3,-2,-5,6,2,1,new CubeDeformation(-0.012F))
+            .texOffs(388,420).addBox(-5,-2,-3,1,2,6,new CubeDeformation(-0.013F))
+            .texOffs(404,420).addBox(-2,-2,-6,4,1,1,new CubeDeformation(-0.014F))
+            .texOffs(416,420).addBox(-6,-2,-2,1,1,4,new CubeDeformation(-0.015F))
+            .texOffs(428,420).addBox(-2,1,-5,1,2,1,new CubeDeformation(-0.016F))
+            .texOffs(434,420).addBox(1,1,-5,1,2,1,new CubeDeformation(-0.017F))
+            .texOffs(440,420).addBox(-5,1,-2,1,2,1,new CubeDeformation(-0.018F))
+            .texOffs(446,420).addBox(-5,1,1,1,2,1,new CubeDeformation(-0.019F)), PartPose.offsetAndRotation(0,-5,-5,0F,-Mth.PI/4F,0F));
+        PartDefinition plumePart=headPart.addOrReplaceChild("plume", CubeListBuilder.create()
+            .texOffs(452,420).addBox(-2,-8,0,4,8,3)
+            .texOffs(468,420).addBox(-3,-11,2,6,4,7,new CubeDeformation(-0.010F))
+            .texOffs(0,444).addBox(-3,-10,8,6,5,5,new CubeDeformation(-0.011F))
+            .texOffs(24,444).addBox(-3,-2,-1,6,2,5,new CubeDeformation(-0.012F)), PartPose.offset(0,-16,1));
+        PartDefinition plumeTailPart=plumePart.addOrReplaceChild("plume_tail", CubeListBuilder.create()
+            .texOffs(48,444).addBox(-3,-1,0,6,6,6)
+            .texOffs(74,444).addBox(-2,4,3,4,7,5,new CubeDeformation(-0.010F))
+            .texOffs(94,444).addBox(-1,10,5,2,5,3,new CubeDeformation(-0.011F))
+            .texOffs(106,444).addBox(-1,14,6,2,2,2,new CubeDeformation(-0.012F)), PartPose.offset(0,-8,12));
         PartDefinition rightArmPart=upperBodyPart.addOrReplaceChild("right_arm", CubeListBuilder.create()
             .texOffs(448,59).addBox(-3,-2,-3,6,17,6)
             .texOffs(474,59).addBox(-4,-4,-4,8,7,8)
@@ -174,38 +182,41 @@ public final class SovereignModel extends HierarchicalModel<Sovereign> {
             .texOffs(454,167).addBox(-1,5,-5,2,5,1,new CubeDeformation(-0.0205F)), PartPose.offset(0,15,0));
         PartDefinition leftWristPart=leftElbowPart.addOrReplaceChild("left_wrist", CubeListBuilder.create()
             .texOffs(462,167).addBox(-3,0,-3,6,4,6), PartPose.offset(0,13,0));
-        PartDefinition shieldPart=leftWristPart.addOrReplaceChild("shield", CubeListBuilder.create()
+        PartDefinition shieldPart=leftElbowPart.addOrReplaceChild("shield", CubeListBuilder.create()
             .texOffs(0,188).addBox(-9,-10,-11,18,18,4)
-            .texOffs(46,188).addBox(-7,8,-11,14,4,4,new CubeDeformation(-0.0137F))
-            .texOffs(84,188).addBox(-5,12,-11,10,3,4,new CubeDeformation(-0.0154F))
-            .texOffs(114,188).addBox(-3,15,-11,6,3,4,new CubeDeformation(-0.0171F))
-            .texOffs(136,188).addBox(-1,18,-11,2,2,4,new CubeDeformation(-0.0188F))
-            .texOffs(150,188).addBox(-6,-14,-11,12,4,4,new CubeDeformation(-0.0205F))
-            .texOffs(184,188).addBox(-3,-16,-11,6,2,4,new CubeDeformation(-0.0222F))
-            .texOffs(206,188).addBox(-7,-12,-12,14,2,5,new CubeDeformation(-0.0239F))
-            .texOffs(246,188).addBox(-10,-10,-12,2,18,5,new CubeDeformation(-0.0256F))
-            .texOffs(262,188).addBox(8,-10,-12,2,18,5,new CubeDeformation(-0.0273F))
-            .texOffs(278,188).addBox(-8,8,-12,3,4,5,new CubeDeformation(-0.0290F))
-            .texOffs(296,188).addBox(5,8,-12,3,4,5,new CubeDeformation(-0.0307F))
-            .texOffs(314,188).addBox(-6,12,-12,3,3,5,new CubeDeformation(-0.0324F))
-            .texOffs(332,188).addBox(3,12,-12,3,3,5,new CubeDeformation(-0.0341F))
-            .texOffs(350,188).addBox(-4,15,-12,3,3,5,new CubeDeformation(-0.0358F))
-            .texOffs(368,188).addBox(1,15,-12,3,3,5,new CubeDeformation(-0.0375F))
-            .texOffs(386,188).addBox(-2,18,-12,4,2,5,new CubeDeformation(-0.0392F))
-            .texOffs(406,188).addBox(-6,-8,-13,12,14,2,new CubeDeformation(-0.0409F))
-            .texOffs(436,188).addBox(-5,-7,-14,10,12,1,new CubeDeformation(-0.0426F))
-            .texOffs(460,188).addBox(-1,-10,-15,2,4,1,new CubeDeformation(-0.0443F))
-            .texOffs(468,188).addBox(-3,-6,-15,2,2,1,new CubeDeformation(-0.0460F))
-            .texOffs(476,188).addBox(1,-6,-15,2,2,1,new CubeDeformation(-0.0477F))
-            .texOffs(484,188).addBox(-5,-4,-15,2,3,1,new CubeDeformation(-0.0494F))
-            .texOffs(492,188).addBox(3,-4,-15,2,3,1,new CubeDeformation(-0.0511F))
-            .texOffs(500,188).addBox(-3,-1,-15,2,3,1,new CubeDeformation(-0.0528F))
-            .texOffs(0,213).addBox(1,-1,-15,2,3,1,new CubeDeformation(-0.0545F))
-            .texOffs(8,213).addBox(-1,2,-15,2,4,1,new CubeDeformation(-0.0562F))
-            .texOffs(16,213).addBox(-1,-4,-16,2,5,1)
-            .texOffs(24,213).addBox(-4,9,-13,8,2,1)
-            .texOffs(200,374).addBox(-1,0,-7,3,3,9)
-            .texOffs(226,374).addBox(-4,-1,-8,9,5,2), PartPose.offset(0,2,0));
+            .texOffs(46,188).addBox(-7,8,-11,14,4,4,new CubeDeformation(-0.010F))
+            .texOffs(84,188).addBox(-5,12,-11,10,3,4,new CubeDeformation(-0.011F))
+            .texOffs(114,188).addBox(-3,15,-11,6,3,4,new CubeDeformation(-0.012F))
+            .texOffs(136,188).addBox(-1,18,-11,2,2,4,new CubeDeformation(-0.013F))
+            .texOffs(150,188).addBox(-6,-14,-11,12,4,4,new CubeDeformation(-0.014F))
+            .texOffs(184,188).addBox(-3,-16,-11,6,2,4,new CubeDeformation(-0.015F))
+            .texOffs(206,188).addBox(-7,-12,-12,14,2,5,new CubeDeformation(-0.016F))
+            .texOffs(246,188).addBox(-10,-10,-12,2,18,5,new CubeDeformation(-0.017F))
+            .texOffs(262,188).addBox(8,-10,-12,2,18,5,new CubeDeformation(-0.018F))
+            .texOffs(278,188).addBox(-8,8,-12,3,4,5,new CubeDeformation(-0.019F))
+            .texOffs(296,188).addBox(5,8,-12,3,4,5,new CubeDeformation(-0.020F))
+            .texOffs(314,188).addBox(-6,12,-12,3,3,5,new CubeDeformation(-0.021F))
+            .texOffs(332,188).addBox(3,12,-12,3,3,5,new CubeDeformation(-0.022F))
+            .texOffs(350,188).addBox(-4,15,-12,3,3,5,new CubeDeformation(-0.023F))
+            .texOffs(368,188).addBox(1,15,-12,3,3,5,new CubeDeformation(-0.024F))
+            .texOffs(386,188).addBox(-2,18,-12,4,2,5,new CubeDeformation(-0.025F))
+            .texOffs(406,188).addBox(-6,-8,-13,12,14,2,new CubeDeformation(-0.026F))
+            .texOffs(436,188).addBox(-5,-7,-14,10,12,1,new CubeDeformation(-0.027F))
+            .texOffs(460,188).addBox(-1,-10,-15,2,4,1,new CubeDeformation(-0.028F))
+            .texOffs(468,188).addBox(-3,-6,-15,2,2,1,new CubeDeformation(-0.029F))
+            .texOffs(476,188).addBox(1,-6,-15,2,2,1,new CubeDeformation(-0.030F))
+            .texOffs(484,188).addBox(-5,-4,-15,2,3,1,new CubeDeformation(-0.031F))
+            .texOffs(492,188).addBox(3,-4,-15,2,3,1,new CubeDeformation(-0.032F))
+            .texOffs(500,188).addBox(-3,-1,-15,2,3,1,new CubeDeformation(-0.033F))
+            .texOffs(0,213).addBox(1,-1,-15,2,3,1,new CubeDeformation(-0.034F))
+            .texOffs(8,213).addBox(-1,2,-15,2,4,1,new CubeDeformation(-0.035F))
+            .texOffs(16,213).addBox(-1,-4,-16,2,5,1,new CubeDeformation(-0.036F))
+            .texOffs(24,213).addBox(-4,9,-13,8,2,1,new CubeDeformation(-0.037F)), PartPose.offset(0,6,0));
+        PartDefinition shieldMountPart=shieldPart.addOrReplaceChild("shield_mount", CubeListBuilder.create()
+            .texOffs(116,444).addBox(-4,1,-5,8,3,10)
+            .texOffs(154,444).addBox(-4,9,-5,8,3,10,new CubeDeformation(-0.010F))
+            .texOffs(192,444).addBox(-3,-1,-8,6,4,5,new CubeDeformation(-0.011F))
+            .texOffs(216,444).addBox(-3,6,-8,6,4,5,new CubeDeformation(-0.012F)), PartPose.offset(0,0,0));
         PartDefinition capePart=upperBodyPart.addOrReplaceChild("cape", CubeListBuilder.create()
             .texOffs(26,109).addBox(-11,0,0,22,12,2)
             .texOffs(76,109).addBox(-13,12,1,26,15,2,new CubeDeformation(-0.0137F))
@@ -233,17 +244,17 @@ public final class SovereignModel extends HierarchicalModel<Sovereign> {
         rightAnkle.xRot=-rightKnee.xRot*.45F;leftAnkle.xRot=-leftKnee.xRot*.45F;
         rightElbow.xRot=-.12F-Math.max(0,walk)*.3F;leftElbow.xRot=-.15F-Math.max(0,-walk)*.3F;
         shield.yRot=-Mth.HALF_PI;
+        shield.xScale=1.18F;shield.yScale=1.16F;
+        greatsword.zRot=Mth.HALF_PI;
         head.yRot=headYaw*Mth.DEG_TO_RAD*.55F; head.xRot=headPitch*Mth.DEG_TO_RAD*.45F;
         rightLeg.xRot=walk; leftLeg.xRot=-walk;
         rightArm.xRot=-walk*.65F; leftArm.xRot=walk*.65F;
         rightArm.zRot=.19F; leftArm.zRot=-.19F;
         float t=boss.frame()+Math.max(0,age-boss.tickCount)*boss.animationRate();
         cape.xRot=.12F+Math.abs(walk)*.3F+Mth.sin(age*.12F)*.05F;
-        hairBack.xRot=.10F+Math.abs(walk)*.15F+Mth.sin(age*.11F)*.035F;
-        hairTail.xRot=.08F+Math.abs(walk)*.25F+Mth.sin(age*.13F-.6F)*.06F;
-        hairTail.zRot=Mth.sin(age*.08F)*.045F;
-        hairLeft.zRot=-.045F+Mth.sin(age*.12F)*.025F;
-        hairRight.zRot=.045F+Mth.sin(age*.12F+.5F)*.025F;
+        plume.xRot=.10F+Math.abs(walk)*.15F+Mth.sin(age*.11F)*.035F;
+        plumeTail.xRot=.08F+Math.abs(walk)*.25F+Mth.sin(age*.13F-.6F)*.06F;
+        plumeTail.zRot=Mth.sin(age*.08F)*.045F;
         // Idle breathing and cloak sway; combat poses blend with movement.
         if(boss.attack()==Sovereign.IDLE) {
             float breath=Mth.sin(age*.12F);
@@ -267,7 +278,7 @@ public final class SovereignModel extends HierarchicalModel<Sovereign> {
             rightArm.zRot=.22F+.30F*bow;leftArm.zRot=-.22F-.38F*bow;
             shield.yRot=-Mth.HALF_PI+.18F*brace;
             cape.xRot=.14F+.35F*kneel;cape.zRot=.03F*Mth.sin(d*.17F)*(1F-bow);
-            hairBack.xRot=.12F-.28F*bow;hairTail.xRot=.18F-.23F*bow;
+            plume.xRot=.12F-.28F*bow;plumeTail.xRot=.18F-.23F*bow;
             return;
         }
         switch(boss.attack()) {
@@ -300,8 +311,8 @@ public final class SovereignModel extends HierarchicalModel<Sovereign> {
                 rightArm.zRot=.18F+.14F*inspect;rightWrist.yRot=.30F*inspect;
                 cape.xRot=.12F+.35F*crouch+.30F*salute;
                 cape.zRot=.07F*Mth.sin(t*.16F);
-                hairBack.xRot=.12F+.25F*crouch+.25F*salute;
-                hairTail.xRot=.12F+.30F*salute+Mth.sin(t*.2F)*.065F;
+                plume.xRot=.12F+.25F*crouch+.25F*salute;
+                plumeTail.xRot=.12F+.30F*salute+Mth.sin(t*.2F)*.065F;
             }
             case Sovereign.REPULSE -> {
                 float wind=smooth(t/12F), relax=smooth((t-12F)/14F);
