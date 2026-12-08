@@ -78,3 +78,6 @@ Royal Combo is a telegraphed shield bash, sweeping greatsword cut and finishing 
 
 ## 3.1.1 — Soulforged wearable detail
 The outer armor atlas leaves the lower four rows and underside of each arm transparent so hands remain visible. The open-faced helmet has a short shaded central nose guard. Royal Combo's shield windup uses the same frontal damage reduction as other guard moves. Item icons and equipment stats are unchanged.
+
+## 3.1.2 — Royal equipment polish
+Thinner forearm shield (two-pixel main plate), revised angled full-coverage cuirass and relaxed idle posture. The boss greatsword now uses dark steel, ivory edges and gold rune markings on both broad surfaces. The reward Sovereign Blade sprite matches that design, replacing its older sprite at build time. Other Soulforged item sprites and all combat stats are retained. In-game visual testing remains necessary.
