@@ -20,7 +20,7 @@ import net.minecraft.nbt.CompoundTag;
 public final class Sovereign extends Monster {
     public static final int IDLE=0, SLAM=1, RINGS=2, BURST=3, TRANSITION=4, COMBO=5, ERUPTION=6, DASH=7, GUARD=8, THRUST=9, BASH=10, METEOR=11, TEMPEST=12, CATACLYSM=13, AWAKENING=14, LAST_STAND=15, REPULSE=16;
     private static final int LAST_STAND_DURATION=300;
-    public static final int AWAKENING_DURATION=80;
+    public static final int AWAKENING_DURATION=120;
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(Sovereign.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ATTACK = SynchedEntityData.defineId(Sovereign.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> FRAME = SynchedEntityData.defineId(Sovereign.class, EntityDataSerializers.INT);
@@ -30,6 +30,26 @@ public final class Sovereign extends Monster {
     private long emptySince=-1;
     private int entryGrace=60;
     private boolean lastStandUsed;
+    private java.util.UUID summoner;
+    public void faceSummoner(Player player) {
+        if(player==null) return;
+        summoner=player.getUUID();
+        turnToward(player,true);
+    }
+    private void turnToward(Player p,boolean instant) {
+        double dx=p.getX()-getX(),dz=p.getZ()-getZ();
+        if(dx*dx+dz*dz<.01) return;
+        float desired=(float)Math.toDegrees(Math.atan2(-dx,dz));
+        float yaw=instant?desired:getYRot()+net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.wrapDegrees(desired-getYRot()),-8F,8F);
+        setYRot(yaw);setYHeadRot(yaw);yBodyRot=yaw;
+        if(instant) {yRotO=yaw;yHeadRotO=yaw;yBodyRotO=yaw;}
+    }
+    private void faceAudience(ServerLevel level) {
+        Player p=summoner==null?null:level.getPlayerByUUID(summoner);
+        if(p==null||!arenaPlayer(p)||distanceToSqr(p)>48*48)
+            p=level.players().stream().filter(this::arenaPlayer).filter(v->distanceToSqr(v)<=48*48).min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+        if(p!=null) turnToward(p,false);
+    }
     private static final class OrbitTrack {
         double angle, swept, path;
         Vec3 last;
@@ -212,6 +232,7 @@ public final class Sovereign extends Monster {
         tag.putBoolean("VictoryRewardCreated", victoryRewardCreated);
         tag.putLong("ArenaEmptySince",emptySince);
         if(attack()==AWAKENING) tag.putInt("AwakeningFrame",frame());
+        if(summoner!=null) tag.putUUID("Summoner",summoner);
         tag.putBoolean("LastStandUsed",lastStandUsed);
         if(attack()==LAST_STAND) tag.putInt("LastStandFrame",frame());
     }
@@ -223,6 +244,7 @@ public final class Sovereign extends Monster {
         entityData.set(ATTACK,tag.contains("AwakeningFrame")?AWAKENING:IDLE);
         entityData.set(FRAME,tag.contains("AwakeningFrame")?Math.max(0,Math.min(AWAKENING_DURATION-1,tag.getInt("AwakeningFrame"))):0);
         lastStandUsed=tag.getBoolean("LastStandUsed");
+        summoner=tag.hasUUID("Summoner")?tag.getUUID("Summoner"):null;
         if(tag.contains("LastStandFrame")) {entityData.set(ATTACK,LAST_STAND);entityData.set(FRAME,Math.max(0,Math.min(LAST_STAND_DURATION-1,tag.getInt("LastStandFrame"))));}
     }
     @Override protected void tickDeath() {
@@ -251,21 +273,23 @@ public final class Sovereign extends Monster {
             }
         }
         if(attack()==AWAKENING) {
-            getNavigation().stop();
+            getNavigation().stop(); setTarget(null); faceAudience(server);
             setDeltaMovement(0,getDeltaMovement().y,0);
             int t=frame()+1;
             entityData.set(FRAME,t);
             if(t==1) playSound(SoundEvents.BLAZE_AMBIENT,1F,.45F);
-            if(t<=58 && t%5==0) server.sendParticles(ParticleTypes.SMOKE,getX(),getY()+.25,getZ(),12,1.0,.15,1.0,.02);
-            if(t>=20 && t<=62 && t%6==0) circle(server,getX(),getY(),getZ(),2.1,ParticleTypes.FLAME);
-            if(t==58) {
+            if(t==26) playSound(SoundEvents.ANVIL_LAND,.65F,.7F);
+            if(t<=95&&t%5==0) server.sendParticles(ParticleTypes.SMOKE,getX(),getY()+.25,getZ(),12,1.0,.15,1.0,.02);
+            if(t>=24&&t<=94&&t%6==0) circle(server,getX(),getY(),getZ(),2.1,ParticleTypes.SOUL_FIRE_FLAME);
+            if(t==88) {
                 playSound(SoundEvents.WITHER_SPAWN,1F,.75F);
                 server.sendParticles(ParticleTypes.FLAME,getX(),getY()+1.0,getZ(),45,1.2,.7,1.2,.03);
             }
+            if(t==105) playSound(SoundEvents.BLAZE_SHOOT,.8F,.65F);
             if(t>=AWAKENING_DURATION) { finish(); entryGrace=60; cooldown=8; }
             return;
         }
-        if(entryGrace>0) {entryGrace--;getNavigation().stop();setTarget(null);return;}
+        if(entryGrace>0) {entryGrace--;getNavigation().stop();setTarget(null);faceAudience(server);return;}
         if(attack()==LAST_STAND) {lastStand(server);return;}
         if(lastStandPending()&&getHealth()<=getMaxHealth()*.15F) {entityData.set(PHASE,3);beginLastStand();return;}
         int desired = getHealth() <= getMaxHealth() * .30 ? 3 : getHealth() <= getMaxHealth() * .65 ? 2 : 1;

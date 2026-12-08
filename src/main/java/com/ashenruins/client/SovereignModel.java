@@ -207,12 +207,12 @@ public final class SovereignModel extends HierarchicalModel<Sovereign> {
             }
             case Sovereign.AWAKENING -> {
                 // Three continuous stages: resting on the planted spear, rising, and taking guard.
-                float rise=smooth((t-18F)/40F), settle=smooth((t-58F)/22F);
+                float rise=smooth((t-30F)/58F), settle=smooth((t-100F)/20F);
                 float crouch=1F-rise;
-                float draw=smooth((t-42F)/16F)*(1F-settle);
+                float draw=smooth((t-72F)/24F)*(1F-settle);
                 root.y=8.5F*crouch;
                 torso.xRot=.28F*crouch;
-                head.xRot=.48F*crouch-.12F*draw;
+                head.xRot=.72F*(1F-smooth((t-14F)/32F))+.20F*crouch-.12F*draw;
                 head.yRot=0F;
                 rightLeg.xRot=-.86F*crouch;
                 leftLeg.xRot=1.02F*crouch;
@@ -222,7 +222,7 @@ public final class SovereignModel extends HierarchicalModel<Sovereign> {
                 leftArm.zRot=-.22F*crouch-.10F*settle;
                 // The long spear's tip points down and forward in the crouch.
                 // Raise the hand and tilt the shaft back as he straightens.
-                rightArm.xRot=.26F*crouch+.38F*rise*(1F-draw)*(1F-settle)-.9F*draw-.16F*settle;
+                rightArm.xRot=.40F*crouch+.38F*rise*(1F-draw)*(1F-settle)-.9F*draw-.16F*settle;
                 rightArm.zRot=.06F*crouch+.10F*settle;
                 rightArm.yRot=-.08F*crouch;
                 cape.xRot=.12F+.35F*crouch+.18F*draw;

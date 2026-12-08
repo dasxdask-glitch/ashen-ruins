@@ -52,6 +52,7 @@ public final class AshenSeal extends Item {
         if (boss == null) return InteractionResult.FAIL;
         boss.bindArena(altar);
         boss.moveTo(altar.getX()+0.5, altar.getY()+1, altar.getZ()+0.5, 0, 0);
+        boss.faceSummoner(player);
         if (!server.noCollision(boss) || !server.addFreshEntity(boss)) {
             if (player != null) player.displayClientMessage(Component.translatable("message.ashenruins.space"), true);
             return InteractionResult.FAIL;

@@ -52,7 +52,10 @@ public final class ArenaProtection {
         boolean aboveRoof=y>=28 && pos.getY()>32;
         boolean cardinal=Math.min(dx,dz)<=2 && Math.max(dx,dz)>=21;
         if(!cardinal) return false;
-        if(aboveRoof&&y<=37 && B==net.minecraft.world.level.block.Blocks.CHISELED_NETHER_BRICKS && Math.max(dx,dz)>=27) return true;
+        if(aboveRoof&&y<=37 && B==net.minecraft.world.level.block.Blocks.CHISELED_NETHER_BRICKS && Math.max(dx,dz)>=27) {
+            for(var direction:net.minecraft.core.Direction.values()) if(level.getFluidState(pos.relative(direction)).is(net.minecraft.tags.FluidTags.LAVA)) return false;
+            return true;
+        }
         // Don't expose lava through the shell or mine structural blackstone.
         if(!natural||B==net.minecraft.world.level.block.Blocks.BLACKSTONE) return false;
         if(!aboveRoof && !(bounds.maxY()-bounds.minY()<22 && y>=3&&y<=7&&Math.max(dx,dz)>=22)) return false;
