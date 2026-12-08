@@ -54,7 +54,7 @@ public final class VictoryReward {
                             List<Integer> slots = new ArrayList<>();
                             for (int slot=0; slot<chest.getContainerSize(); slot++) slots.add(slot);
                             for (ItemStack stack : loot) chest.setItem(slots.remove(rng.nextInt(slots.size())),stack);
-                            chest.setChanged();
+                            RewardChestCleanup.track(level,p,chest); chest.setChanged();
                             rewardPos=p;
                             break;
                         }
@@ -72,7 +72,7 @@ public final class VictoryReward {
                             && level.setBlock(p,Blocks.CHEST.defaultBlockState(),3)
                             && level.getBlockEntity(p) instanceof ChestBlockEntity chest) {
                             for(int i=0;i<loot.size();i++) chest.setItem(i,loot.get(i));
-                            chest.setChanged();rewardPos=p;break;
+                            RewardChestCleanup.track(level,p,chest); chest.setChanged();rewardPos=p;break;
                         }
                     }
         }
