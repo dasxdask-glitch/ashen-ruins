@@ -27,8 +27,41 @@ public final class ArenaProtection {
         if(e.getLevel() instanceof ServerLevel level && e.getEntity() instanceof net.minecraft.world.entity.Mob mob
             && !(mob instanceof Sovereign) && !e.loadedFromDisk() && protectedAt(level,mob.blockPosition())) e.setCanceled(true);
     }
+    // Only allow mining the natural approach rock and designated access plugs.
+    // Keep the low-level lava shell, combat arena and the ladder supports intact.
+    private static boolean mineableAccess(net.minecraft.world.level.LevelAccessor world,BlockPos pos) {
+        if(!(world instanceof ServerLevel level)) return false;
+        var structure=level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(ResourceLocation.fromNamespaceAndPath(AshenRuins.ID,"cinder_colosseum"));
+        if(structure==null) return false;
+        var start=level.structureManager().getStructureAt(pos,structure);
+        if(!start.isValid()) return false;
+        var bounds=start.getBoundingBox();
+        int dx=Math.abs(pos.getX()-(bounds.minX()+bounds.maxX())/2);
+        int dz=Math.abs(pos.getZ()-(bounds.minZ()+bounds.maxZ())/2);
+        int y=pos.getY()-bounds.minY();
+        var state=level.getBlockState(pos);
+        var B=state.getBlock();
+        boolean natural=B==net.minecraft.world.level.block.Blocks.NETHERRACK
+            ||B==net.minecraft.world.level.block.Blocks.BASALT
+            ||B==net.minecraft.world.level.block.Blocks.BLACKSTONE
+            ||B==net.minecraft.world.level.block.Blocks.SOUL_SAND
+            ||B==net.minecraft.world.level.block.Blocks.SOUL_SOIL
+            ||B==net.minecraft.world.level.block.Blocks.NETHER_QUARTZ_ORE
+            ||B==net.minecraft.world.level.block.Blocks.NETHER_GOLD_ORE
+            ||B==net.minecraft.world.level.block.Blocks.GRAVEL;
+        boolean aboveRoof=y>=28 && pos.getY()>32;
+        boolean cardinal=Math.min(dx,dz)<=2 && Math.max(dx,dz)>=21;
+        if(!cardinal) return false;
+        if(aboveRoof&&y<=37 && B==net.minecraft.world.level.block.Blocks.CHISELED_NETHER_BRICKS && Math.max(dx,dz)>=27) return true;
+        // Don't expose lava through the shell or mine structural blackstone.
+        if(!natural||B==net.minecraft.world.level.block.Blocks.BLACKSTONE) return false;
+        if(!aboveRoof && !(bounds.maxY()-bounds.minY()<22 && y>=3&&y<=7&&Math.max(dx,dz)>=22)) return false;
+        for(var direction:net.minecraft.core.Direction.values())
+            if(level.getFluidState(pos.relative(direction)).is(net.minecraft.tags.FluidTags.LAVA)) return false;
+        return true;
+    }
     @SubscribeEvent public static void mining(BlockEvent.BreakEvent e) {
-        if(!protectedAt(e.getLevel(),e.getPos())) return;
+        if(!protectedAt(e.getLevel(),e.getPos())||mineableAccess(e.getLevel(),e.getPos())) return;
         // The empty reward chest must be removable to allow a rematch.
         if(e.getLevel().getBlockEntity(e.getPos()) instanceof ChestBlockEntity chest&&chest.isEmpty()) return;
         e.setCanceled(true);

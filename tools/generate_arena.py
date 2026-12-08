@@ -111,6 +111,18 @@ for y in range(3,40):
 for x in range(C+23,C+27):
     for z in range(C-2,C+3):
         setb(x,39,z,"blackstone")
+# Above-lava entry corridor leads directly into the ladder shaft.
+# The contrasting chiseled brick plug is deliberately mineable.
+for x in range(C+24,C+29):
+    for z in range(C-2,C+3):
+        for y in range(34,39):
+            wall=y in (34,38) or abs(z-C)==2
+            setb(x,y,z,"polished_blackstone_bricks" if wall else ("chiseled_nether_bricks" if x==C+28 else "air"))
+# Keep the shaft ladder at and below the platform.
+setb(C+25,34,C,"minecraft:ladder[facing=west]")
+# The ladder needs a backing wall: use a narrow platform beside it.
+for y in range(35,38):
+    setb(C+25,y,C,"air")
 # Encode uncompressed named NBT tags then gzip. Template has no entities:
 # the boss is only created by a player's validated Ashen Seal interaction.
 def st(s):
