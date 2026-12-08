@@ -20,7 +20,7 @@ import net.minecraft.nbt.CompoundTag;
 public final class Sovereign extends Monster {
     public static final int IDLE=0, SLAM=1, RINGS=2, BURST=3, TRANSITION=4, COMBO=5, ERUPTION=6, DASH=7, GUARD=8, THRUST=9, BASH=10, METEOR=11, TEMPEST=12, CATACLYSM=13, AWAKENING=14, LAST_STAND=15, REPULSE=16;
     private static final int LAST_STAND_DURATION=300;
-    public static final int AWAKENING_DURATION=120;
+    public static final int AWAKENING_DURATION=180;
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(Sovereign.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ATTACK = SynchedEntityData.defineId(Sovereign.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> FRAME = SynchedEntityData.defineId(Sovereign.class, EntityDataSerializers.INT);
@@ -151,6 +151,7 @@ public final class Sovereign extends Monster {
         if(step==12) orbs.add(new SoulOrb(origin,velocity,52));
     }
     private Vec3 dashStart=Vec3.ZERO;
+    private final java.util.Set<java.util.UUID> dashHits=new java.util.HashSet<>();
     private static final TicketType<net.minecraft.core.BlockPos> ARENA_TICKET=TicketType.create("ashenruins_arena",java.util.Comparator.comparingLong(net.minecraft.core.BlockPos::asLong),40);
     private boolean inside(double x,double y,double z,boolean boss) {
         if(arenaAltar==null) return true;
@@ -247,7 +248,7 @@ public final class Sovereign extends Monster {
         summoner=tag.hasUUID("Summoner")?tag.getUUID("Summoner"):null;
         if(tag.contains("LastStandFrame")) {entityData.set(ATTACK,LAST_STAND);entityData.set(FRAME,Math.max(0,Math.min(LAST_STAND_DURATION-1,tag.getInt("LastStandFrame"))));}
     }
-    public static final int DEFEAT_DURATION=100;
+    public static final int DEFEAT_DURATION=180;
     @Override protected void tickDeath() {
         deathTime++;
         getNavigation().stop();
@@ -256,8 +257,8 @@ public final class Sovereign extends Monster {
         if(level() instanceof ServerLevel server) {
             if(arenaAltar!=null) server.getChunkSource().addRegionTicket(ARENA_TICKET,new net.minecraft.world.level.ChunkPos(blockPosition()),2,arenaAltar);
             if(deathTime==1) {bar.setProgress(0);playSound(SoundEvents.BLAZE_AMBIENT,1F,.45F);}
-            if(deathTime==46) playSound(SoundEvents.ANVIL_LAND,.85F,.65F);
-            if(deathTime>=60&&deathTime%4==0)
+            if(deathTime==90) playSound(SoundEvents.ANVIL_LAND,.85F,.65F);
+            if(deathTime>=125&&deathTime%4==0)
                 server.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,getX(),getY()+1.1,getZ(),12,.55,.65,.55,.04);
             if(deathTime>=DEFEAT_DURATION&&!isRemoved()) {
                 if(!victoryRewardCreated&&arenaAltar!=null) {
@@ -293,14 +294,14 @@ public final class Sovereign extends Monster {
             int t=frame()+1;
             entityData.set(FRAME,t);
             if(t==1) playSound(SoundEvents.BLAZE_AMBIENT,1F,.45F);
-            if(t==26) playSound(SoundEvents.ANVIL_LAND,.65F,.7F);
-            if(t<=95&&t%5==0) server.sendParticles(ParticleTypes.SMOKE,getX(),getY()+.25,getZ(),12,1.0,.15,1.0,.02);
-            if(t>=24&&t<=94&&t%6==0) circle(server,getX(),getY(),getZ(),2.1,ParticleTypes.SOUL_FIRE_FLAME);
-            if(t==88) {
+            if(t==48) playSound(SoundEvents.ANVIL_LAND,.65F,.7F);
+            if(t<=150&&t%5==0) server.sendParticles(ParticleTypes.SMOKE,getX(),getY()+.25,getZ(),12,1.0,.15,1.0,.02);
+            if(t>=45&&t<=150&&t%6==0) circle(server,getX(),getY(),getZ(),2.1,ParticleTypes.SOUL_FIRE_FLAME);
+            if(t==137) {
                 playSound(SoundEvents.WITHER_SPAWN,1F,.75F);
                 server.sendParticles(ParticleTypes.FLAME,getX(),getY()+1.0,getZ(),45,1.2,.7,1.2,.03);
             }
-            if(t==105) playSound(SoundEvents.BLAZE_SHOOT,.8F,.65F);
+            if(t==160) playSound(SoundEvents.BLAZE_SHOOT,.8F,.65F);
             if(t>=AWAKENING_DURATION) { finish(); entryGrace=60; cooldown=8; }
             return;
         }
@@ -428,7 +429,7 @@ public final class Sovereign extends Monster {
             }
             case DASH -> {
                 if(t<=18 && t%3==0) lance(server,phase()==1?12:phase()==2?16:20,1.8,ParticleTypes.FLAME);
-                if(t==19) dashStart=position();
+                if(t==19) {dashStart=position();dashHits.clear();playSound(SoundEvents.SHIELD_BLOCK,1.3F,.7F);}
                 int end=phase()==1?33:phase()==2?38:43;
                 double maxTravel=phase()==1?12:phase()==2?16:20;
                 if(t>=19 && t<=end) {
@@ -436,9 +437,18 @@ public final class Sovereign extends Monster {
                     double speed=Math.min(Math.max(0,remaining),1.0+phase()*.20);
                     setDeltaMovement(direction.scale(speed).add(0,getDeltaMovement().y,0));
                     server.sendParticles(phase()==3?ParticleTypes.SOUL_FIRE_FLAME:ParticleTypes.FLAME,getX(),getY()+1,getZ(),20,.7,.5,.7,.03);
-                    if((t-19)%6==0) hitCircle(3.8,0,18+phase()*2,true);
+                    for(Player p:players(4.0)) {
+                        Vec3 v=p.position().subtract(position());
+                        double along=v.x*direction.x+v.z*direction.z,side=Math.abs(v.x*direction.z-v.z*direction.x);
+                        if(along>=-.75&&along<=3.8&&side<=2.4&&Math.abs(v.y)<3&&hasLineOfSight(p)&&dashHits.add(p.getUUID())) {
+                            if(strike(p,12+phase()*2)) {
+                                p.setDeltaMovement(direction.scale(1.7+phase()*.2).add(0,.35,0));
+                                p.hurtMarked=true;
+                            }
+                        }
+                    }
                 }
-                if(t==end+1) {setDeltaMovement(0,getDeltaMovement().y,0);impact();hitCircle(5,0,14,true);}
+                if(t==end+1) {setDeltaMovement(0,getDeltaMovement().y,0);impact();circle(server,getX(),getY(),getZ(),3.5,ParticleTypes.CLOUD);}
                 if(t>=end+10) finish();
             }
             case GUARD -> {
@@ -522,9 +532,16 @@ public final class Sovereign extends Monster {
     }
     @Override public boolean hurt(net.minecraft.world.damagesource.DamageSource source,float amount) {
         if((attack()==AWAKENING||attack()==LAST_STAND) && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
-        if(attack()==GUARD && frame()<30 && source.getEntity()!=null) {
+        boolean guarding=(attack()==GUARD&&frame()>=8&&frame()<31)
+            ||(attack()==DASH&&frame()>=18&&frame()<=(phase()==1?33:phase()==2?38:43))
+            ||(attack()==BASH&&frame()>=8&&frame()<=19);
+        if(guarding&&source.getEntity()!=null&&!source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             Vec3 v=source.getEntity().position().subtract(position());
-            if(v.x*direction.x+v.z*direction.z>0) amount*=.25F;
+            double d=Math.hypot(v.x,v.z);
+            if(d>.01&&(v.x*direction.x+v.z*direction.z)/d>.35) {
+                playSound(SoundEvents.SHIELD_BLOCK,1F,.85F);
+                amount*=.25F;
+            }
         }
         return super.hurt(source,amount);
     }
