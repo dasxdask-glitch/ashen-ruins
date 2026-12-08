@@ -1,3 +1,12 @@
 {
-  "parent": "minecraft:block/smithing_table"
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "ashenruins:block/soulforge_side",
+    "up": "ashenruins:block/soulforge_top",
+    "down": "ashenruins:block/soulforge_bottom",
+    "north": "ashenruins:block/soulforge_front",
+    "south": "ashenruins:block/soulforge_side",
+    "east": "ashenruins:block/soulforge_side",
+    "west": "ashenruins:block/soulforge_side"
+  }
 }

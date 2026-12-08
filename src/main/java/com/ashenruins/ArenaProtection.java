@@ -91,7 +91,7 @@ public final class ArenaProtection {
     // Preserve the last-stand threshold even if a single hit would otherwise defeat the boss.
     @SubscribeEvent public static void threshold(LivingDamageEvent.Pre e) {
         if(e.getEntity() instanceof Sovereign boss&&boss.lastStandPending()&&!e.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            float room=Math.max(0,boss.getHealth()-boss.getMaxHealth()*.15F);
+            float room=Math.max(0,boss.getHealth()-boss.lastStandThreshold());
             if(e.getNewDamage()>room) e.setNewDamage(room);
         }
     }

@@ -99,3 +99,6 @@ Molten gear still looks exactly like vanilla diamond gear by default. Equipped M
 
 ## 3.3.4 — Molten custom recolors
 Installs the user's finished Molten sprites and both worn armor layers. PNG colors are preserved losslessly. Equipment IDs, stats and combat are unchanged.
+
+## 3.3.6 — Sovereign endurance and terrain combat
+1000 max HP, empty-arena healing 5% per second, Last Stand at 15% for both ritual and command-spawned Sovereigns, saveable Last Stand center, wider vertical hit detection (up to five blocks) and close vertical slam selection. Existing 500-HP saved bosses migrate proportionally. Molten Forge has a custom burgundy/gold block texture. No change to Molten gear textures or stats. Gameplay testing pending.

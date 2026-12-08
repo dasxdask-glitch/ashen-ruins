@@ -379,3 +379,26 @@ from shutil import copyfile
 _final_blade = Path(__file__).resolve().parents[1] / 'custom_textures/sovereign_blade_final.png'
 if _final_blade.is_file():
     copyfile(_final_blade, ROOT / 'item' / 'sovereign_blade.png')
+
+# Final Molten Forge palette, matching the user's burgundy and gold armor.
+forge_palette = {'0':(26,0,0,255),'1':(41,0,6,255),'2':(61,0,9,255),'3':(84,0,12,255),'4':(105,99,0,255),'5':(156,148,0,255),'6':(255,242,0,255),'7':(255,201,14,255),'8':(61,25,5,255),'9':(120,12,5,255),'A':(209,54,4,255)}
+for face in ("top","side","front","bottom"):
+    pixels=canvas(16,16)
+    for y in range(16):
+        for x in range(16):
+            edge=min(x,y,15-x,15-y)
+            k="0" if edge==0 else "2" if (x+y)%4==0 else "1"
+            if face=="top":
+                if edge in (1,2): k="5" if edge==1 else "4"
+                elif edge>=5: k="6" if edge>=7 else "7" if edge>=6 else "9"
+                elif x in (7,8) or y in (7,8): k="3"
+            elif face in ("side","front"):
+                if y in (1,14): k="5"
+                elif x in (1,14): k="4"
+                elif y in (3,12): k="3"
+                elif face=="front" and 4<=x<=11 and 5<=y<=10:
+                    k="0" if x in (4,11) or y==5 else "6" if y==10 else "7" if y>=8 else "A" if (x+y)%3==0 else "9"
+                elif x in (3,12) and y in (4,11): k="5"
+            elif edge==1: k="3"
+            put(pixels,16,16,x,y,forge_palette[k])
+    png(ROOT/"block"/("soulforge_"+face+".png"),16,16,pixels)
