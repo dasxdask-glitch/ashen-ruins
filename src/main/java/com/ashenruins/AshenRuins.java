@@ -19,7 +19,7 @@ public final class AshenRuins {
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, ID);
     public static final DeferredHolder<EntityType<?>, EntityType<Sovereign>> SOVEREIGN = ENTITIES.register("ashen_sovereign",
             () -> EntityType.Builder.<Sovereign>of(Sovereign::new, MobCategory.MONSTER)
-                    .sized(2.5F, 4.5F).eyeHeight(3.9F).fireImmune().clientTrackingRange(12)
+                    .sized(1.85F, 3.9F).eyeHeight(3.25F).fireImmune().clientTrackingRange(12)
                     .updateInterval(1).build(ID + ":ashen_sovereign"));
     public static final DeferredHolder<Item, Item> SEAL = ITEMS.register("ashen_seal", () -> new AshenSeal(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
     public static final DeferredHolder<Item, Item> HEART = ITEMS.register("sovereign_heart", () -> new SovereignHeart(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));

@@ -18,5 +18,8 @@ public final class SovereignRenderer extends MobRenderer<Sovereign, SovereignMod
             @Override public RenderType renderType() { return GLOW; }
         });
     }
+    @Override protected void scale(Sovereign boss,com.mojang.blaze3d.vertex.PoseStack stack,float partialTick) {
+        stack.scale(.82F,.82F,.82F);
+    }
     @Override public ResourceLocation getTextureLocation(Sovereign boss) { return TEXTURES[boss.phase()-1]; }
 }
