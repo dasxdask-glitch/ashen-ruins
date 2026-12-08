@@ -93,3 +93,6 @@ Molten equipment and the upgrade template now reference the game's existing Neth
 
 ## 3.3.2 — Diamond texture base
 Molten equipment now references the vanilla diamond armor layers and diamond tool/item sprites; Molten Ingot uses the diamond gem sprite. The smithing template and forge retain their vanilla template and smithing table appearances because diamond equivalents do not exist. Molten names, registry IDs, material stats, enchantability and the 3.3.1 step-height fix remain unchanged. Vanilla textures are referenced rather than redistributed.
+
+## 3.3.3 — Recolor-ready vanilla bases
+Molten gear still looks exactly like vanilla diamond gear by default. Equipped Molten armor can now use optional `ashenruins:textures/models/armor/molten_recolor_layer_1.png` and `molten_recolor_layer_2.png` resource-pack overrides, independently of vanilla diamond armor. Item model overrides can point to independently editable PNGs. No changes to item IDs, combat, enchantability, recipes or durability. The optional recolor pack can be generated from the player's own Minecraft 1.21.1 JAR.
