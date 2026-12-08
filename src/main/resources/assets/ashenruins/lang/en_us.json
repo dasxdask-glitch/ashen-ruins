@@ -32,5 +32,6 @@
   "item.ashenruins.soulforged_pickaxe": "Soulforged Pickaxe",
   "item.ashenruins.soulforged_axe": "Soulforged Axe",
   "item.ashenruins.soulforged_shovel": "Soulforged Shovel",
-  "item.ashenruins.soulforged_hoe": "Soulforged Hoe"
+  "item.ashenruins.soulforged_hoe": "Soulforged Hoe",
+  "itemGroup.ashenruins": "Ashen Ruins"
 }

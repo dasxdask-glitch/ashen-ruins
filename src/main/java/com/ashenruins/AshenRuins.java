@@ -40,8 +40,13 @@ public final class AshenRuins {
     public static final DeferredHolder<Item,Item> AXE=ITEMS.register("soulforged_axe",()->new AxeItem(TIER,new Item.Properties().fireResistant().rarity(Rarity.EPIC).attributes(AxeItem.createAttributes(TIER,5F,-3F))));
     public static final DeferredHolder<Item,Item> SHOVEL=ITEMS.register("soulforged_shovel",()->new ShovelItem(TIER,new Item.Properties().fireResistant().rarity(Rarity.EPIC).attributes(ShovelItem.createAttributes(TIER,1.5F,-3F))));
     public static final DeferredHolder<Item,Item> HOE=ITEMS.register("soulforged_hoe",()->new HoeItem(TIER,new Item.Properties().fireResistant().rarity(Rarity.EPIC).attributes(HoeItem.createAttributes(TIER,-4,0F))));
+    private static final DeferredRegister<CreativeModeTab> TABS=DeferredRegister.create(Registries.CREATIVE_MODE_TAB,ID);
+    public static final DeferredHolder<CreativeModeTab,CreativeModeTab> TAB=TABS.register("main",()->CreativeModeTab.builder()
+        .title(net.minecraft.network.chat.Component.translatable("itemGroup.ashenruins"))
+        .icon(()->new ItemStack(SEAL.get()))
+        .displayItems((params,output)->{for(var item:java.util.List.of(SEAL,INGOT,BLADE,TOTEM,HELMET,CHESTPLATE,LEGGINGS,BOOTS,SWORD,PICKAXE,AXE,SHOVEL,HOE,EGG)) output.accept(item.get());}).build());
     public AshenRuins(IEventBus bus) {
-        BLOCKS.register(bus); ENTITIES.register(bus); ARMOR.register(bus); ITEMS.register(bus);
+        BLOCKS.register(bus); ENTITIES.register(bus); ARMOR.register(bus); ITEMS.register(bus); TABS.register(bus);
         bus.addListener(this::attributes); bus.addListener(this::creative);
     }
     private void attributes(EntityAttributeCreationEvent event) { event.put(SOVEREIGN.get(), Sovereign.attributes().build()); }
