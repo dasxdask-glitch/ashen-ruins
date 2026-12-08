@@ -105,3 +105,6 @@ Installs the user's finished Molten sprites and both worn armor layers. PNG colo
 
 ## 3.3.7 — Movement and axe update
 Sovereign base movement speed increased from 0.26 to 0.29 (+11.5%); dash movement speed increased by 8%, with the same travel limits and warning/recovery animation timing. Existing saved bosses with the old base speed migrate to the new value. The Molten Axe sprite is replaced with the user's exact uploaded PNG. Other textures, 1000 HP, 5% empty-arena healing and Last Stand changes are retained.
+
+## 3.3.8 — Sigil and Totem artwork
+Preserves the user's sigil pixels and adds the selected crimson-and-gold Ascendant Totem at 32x32. No gameplay changes from 3.3.7.

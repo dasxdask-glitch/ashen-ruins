@@ -402,3 +402,8 @@ for face in ("top","side","front","bottom"):
             elif edge==1: k="3"
             put(pixels,16,16,x,y,forge_palette[k])
     png(ROOT/"block"/("soulforge_"+face+".png"),16,16,pixels)
+
+# Final selected reward textures, after all procedural generation.
+for name in ("ashen_seal","ascendant_totem"):
+    source=Path(__file__).resolve().parents[1]/"custom_textures"/(name+"_final.png")
+    if source.is_file(): copyfile(source,ROOT/"item"/(name+".png"))
