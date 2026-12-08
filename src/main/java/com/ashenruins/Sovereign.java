@@ -154,7 +154,7 @@ public final class Sovereign extends Monster {
                 getNavigation().stop();
             }
             server.getChunkSource().addRegionTicket(ARENA_TICKET,new net.minecraft.world.level.ChunkPos(blockPosition()),2,arenaAltar);
-            if(tickCount%100==0) ArenaEnvironment.refresh(server,arenaAltar);
+            if(tickCount%100==0 && !server.players().stream().anyMatch(this::arenaPlayer)) ArenaEnvironment.refresh(server,arenaAltar);
             entrants.keySet().removeIf(id->server.players().stream().noneMatch(p->p.getUUID().equals(id)&&arenaPlayer(p)));
             for(Player p:server.players()) if(arenaPlayer(p)) entrants.putIfAbsent(p.getUUID(),server.getGameTime()+60);
             if(server.players().stream().anyMatch(this::arenaPlayer)) {

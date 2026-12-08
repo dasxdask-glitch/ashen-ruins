@@ -75,19 +75,42 @@ for axis in (0,1):
 # Preserve the original altar and combat floor relative to its center.
 old=blocks
 N=57
-H=22
+H=40
 C=N//2
 blocks={}
 for x in range(N):
     for z in range(N):
         a,b=abs(x-C),abs(z-C)
-        for y in range(H):
+        for y in range(22):
             if y<=2 or y>=20 or max(a,b)>=27 or a+b>=48:
                 setb(x,y,z,"blackstone" if y!=2 else "polished_blackstone_bricks")
             else:
                 setb(x,y,z,"air")
 for (x,y,z),block in old.items():
     setb(x+5,y,z+5,block)
+# Ladder access shaft opens above the usual Nether lava sea (Y=31).
+# The shaft is outside the combat boundary and leads to the east arena entrance.
+for y in range(3,40):
+    for x in range(C+23,C+27):
+        for z in range(C-2,C+3):
+            wall=x in (C+23,C+26) or abs(z-C)==2
+            setb(x,y,z,"blackstone" if wall else "air")
+    if y<=37:
+        setb(C+25,y,C,"minecraft:ladder[facing=west]")
+    if y in (3,4,5):
+        for z in range(C-1,C+2):
+            setb(C+23,y,z,"air")
+    if y in (35,36,37):
+        for z in range(C-1,C+2):
+            setb(C+23,y,z,"air")
+            setb(C+22,y,z,"air")
+    if y==34:
+        for x in (C+22,C+23,C+24):
+            for z in range(C-1,C+2):
+                setb(x,y,z,"polished_blackstone_bricks")
+for x in range(C+23,C+27):
+    for z in range(C-2,C+3):
+        setb(x,39,z,"blackstone")
 # Encode uncompressed named NBT tags then gzip. Template has no entities:
 # the boss is only created by a player's validated Ashen Seal interaction.
 def st(s):
@@ -99,7 +122,13 @@ def compound(*tags): return b"".join(tags)+b"\x00"
 def lst(t,values): return bytes([t])+i(len(values))+b"".join(values)
 palette=sorted(set(blocks.values()))
 indices={b:k for k,b in enumerate(palette)}
-pal=[compound(tag(8,"Name",st(b))) for b in palette]
+def palette_entry(b):
+    if "[" not in b:
+        return compound(tag(8,"Name",st(b)))
+    name,props=b.split("[",1)
+    pairs=[p.split("=",1) for p in props.rstrip("]").split(",")]
+    return compound(tag(8,"Name",st(name)),tag(10,"Properties",compound(*(tag(8,k,st(v)) for k,v in pairs))))
+pal=[palette_entry(b) for b in palette]
 entries=[]
 for (x,y,z),b in sorted(blocks.items(),key=lambda e:(e[0][1],e[0][2],e[0][0])):
     entries.append(compound(tag(9,"pos",lst(3,[i(x),i(y),i(z)])),tag(3,"state",i(indices[b]))))

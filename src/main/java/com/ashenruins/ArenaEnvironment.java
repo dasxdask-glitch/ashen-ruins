@@ -6,7 +6,22 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.Mob;
 
+@net.neoforged.fml.common.EventBusSubscriber(modid=AshenRuins.ID,bus=net.neoforged.fml.common.EventBusSubscriber.Bus.GAME)
 public final class ArenaEnvironment {
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void maintain(net.neoforged.neoforge.event.tick.LevelTickEvent.Post event) {
+        if(!(event.getLevel() instanceof ServerLevel level)||!level.dimension().equals(net.minecraft.world.level.Level.NETHER)||level.getGameTime()%100!=0) return;
+        var structure=level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(AshenRuins.ID,"cinder_colosseum"));
+        if(structure==null) return;
+        var seen=new java.util.HashSet<BlockPos>();
+        for(var player:level.players()) {
+            var start=level.structureManager().getStructureAt(player.blockPosition(),structure);
+            if(!start.isValid()) continue;
+            var bounds=start.getBoundingBox();
+            BlockPos center=new BlockPos((bounds.minX()+bounds.maxX())/2,bounds.minY()+2,(bounds.minZ()+bounds.maxZ())/2);
+            if(level.hasChunkAt(center)&&level.getBlockState(center).is(AshenRuins.ALTAR.get())&&seen.add(center)) refresh(level,center);
+        }
+    }
     private ArenaEnvironment() {}
     public static void refresh(ServerLevel level,BlockPos altar) {
         // Only replace lava, not builds or bedrock. Solidify perimeter lava, drain the interior.
@@ -22,7 +37,7 @@ public final class ArenaEnvironment {
                 }
             }
         }
-        for(Mob mob:level.getEntitiesOfClass(Mob.class,new AABB(altar.offset(-23,-2,-23),altar.offset(24,16,24)),
+        for(Mob mob:level.getEntitiesOfClass(Mob.class,new AABB(altar.getX()-23,altar.getY()-2,altar.getZ()-23,altar.getX()+24,altar.getY()+16,altar.getZ()+24),
             e->!(e instanceof Sovereign)&&!e.isPersistenceRequired()&&!e.hasCustomName())) mob.discard();
     }
 }
