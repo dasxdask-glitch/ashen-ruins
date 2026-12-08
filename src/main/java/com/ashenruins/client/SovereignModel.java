@@ -314,6 +314,37 @@ public final class SovereignModel extends HierarchicalModel<Sovereign> {
                 plume.xRot=.12F+.25F*crouch+.25F*salute;
                 plumeTail.xRot=.12F+.30F*salute+Mth.sin(t*.2F)*.065F;
             }
+            case Sovereign.ROYAL_COMBO -> {
+                float bash=smooth(t/14F)*(1F-smooth((t-18F)/10F));
+                float wind=smooth((t-22F)/10F)*(1F-smooth((t-32F)/6F));
+                float cut=smooth((t-32F)/6F)*(1F-smooth((t-38F)/10F));
+                float lift=smooth((t-44F)/12F)*(1F-smooth((t-56F)/6F));
+                float slam=smooth((t-56F)/6F)*(1F-smooth((t-62F)/18F));
+                shield.yRot=-Mth.HALF_PI*(1F-bash);
+                leftArm.xRot=-.65F*bash;leftElbow.xRot=-.60F*bash;leftArm.zRot=-.20F;
+                rightArm.xRot=-.35F-1.6F*lift+.65F*slam;
+                rightArm.yRot=1.05F*wind-1.45F*cut;rightElbow.xRot=-.55F*wind-.25F*lift;
+                rightWrist.yRot=.35F*cut;torso.yRot=.28F*wind-.42F*cut;
+                torso.xRot=.18F*bash+.36F*slam;
+                rightLeg.xRot=-.3F*bash;leftKnee.xRot=.28F*slam;
+                cape.xRot=.15F+.50F*cut+.35F*slam;
+            }
+            case Sovereign.CRESCENT -> {
+                float wind=smooth(t/18F)*(1F-smooth((t-18F)/6F));
+                float cut=smooth((t-18F)/6F)*(1F-smooth((t-24F)/16F));
+                rightArm.xRot=-.65F-.65F*wind;rightArm.yRot=1.2F*wind-1.5F*cut;
+                rightElbow.xRot=-.65F*wind;rightWrist.yRot=.42F*cut;
+                torso.yRot=.35F*wind-.45F*cut;torso.xRot=.12F*cut;
+                leftArm.xRot=-.25F*wind;cape.zRot=.18F*wind-.24F*cut;
+            }
+            case Sovereign.SOUL_CROWN -> {
+                float rise=smooth(t/18F)*(1F-smooth((t-76F)/18F));
+                float pulse=Mth.sin(t*.28F)*.15F*rise;
+                rightArm.xRot=-2.2F*rise+pulse;rightElbow.xRot=-.3F*rise;
+                leftArm.zRot=-.85F*rise;leftElbow.xRot=-.35F*rise;
+                head.xRot=-.22F*rise;torso.xRot=-.1F*rise;
+                cape.xRot=.18F+.55F*rise;cape.zRot=pulse;
+            }
             case Sovereign.REPULSE -> {
                 float wind=smooth(t/12F), relax=smooth((t-12F)/14F);
                 float pose=wind*(1F-relax);

@@ -67,7 +67,14 @@ for phase,hot in enumerate([(255,149,35),(255,70,23),(59,209,255)],1):
                         if mat=="gold" and yy%5==1: c=blend(c,23)
                         if mat=="metal" and yy%6==5: c=blend(c,-8)
                         if mat=="cloth": c=blend(c,14 if xx%5==0 else -10 if xx%5==4 else 0)
-                        rune=mat=="cloth" and fw>=8 and abs(xx-fw//2)<=2 and (yy%7 in (2,3) or xx==fw//2)
+                        rune=mat=="cloth" and name!="cape" and fw>=8 and abs(xx-fw//2)<=2 and (yy%7 in (2,3) or xx==fw//2)
+                        if name=="cape" and mat=="cloth" and face in (3,5) and idx in (0,1,2):
+                            # One continuous three-panel crown-and-diamond sigil.
+                            Y=yy+([0,12,27][idx])
+                            X=xx-fw//2
+                            mark=(10<=Y<=14 and abs(X) in (0,4)) or (15<=Y<=17 and abs(X)<=4) or (18<=Y<=30 and abs(X)==max(0,5-abs(Y-24))) or (22<=Y<=26 and X==0)
+                            if mark: c=(205,144,61)
+                            if Y>=31 and abs(X)<=1 and Y<=36: c=(205,144,61)
                         fissure=mat=="metal" and name in ("torso","right_leg","left_leg") and fw>=8 and fh>=8 and edge>1 and (xx-(yy//4+idx)%3-fw//2)==0 and (yy+idx)%10<3
                         blade_light=False
                         if mat=="blade":

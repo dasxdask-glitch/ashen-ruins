@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.nbt.CompoundTag;
 
 public final class Sovereign extends Monster {
-    public static final int IDLE=0, SLAM=1, RINGS=2, BURST=3, TRANSITION=4, COMBO=5, ERUPTION=6, DASH=7, GUARD=8, THRUST=9, BASH=10, METEOR=11, TEMPEST=12, CATACLYSM=13, AWAKENING=14, LAST_STAND=15, REPULSE=16;
+    public static final int IDLE=0, SLAM=1, RINGS=2, BURST=3, TRANSITION=4, COMBO=5, ERUPTION=6, DASH=7, GUARD=8, THRUST=9, BASH=10, METEOR=11, TEMPEST=12, CATACLYSM=13, AWAKENING=14, LAST_STAND=15, REPULSE=16, ROYAL_COMBO=17, CRESCENT=18, SOUL_CROWN=19;
     private static final int LAST_STAND_DURATION=300;
     public static final int AWAKENING_DURATION=180;
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(Sovereign.class, EntityDataSerializers.INT);
@@ -320,7 +320,7 @@ public final class Sovereign extends Monster {
         if(detectOrbit(server)) return;
         if (attack() != IDLE) {
             getNavigation().stop();
-            if (attack() == BURST || attack() == COMBO || attack() == DASH || attack() == GUARD || attack()==THRUST || attack()==BASH) {
+            if (attack() == BURST || attack() == COMBO || attack() == DASH || attack() == GUARD || attack()==THRUST || attack()==BASH || attack()==ROYAL_COMBO || attack()==CRESCENT) {
                 float yaw = (float)(Math.atan2(-direction.x, direction.z) * 180 / Math.PI);
                 setYRot(yaw); setYHeadRot(yaw); yBodyRot = yaw;
             }
@@ -344,10 +344,10 @@ public final class Sovereign extends Monster {
         } else getNavigation().stop();
         if (cooldown > 0 || distance > 26 || !hasLineOfSight(target)) return;
         if(distance>12 && random.nextFloat()<(phase()==1?.42F:phase()==2?.52F:.65F)) { begin(DASH,target); return; }
-        int[] choices = distance > 9 ? (phase()==1?new int[]{BURST,DASH}:phase()==2?new int[]{BURST,DASH,ERUPTION,METEOR}:new int[]{DASH,ERUPTION,METEOR,CATACLYSM}) :
-                phase()==1?new int[]{COMBO,SLAM,GUARD,DASH,THRUST,BASH}:
-                phase()==2?new int[]{COMBO,RINGS,ERUPTION,GUARD,DASH,SLAM,THRUST,BASH,METEOR,TEMPEST}:
-                new int[]{COMBO,RINGS,ERUPTION,DASH,THRUST,TEMPEST,CATACLYSM,CATACLYSM,METEOR};
+        int[] choices = distance > 9 ? (phase()==1?new int[]{BURST,DASH,CRESCENT}:phase()==2?new int[]{BURST,DASH,ERUPTION,METEOR,CRESCENT}:new int[]{DASH,ERUPTION,METEOR,CATACLYSM,SOUL_CROWN,CRESCENT}) :
+                phase()==1?new int[]{COMBO,SLAM,GUARD,DASH,THRUST,BASH,ROYAL_COMBO,CRESCENT}:
+                phase()==2?new int[]{COMBO,RINGS,ERUPTION,GUARD,DASH,SLAM,THRUST,BASH,METEOR,TEMPEST,ROYAL_COMBO,CRESCENT,SOUL_CROWN}:
+                new int[]{COMBO,RINGS,ERUPTION,DASH,THRUST,TEMPEST,CATACLYSM,METEOR,ROYAL_COMBO,CRESCENT,SOUL_CROWN};
         if (phase()==3 && distance<12 && random.nextFloat()<.22F && lastAttack!=CATACLYSM) { begin(CATACLYSM,target); return; }
         int next=choices[random.nextInt(choices.length)];
         if(next==lastAttack) next=choices[(java.util.stream.IntStream.range(0,choices.length).filter(i->choices[i]==lastAttack).findFirst().orElse(0)+1)%choices.length];
@@ -369,6 +369,60 @@ public final class Sovereign extends Monster {
     }
     private void perform(ServerLevel server, int t) {
         switch (attack()) {
+            case ROYAL_COMBO -> {
+                // Three distinct telegraphed hits: shield, blade, then a short final slam.
+                if(t<18&&t%4==0) arc(server,4,ParticleTypes.SMOKE);
+                if(t==18) {
+                    playSound(SoundEvents.SHIELD_BLOCK,1.3F,.7F);
+                    arc(server,4,ParticleTypes.CLOUD);
+                    for(Player p:players(4.5)) {
+                        Vec3 v=p.position().subtract(position());double d=Math.hypot(v.x,v.z);
+                        if(d>.01&&d<=4.5&&Math.abs(v.y)<3&&v.dot(direction)/d>.2&&hasLineOfSight(p)&&strike(p,8+phase()*2)) p.knockback(.8,-v.x,-v.z);
+                    }
+                }
+                if(t>=22&&t<38&&t%4==0) arc(server,7,ParticleTypes.SOUL_FIRE_FLAME);
+                if(t==38) {impact();swordSweep(server,7,ParticleTypes.FLAME);hitArc(7,14+phase()*2,.15);}
+                if(t>=44&&t<62&&t%4==0) circle(server,getX(),getY(),getZ(),5.5,ParticleTypes.SMOKE);
+                if(t==62) {impact();circle(server,getX(),getY(),getZ(),5.5,ParticleTypes.SOUL_FIRE_FLAME);hitCircle(5.5,0,16+phase()*2,true);}
+                if(t>=83) finish();
+            }
+            case CRESCENT -> {
+                // Travelling visible crescent, each player can be hit once per wave.
+                if(t<24&&t%4==0) lance(server,18,3,ParticleTypes.SMOKE);
+                if(t==24) {stormCenter=position();dashHits.clear();playSound(SoundEvents.BLAZE_SHOOT,1.2F,.65F);}
+                if(t>=24&&t<=48) {
+                    double distance=(t-23)*.75;
+                    Vec3 center=stormCenter.add(direction.scale(distance));
+                    Vec3 side=new Vec3(-direction.z,0,direction.x);
+                    for(int i=-12;i<=12;i++) {
+                        double q=i/12.0;
+                        Vec3 point=center.add(side.scale(q*3.2)).add(direction.scale(-q*q*1.6));
+                        if(inside(point.x,point.y,point.z,false)) server.sendParticles(phase()==3?ParticleTypes.SOUL_FIRE_FLAME:ParticleTypes.FLAME,point.x,point.y+.7,point.z,2,0,.12,0,.01);
+                    }
+                    for(Player p:players(26)) {
+                        Vec3 offset=p.position().subtract(center);
+                        double across=offset.dot(side),along=offset.dot(direction);
+                        if(Math.abs(across)<3.5&&Math.abs(along+Math.pow(across/3.2,2)*1.6)<1.1&&Math.abs(offset.y)<2.5&&hasLineOfSight(p)&&dashHits.add(p.getUUID())) strike(p,12+phase()*2);
+                    }
+                }
+                if(t>=66) finish();
+            }
+            case SOUL_CROWN -> {
+                // Rotating crown of ground sigils, detonating in alternating groups.
+                for(int wave=0;wave<3;wave++) {
+                    int hit=30+wave*22;
+                    for(int n=0;n<6;n++) {
+                        double a=n*Math.PI/3+wave*Math.PI/6;
+                        double r=wave==1?10:6;
+                        Vec3 point=stormCenter.add(Math.cos(a)*r,0,Math.sin(a)*r);
+                        if(!inside(point.x,point.y,point.z,false)) continue;
+                        if(t>=hit-22&&t<hit&&t%4==0) circle(server,point.x,point.y,point.z,2.1,ParticleTypes.SOUL_FIRE_FLAME);
+                        if(t==hit) {column(server,point,2.1,ParticleTypes.SOUL_FIRE_FLAME);hitSpot(point,2.1,12+phase()*2);}
+                    }
+                    if(t==hit) impact();
+                }
+                if(t>=94) finish();
+            }
             case REPULSE -> {
                 if(t<12&&t%3==0) circle(server,getX(),getY(),getZ(),8,ParticleTypes.SOUL_FIRE_FLAME);
                 if(t==12) {
@@ -507,7 +561,7 @@ public final class Sovereign extends Monster {
                 if(t>=104) finish();
             }
             case TRANSITION -> {
-                if (t%4==0) circle(server,getX(),getY(),getZ(),2.5+t*.09,ParticleTypes.SOUL_FIRE_FLAME);
+                if (t%4==0) {circle(server,getX(),getY(),getZ(),2.5+t*.09,ParticleTypes.SOUL_FIRE_FLAME); server.sendParticles(ParticleTypes.FLAME,getX(),getY()+2,getZ(),24,.7,1.3,.7,.04);}
                 if (t==38) { impact(); hitCircle(8,0,18,true); }
                 if (t>=55) finish();
             }
@@ -548,6 +602,17 @@ public final class Sovereign extends Monster {
             }
         }
         return super.hurt(source,amount);
+    }
+    private void swordSweep(ServerLevel server,double radius,ParticleOptions type) {
+        double heading=Math.atan2(direction.z,direction.x);
+        for(int i=0;i<64;i++) {
+            double a=heading+(i-31.5)*.045;
+            for(int j=0;j<3;j++) {
+                double r=radius-j*.6;
+                server.sendParticles(type,getX()+Math.cos(a)*r,getY()+1.3+j*.24,getZ()+Math.sin(a)*r,1,0,0,0,0);
+            }
+        }
+        server.sendParticles(ParticleTypes.SWEEP_ATTACK,getX()+direction.x*2,getY()+1.5,getZ()+direction.z*2,5,.9,.3,.9,0);
     }
     private void arc(ServerLevel server,double radius,ParticleOptions type) {
         double heading=Math.atan2(direction.z,direction.x);

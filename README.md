@@ -72,3 +72,6 @@ Visible ash-toned face, glowing eyes, layered dark crimson hair with four animat
 
 ## 3.0.3 — Knight Empress
 Restores a closed knight helmet with a rotated angular visor and animated crimson plume. Greatsword rolls 90 degrees; enlarged shield follows the forearm with mounting straps. Soulforged worn armor has increased clearance and an open-face, partially open sleeve monochrome atlas. Existing boss combat and item stats remain unchanged. Concept images are artistic references, not exact in-game renders.
+
+## 3.1 — Royal combat
+Royal Combo is a telegraphed shield bash, sweeping greatsword cut and finishing slam. Crescent is a visible travelling flame arc. Soul Crown alternates six warned ground sigils per wave, available in phases 2–3. Existing Last Stand and arena protection remain unchanged. The cape carries a single gold crown-and-diamond motif instead of repeated runes. New moves have corresponding articulated poses. Combat balance requires playtesting.
