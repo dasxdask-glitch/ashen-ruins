@@ -19,7 +19,7 @@ Upload a transparent square PNG named `sovereign_spear.png` into `custom_texture
 ## Optional boss music
 See `custom_music/README.md` for a local resource-pack template. No track is bundled. Music plays on clients while a living boss is within 48 blocks, loops and stops after the encounter; it uses the Music slider. Supply a recording you have permission to use.
 ## Build
-Actions > Build Ashen Ruins JAR > Artifacts. Extract the 2.7.3 jar. Local: Java 21, Gradle 8.12.1, Python 3; run python3 tools/generate_textures.py and python3 tools/generate_arena.py, then gradle build. Concept artwork is a visual reference, not the exact in-game model. Version 2.7 has not been playtested.
+Actions > Build Ashen Ruins JAR > Artifacts. Extract the 2.7.4 jar. Local: Java 21, Gradle 8.12.1, Python 3; run python3 tools/generate_textures.py and python3 tools/generate_arena.py, then gradle build. Concept artwork is a visual reference, not the exact in-game model. Version 2.7 has not been playtested.
 
 ## Arena generation troubleshooting
 Version 2.4.1 sets jigsaw depth to 1 (the template has no child connectors), and reduces random-spread spacing from 32 to 24 chunks, with separation 8. Try in a new world with Generate Structures enabled, or explore new Nether chunks in an existing world. Use `/locate structure ashenruins:cinder_colosseum` in the Nether. In a disposable test world, `/place template ashenruins:cinder_colosseum ~ ~ ~` directly places the 47x18x47 template; this overwrites blocks in its footprint. The arena template includes the central altar but no boss.
@@ -37,3 +37,6 @@ At 75 HP, an altar-bound Sovereign enters a one-time 15-second Last Stand, retur
 All current Ashen Ruins items have a dedicated creative tab. New victory chests are marked persistently and removed when empty, including after chunk reload. Other chests are unaffected.
 
 Last Stand includes cardinal and diagonal curtains followed by rotating radial volleys, with warning particles and omitted lanes for dodging.
+
+## Monochrome Soulforged art
+Version 2.7.4 uses the uploaded original Sovereign Blade texture, matching black-and-white armor, tools, ingot and totem art, and two matching worn armor UV layers. Editable overrides live in `custom_textures/soulforged/` and are copied into every build.

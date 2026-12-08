@@ -144,3 +144,11 @@ for layer in (1,2):
             c=gold if y%8==0 else soul if (x+y)%17==0 else metal if (x//4+y//4)%2 else dark
             put(p,64,32,x,y,c)
     png(ROOT/"models"/"armor"/("soulforged_layer_%d.png"%layer),64,32,p)
+
+# Keep the hand-picked monochrome overrides byte-for-byte in every build.
+import shutil
+SOULFORGED_OVERRIDES=Path(__file__).resolve().parents[1]/'custom_textures'/'soulforged'
+for source in SOULFORGED_OVERRIDES.rglob('*.png'):
+    dest=ROOT/source.relative_to(SOULFORGED_OVERRIDES)
+    dest.parent.mkdir(parents=True,exist_ok=True)
+    shutil.copyfile(source,dest)
