@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="ashenruins"
-version="2.6.0"
+version="2.7.0"
 displayName="Ashen Ruins"
 description='''Challenge the Ashen Sovereign, a three-phase volcanic guardian.'''
 [[dependencies.ashenruins]]

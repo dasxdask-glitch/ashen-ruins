@@ -25,14 +25,30 @@ public final class AshenRuins {
     public static final DeferredHolder<Item, Item> HEART = ITEMS.register("sovereign_heart", () -> new SovereignHeart(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
     public static final DeferredHolder<Item, Item> SPEAR = ITEMS.register("sovereign_spear", () -> new SovereignSpear(new Item.Properties().rarity(Rarity.EPIC).fireResistant().attributes(SovereignSpear.attributes())));
     public static final DeferredHolder<Item, Item> EGG = ITEMS.register("ashen_sovereign_spawn_egg", () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(SOVEREIGN, 0x29232D, 0xFF992D, new Item.Properties()));
+    public static final DeferredHolder<Item,Item> INGOT=ITEMS.register("soulforged_ingot",()->new Item(new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    private static final Tier TIER=new net.neoforged.neoforge.common.SimpleTier(net.minecraft.tags.BlockTags.INCORRECT_FOR_NETHERITE_TOOL,3200,12F,6F,20,()->net.minecraft.world.item.crafting.Ingredient.of(INGOT.get()));
+    private static final DeferredRegister<ArmorMaterial> ARMOR=DeferredRegister.create(Registries.ARMOR_MATERIAL,ID);
+    private static final DeferredHolder<ArmorMaterial,ArmorMaterial> MATERIAL=ARMOR.register("soulforged",()->new ArmorMaterial(java.util.Map.of(ArmorItem.Type.HELMET,4,ArmorItem.Type.CHESTPLATE,9,ArmorItem.Type.LEGGINGS,7,ArmorItem.Type.BOOTS,4,ArmorItem.Type.BODY,12),20,net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_NETHERITE,()->net.minecraft.world.item.crafting.Ingredient.of(INGOT.get()),java.util.List.of(new ArmorMaterial.Layer(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ID,"soulforged"))),4F,.15F));
+    public static final DeferredHolder<Item,Item> BLADE=ITEMS.register("sovereign_blade",()->new SovereignBlade(TIER,new Item.Properties().rarity(Rarity.EPIC).fireResistant().attributes(SwordItem.createAttributes(TIER,7,-2.4F))));
+    public static final DeferredHolder<Item,Item> TOTEM=ITEMS.register("ascendant_totem",()->new AscendantTotem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
+    public static final DeferredHolder<Item,Item> HELMET=ITEMS.register("soulforged_helmet",()->new ArmorItem(MATERIAL,ArmorItem.Type.HELMET,new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(55)).fireResistant().rarity(Rarity.EPIC)));
+    public static final DeferredHolder<Item,Item> CHESTPLATE=ITEMS.register("soulforged_chestplate",()->new ArmorItem(MATERIAL,ArmorItem.Type.CHESTPLATE,new Item.Properties().durability(ArmorItem.Type.CHESTPLATE.getDurability(55)).fireResistant().rarity(Rarity.EPIC)));
+    public static final DeferredHolder<Item,Item> LEGGINGS=ITEMS.register("soulforged_leggings",()->new ArmorItem(MATERIAL,ArmorItem.Type.LEGGINGS,new Item.Properties().durability(ArmorItem.Type.LEGGINGS.getDurability(55)).fireResistant().rarity(Rarity.EPIC)));
+    public static final DeferredHolder<Item,Item> BOOTS=ITEMS.register("soulforged_boots",()->new ArmorItem(MATERIAL,ArmorItem.Type.BOOTS,new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(55)).fireResistant().rarity(Rarity.EPIC)));
+    public static final DeferredHolder<Item,Item> SWORD=ITEMS.register("soulforged_sword",()->new SwordItem(TIER,new Item.Properties().fireResistant().rarity(Rarity.EPIC).attributes(SwordItem.createAttributes(TIER,3,-2.4F))));
+    public static final DeferredHolder<Item,Item> PICKAXE=ITEMS.register("soulforged_pickaxe",()->new PickaxeItem(TIER,new Item.Properties().fireResistant().rarity(Rarity.EPIC).attributes(PickaxeItem.createAttributes(TIER,1,-2.8F))));
+    public static final DeferredHolder<Item,Item> AXE=ITEMS.register("soulforged_axe",()->new AxeItem(TIER,new Item.Properties().fireResistant().rarity(Rarity.EPIC).attributes(AxeItem.createAttributes(TIER,5F,-3F))));
+    public static final DeferredHolder<Item,Item> SHOVEL=ITEMS.register("soulforged_shovel",()->new ShovelItem(TIER,new Item.Properties().fireResistant().rarity(Rarity.EPIC).attributes(ShovelItem.createAttributes(TIER,1.5F,-3F))));
+    public static final DeferredHolder<Item,Item> HOE=ITEMS.register("soulforged_hoe",()->new HoeItem(TIER,new Item.Properties().fireResistant().rarity(Rarity.EPIC).attributes(HoeItem.createAttributes(TIER,-4,0F))));
     public AshenRuins(IEventBus bus) {
-        BLOCKS.register(bus); ENTITIES.register(bus); ITEMS.register(bus);
+        BLOCKS.register(bus); ENTITIES.register(bus); ARMOR.register(bus); ITEMS.register(bus);
         bus.addListener(this::attributes); bus.addListener(this::creative);
     }
     private void attributes(EntityAttributeCreationEvent event) { event.put(SOVEREIGN.get(), Sovereign.attributes().build()); }
     private void creative(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) { event.accept(SEAL.get()); event.accept(HEART.get()); }
-        if (event.getTabKey() == CreativeModeTabs.COMBAT) event.accept(SPEAR.get());
+        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) { event.accept(SEAL.get()); event.accept(INGOT.get()); }
+        if (event.getTabKey() == CreativeModeTabs.COMBAT) for(var item:java.util.List.of(BLADE,TOTEM,HELMET,CHESTPLATE,LEGGINGS,BOOTS,SWORD)) event.accept(item.get());
+        if(event.getTabKey()==CreativeModeTabs.TOOLS_AND_UTILITIES) for(var item:java.util.List.of(PICKAXE,AXE,SHOVEL,HOE)) event.accept(item.get());
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) event.accept(EGG.get());
     }
 }

@@ -22,8 +22,9 @@ public final class VictoryReward {
         BlockPos center = altar.above();
         var rng = level.getRandom();
         List<ItemStack> loot = new ArrayList<>();
-        loot.add(new ItemStack(AshenRuins.SPEAR.get()));
-        loot.add(new ItemStack(AshenRuins.HEART.get()));
+        loot.add(new ItemStack(AshenRuins.BLADE.get()));
+        loot.add(new ItemStack(AshenRuins.TOTEM.get()));
+        loot.add(new ItemStack(AshenRuins.INGOT.get(),3+rng.nextInt(3)));
         loot.add(new ItemStack(Items.NETHERITE_SCRAP,2+rng.nextInt(3)));
         loot.add(new ItemStack(Items.EXPERIENCE_BOTTLE,22));
         loot.add(new ItemStack(Items.NETHERITE_INGOT, 1 + rng.nextInt(2)));

@@ -18,7 +18,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.nbt.CompoundTag;
 
 public final class Sovereign extends Monster {
-    public static final int IDLE=0, SLAM=1, RINGS=2, BURST=3, TRANSITION=4, COMBO=5, ERUPTION=6, DASH=7, GUARD=8, THRUST=9, BASH=10, METEOR=11, TEMPEST=12, CATACLYSM=13, AWAKENING=14;
+    public static final int IDLE=0, SLAM=1, RINGS=2, BURST=3, TRANSITION=4, COMBO=5, ERUPTION=6, DASH=7, GUARD=8, THRUST=9, BASH=10, METEOR=11, TEMPEST=12, CATACLYSM=13, AWAKENING=14, LAST_STAND=15;
+    private static final int LAST_STAND_DURATION=180;
     public static final int AWAKENING_DURATION=80;
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(Sovereign.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ATTACK = SynchedEntityData.defineId(Sovereign.class, EntityDataSerializers.INT);
@@ -27,6 +28,52 @@ public final class Sovereign extends Monster {
     private net.minecraft.core.BlockPos arenaAltar;
     private boolean victoryRewardCreated;
     private long emptySince=-1;
+    private int entryGrace=60;
+    private boolean lastStandUsed;
+    private final java.util.Map<java.util.UUID,Long> entrants=new java.util.HashMap<>();
+    private boolean ready(Player p) { return arenaPlayer(p)&&!p.isCreative()&&(arenaAltar==null||entrants.getOrDefault(p.getUUID(),Long.MAX_VALUE)<=level().getGameTime()); }
+    public boolean protects(net.minecraft.core.BlockPos p) { return arenaAltar!=null&&Math.abs(p.getX()-arenaAltar.getX())<=23&&Math.abs(p.getZ()-arenaAltar.getZ())<=23&&p.getY()>=arenaAltar.getY()-2&&p.getY()<=arenaAltar.getY()+15; }
+    public boolean lastStandPending() { return arenaAltar!=null&&!lastStandUsed; }
+    private record SoulOrb(Vec3 pos,Vec3 velocity,int life) {}
+    private final java.util.List<SoulOrb> orbs=new java.util.ArrayList<>();
+    private void beginLastStand() {
+        lastStandUsed=true;
+        entityData.set(ATTACK,LAST_STAND); entityData.set(FRAME,0); attackClock=0;
+        orbs.clear(); getNavigation().stop(); setDeltaMovement(Vec3.ZERO);
+        teleportTo(arenaAltar.getX()+.5,arenaAltar.getY()+1,arenaAltar.getZ()+.5);
+        playSound(SoundEvents.WITHER_SPAWN,1.3F,.7F);
+    }
+    private void lastStand(ServerLevel server) {
+        getNavigation().stop(); setTarget(null); setDeltaMovement(0,getDeltaMovement().y,0);
+        int t=frame()+1;entityData.set(FRAME,t);
+        double x=arenaAltar.getX()+.5,y=arenaAltar.getY()+2.3,z=arenaAltar.getZ()+.5;
+        if(t%5==0) circle(server,x,y-.8,z,3,ParticleTypes.SOUL_FIRE_FLAME);
+        // Visible warnings precede each wave; shots travel through the interior from opposite sides.
+        int wave=(t-1)/24,step=(t-1)%24;
+        if(t<=144) {
+            for(int lane=0;lane<5;lane++) {
+                double offset=(lane-2)*5+(wave%2==0?0:1.75);
+                int axis=wave%2;
+                for(int sign:new int[]{-1,1}) {
+                    Vec3 origin=axis==0?new Vec3(x+sign*15.3,y,z+offset):new Vec3(x+offset,y,z+sign*15.3);
+                    Vec3 velocity=axis==0?new Vec3(-sign*.65,0,0):new Vec3(0,0,-sign*.65);
+                    if(step<12&&step%3==0) server.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,origin.x,origin.y,origin.z,8,.22,.35,.22,.02);
+                    if(step==12) orbs.add(new SoulOrb(origin,velocity,52));
+                }
+            }
+        }
+        for(var it=orbs.listIterator();it.hasNext();) {
+            SoulOrb orb=it.next();Vec3 next=orb.pos().add(orb.velocity());
+            boolean hit=false;
+            for(Player p:server.players()) if(ready(p)&&p.getBoundingBox().inflate(.25).intersects(new net.minecraft.world.phys.AABB(orb.pos(),next).inflate(.35))) {
+                strike(p,11); hit=true;break;
+            }
+            if(hit||orb.life()<=1||!inside(next.x,next.y,next.z,false)) {it.remove();continue;}
+            server.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,next.x,next.y,next.z,3,.12,.12,.12,.01);
+            it.set(new SoulOrb(next,orb.velocity(),orb.life()-1));
+        }
+        if(t>=LAST_STAND_DURATION) {orbs.clear();finish();cooldown=30;}
+    }
     private Vec3 dashStart=Vec3.ZERO;
     private static final TicketType<net.minecraft.core.BlockPos> ARENA_TICKET=TicketType.create("ashenruins_arena",java.util.Comparator.comparingLong(net.minecraft.core.BlockPos::asLong),40);
     private boolean inside(double x,double y,double z,boolean boss) {
@@ -51,11 +98,18 @@ public final class Sovereign extends Monster {
                 getNavigation().stop();
             }
             server.getChunkSource().addRegionTicket(ARENA_TICKET,new net.minecraft.world.level.ChunkPos(blockPosition()),2,arenaAltar);
-            if(server.players().stream().anyMatch(this::arenaPlayer)) emptySince=-1;
+            entrants.keySet().removeIf(id->server.players().stream().noneMatch(p->p.getUUID().equals(id)&&arenaPlayer(p)));
+            for(Player p:server.players()) if(arenaPlayer(p)) entrants.putIfAbsent(p.getUUID(),server.getGameTime()+60);
+            if(server.players().stream().anyMatch(this::arenaPlayer)) {
+                if(emptySince>=0) entryGrace=60;
+                emptySince=-1;
+            }
             else {
                 if(emptySince<0) emptySince=server.getGameTime();
+                long alone=server.getGameTime()-emptySince;
+                if(alone>0&&alone%20==0) heal(getMaxHealth()*.01F);
                 if(server.getGameTime()-emptySince>=400) { bar.removeAllPlayers(); discard(); return; }
-                setTarget(null); getNavigation().stop(); if(attack()!=AWAKENING) { entityData.set(ATTACK,IDLE); entityData.set(FRAME,0); attackClock=0; }
+                setTarget(null); getNavigation().stop(); orbs.clear(); if(attack()!=AWAKENING&&attack()!=LAST_STAND) { entityData.set(ATTACK,IDLE); entityData.set(FRAME,0); attackClock=0; }
                 setDeltaMovement(0,getDeltaMovement().y,0);
             }
         }
@@ -66,7 +120,7 @@ public final class Sovereign extends Monster {
     private int lastAttack;
     private double attackClock;
     private Vec3 stormCenter=Vec3.ZERO;
-    public float animationRate() { return attack()==TRANSITION||attack()==AWAKENING?1F:phase()==1?1.15F:phase()==2?1.35F:1.55F; }
+    public float animationRate() { return attack()==TRANSITION||attack()==AWAKENING||attack()==LAST_STAND?1F:phase()==1?1.15F:phase()==2?1.35F:1.55F; }
     private float damage(float base) { return base*(phase()==1?1.02F:phase()==2?1.16F:1.32F); }
     private boolean strike(Player p,float base) { return p.hurt(damageSources().mobAttack(this),damage(base)); }
     private Vec3 eruptionCenter = Vec3.ZERO;
@@ -101,6 +155,8 @@ public final class Sovereign extends Monster {
         tag.putBoolean("VictoryRewardCreated", victoryRewardCreated);
         tag.putLong("ArenaEmptySince",emptySince);
         if(attack()==AWAKENING) tag.putInt("AwakeningFrame",frame());
+        tag.putBoolean("LastStandUsed",lastStandUsed);
+        if(attack()==LAST_STAND) tag.putInt("LastStandFrame",frame());
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag); entityData.set(PHASE, Math.max(1, Math.min(3, tag.getInt("AshenPhase"))));
@@ -109,6 +165,8 @@ public final class Sovereign extends Monster {
         emptySince=tag.contains("ArenaEmptySince")?tag.getLong("ArenaEmptySince"):-1;
         entityData.set(ATTACK,tag.contains("AwakeningFrame")?AWAKENING:IDLE);
         entityData.set(FRAME,tag.contains("AwakeningFrame")?Math.max(0,Math.min(AWAKENING_DURATION-1,tag.getInt("AwakeningFrame"))):0);
+        lastStandUsed=tag.getBoolean("LastStandUsed");
+        if(tag.contains("LastStandFrame")) {entityData.set(ATTACK,LAST_STAND);entityData.set(FRAME,Math.max(0,Math.min(LAST_STAND_DURATION-1,tag.getInt("LastStandFrame"))));}
     }
     @Override protected void tickDeath() {
         if (!victoryRewardCreated && arenaAltar != null && level() instanceof ServerLevel server) {
@@ -128,10 +186,10 @@ public final class Sovereign extends Monster {
         if (!isAlive()) return;
         if(arenaAltar!=null) {
             if(emptySince>=0) { setTarget(null); getNavigation().stop(); return; }
-            if(getTarget() instanceof Player p&&!arenaPlayer(p)) setTarget(null);
+            if(getTarget() instanceof Player p&&!ready(p)) setTarget(null);
             if(getTarget()==null) {
                 Player closest=null; double best=Double.MAX_VALUE;
-                for(Player p:server.players()) if(arenaPlayer(p)&&!p.isCreative()&&hasLineOfSight(p)&&distanceToSqr(p)<best) {closest=p;best=distanceToSqr(p);}
+                for(Player p:server.players()) if(ready(p)&&hasLineOfSight(p)&&distanceToSqr(p)<best) {closest=p;best=distanceToSqr(p);}
                 if(closest!=null) setTarget(closest);
             }
         }
@@ -147,9 +205,12 @@ public final class Sovereign extends Monster {
                 playSound(SoundEvents.WITHER_SPAWN,1F,.75F);
                 server.sendParticles(ParticleTypes.FLAME,getX(),getY()+1.0,getZ(),45,1.2,.7,1.2,.03);
             }
-            if(t>=AWAKENING_DURATION) { finish(); cooldown=8; }
+            if(t>=AWAKENING_DURATION) { finish(); entryGrace=60; cooldown=8; }
             return;
         }
+        if(entryGrace>0) {entryGrace--;getNavigation().stop();setTarget(null);return;}
+        if(attack()==LAST_STAND) {lastStand(server);return;}
+        if(lastStandPending()&&getHealth()<=getMaxHealth()*.15F) {entityData.set(PHASE,3);beginLastStand();return;}
         int desired = getHealth() <= getMaxHealth() * .30 ? 3 : getHealth() <= getMaxHealth() * .65 ? 2 : 1;
         if (desired > phase()) {
             entityData.set(PHASE, desired); begin(TRANSITION, null);
@@ -325,7 +386,7 @@ public final class Sovereign extends Monster {
         }
     }
     private java.util.List<Player> players(double range) {
-        return level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(range,4,range), p->arenaPlayer(p)&&!p.isCreative());
+        return level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(range,4,range), this::ready);
     }
     private void hitCircle(double outer, double inner, float damage, boolean knockback) {
         for (Player p : players(outer)) {
@@ -346,7 +407,7 @@ public final class Sovereign extends Monster {
         }
     }
     @Override public boolean hurt(net.minecraft.world.damagesource.DamageSource source,float amount) {
-        if(attack()==AWAKENING && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
+        if((attack()==AWAKENING||attack()==LAST_STAND) && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         if(attack()==GUARD && frame()<30 && source.getEntity()!=null) {
             Vec3 v=source.getEntity().position().subtract(position());
             if(v.x*direction.x+v.z*direction.z>0) amount*=.25F;

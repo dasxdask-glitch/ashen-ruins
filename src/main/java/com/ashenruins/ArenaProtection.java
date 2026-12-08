@@ -1,0 +1,54 @@
+package com.ashenruins;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.item.*;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.level.*;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+@EventBusSubscriber(modid=AshenRuins.ID,bus=EventBusSubscriber.Bus.GAME)
+public final class ArenaProtection {
+    private static boolean protectedAt(net.minecraft.world.level.LevelAccessor world,BlockPos pos) {
+        if(!(world instanceof ServerLevel level)) return false;
+        var structure=level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(ResourceLocation.fromNamespaceAndPath(AshenRuins.ID,"cinder_colosseum"));
+        if(structure!=null&&level.structureManager().getStructureAt(pos,structure).isValid()) return true;
+        return !level.getEntitiesOfClass(Sovereign.class,new AABB(pos).inflate(55),b->b.protects(pos)).isEmpty();
+    }
+    @SubscribeEvent public static void mining(BlockEvent.BreakEvent e) {
+        if(!protectedAt(e.getLevel(),e.getPos())) return;
+        // The empty reward chest must be removable to allow a rematch.
+        if(e.getLevel().getBlockEntity(e.getPos()) instanceof ChestBlockEntity chest&&chest.isEmpty()) return;
+        e.setCanceled(true);
+    }
+    @SubscribeEvent public static void placing(BlockEvent.EntityPlaceEvent e) {if(protectedAt(e.getLevel(),e.getPos())) e.setCanceled(true);}
+    @SubscribeEvent public static void multi(BlockEvent.EntityMultiPlaceEvent e) {
+        for(var snap:e.getReplacedBlockSnapshots()) if(protectedAt(e.getLevel(),snap.getPos())) {e.setCanceled(true);return;}
+    }
+    @SubscribeEvent public static void tool(BlockEvent.BlockToolModificationEvent e) {if(protectedAt(e.getLevel(),e.getPos())) e.setCanceled(true);}
+    @SubscribeEvent public static void explosion(ExplosionEvent.Detonate e) {e.getAffectedBlocks().removeIf(p->protectedAt(e.getLevel(),p));}
+    @SubscribeEvent public static void piston(PistonEvent.Pre e) {
+        if(protectedAt(e.getLevel(),e.getPos())) {e.setCanceled(true);return;}
+        var helper=e.getStructureHelper();
+        if(helper!=null&&helper.resolve()) {
+            for(BlockPos p:helper.getToPush()) if(protectedAt(e.getLevel(),p)||protectedAt(e.getLevel(),p.relative(e.getDirection()))||protectedAt(e.getLevel(),p.relative(e.getDirection().getOpposite()))) {e.setCanceled(true);return;}
+            for(BlockPos p:helper.getToDestroy()) if(protectedAt(e.getLevel(),p)) {e.setCanceled(true);return;}
+        }
+    }
+    @SubscribeEvent public static void liquid(BlockEvent.FluidPlaceBlockEvent e) {if(protectedAt(e.getLevel(),e.getPos())) e.setCanceled(true);}
+    @SubscribeEvent public static void use(PlayerInteractEvent.RightClickBlock e) {
+        ItemStack stack=e.getItemStack();
+        if((stack.getItem() instanceof BucketItem||stack.is(Items.FLINT_AND_STEEL)||stack.is(Items.FIRE_CHARGE))&&(protectedAt(e.getLevel(),e.getPos())||protectedAt(e.getLevel(),e.getPos().relative(e.getFace())))) e.setCanceled(true);
+    }
+    // Preserve the last-stand threshold even if a single hit would otherwise defeat the boss.
+    @SubscribeEvent public static void threshold(LivingDamageEvent.Pre e) {
+        if(e.getEntity() instanceof Sovereign boss&&boss.lastStandPending()&&!e.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            float room=Math.max(0,boss.getHealth()-boss.getMaxHealth()*.15F);
+            if(e.getNewDamage()>room) e.setNewDamage(room);
+        }
+    }
+}

@@ -20,5 +20,17 @@
   "phase.ashenruins.1": "Gilded Sentinel",
   "phase.ashenruins.2": "Infernal Wrath",
   "phase.ashenruins.3": "Soulfire Ascendant",
-  "message.ashenruins.reward_blocked": "The arena is completely obstructed. No safe treasure chest location was available."
+  "message.ashenruins.reward_blocked": "The arena is completely obstructed. No safe treasure chest location was available.",
+  "item.ashenruins.sovereign_blade": "Sovereign Blade",
+  "item.ashenruins.ascendant_totem": "Ascendant Totem",
+  "item.ashenruins.soulforged_ingot": "Soulforged Ingot",
+  "item.ashenruins.soulforged_helmet": "Soulforged Helmet",
+  "item.ashenruins.soulforged_chestplate": "Soulforged Chestplate",
+  "item.ashenruins.soulforged_leggings": "Soulforged Leggings",
+  "item.ashenruins.soulforged_boots": "Soulforged Boots",
+  "item.ashenruins.soulforged_sword": "Soulforged Sword",
+  "item.ashenruins.soulforged_pickaxe": "Soulforged Pickaxe",
+  "item.ashenruins.soulforged_axe": "Soulforged Axe",
+  "item.ashenruins.soulforged_shovel": "Soulforged Shovel",
+  "item.ashenruins.soulforged_hoe": "Soulforged Hoe"
 }
