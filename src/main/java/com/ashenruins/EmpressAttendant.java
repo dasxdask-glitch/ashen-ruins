@@ -17,6 +17,7 @@ import net.minecraft.world.phys.Vec3;
 public final class EmpressAttendant extends PathfinderMob {
     private UUID sovereign;
     private int missingTicks;
+    private int seat=-1;
     public EmpressAttendant(EntityType<? extends EmpressAttendant> type,Level level){
         super(type,level);
         setNoAi(true);setPersistenceRequired();setInvulnerable(true);xpReward=0;
@@ -48,21 +49,29 @@ public final class EmpressAttendant extends PathfinderMob {
             server.sendParticles(ParticleTypes.HAPPY_VILLAGER,getX(),getY()+2.1,getZ(),3,.25,.15,.25,0);
         }else if(cycle==36)setCustomNameVisible(false);
     }
-    @Override public void addAdditionalSaveData(CompoundTag tag){super.addAdditionalSaveData(tag);if(sovereign!=null)tag.putUUID("Sovereign",sovereign);}
-    @Override public void readAdditionalSaveData(CompoundTag tag){super.readAdditionalSaveData(tag);sovereign=tag.hasUUID("Sovereign")?tag.getUUID("Sovereign"):null;setCustomNameVisible(false);}
-    public static void gather(ServerLevel level,Sovereign boss,BlockPos altar){
-        // Stationary spectators on the existing terraces, not on the combat floor.
-        for(int i=0;i<6;i++){
+    @Override public void addAdditionalSaveData(CompoundTag tag){super.addAdditionalSaveData(tag);if(sovereign!=null)tag.putUUID("Sovereign",sovereign);tag.putInt("Seat",seat);}
+    @Override public void readAdditionalSaveData(CompoundTag tag){super.readAdditionalSaveData(tag);sovereign=tag.hasUUID("Sovereign")?tag.getUUID("Sovereign"):null;setCustomNameVisible(false);seat=tag.contains("Seat")?tag.getInt("Seat"):-1;}
+    public static void gather(ServerLevel level,Sovereign boss,BlockPos altar){gatherAt(level,boss,Vec3.atBottomCenterOf(altar.above()),20,2,13);}
+    public static void gatherCommand(ServerLevel level,Sovereign boss,Vec3 center){gatherAt(level,boss,center,5,-4,4);}
+    private static void gatherAt(ServerLevel level,Sovereign boss,Vec3 center,int radius,int low,int high){
+        var existing=level.getEntitiesOfClass(EmpressAttendant.class,new net.minecraft.world.phys.AABB(center,center).inflate(36),a->boss.getUUID().equals(a.sovereign));
+        boolean[] occupied=new boolean[6];
+        for(var a:existing){if(a.seat>=0&&a.seat<6&&!occupied[a.seat])occupied[a.seat]=true;else a.discard();}
+        BlockPos origin=BlockPos.containing(center);
+        for(int i=0;i<6;i++)if(!occupied[i]){
             double angle=(i+.5)*Math.PI/3;
-            int dx=(int)Math.round(Math.cos(angle)*18),dz=(int)Math.round(Math.sin(angle)*18);
-            for(int dy=10;dy>=3;dy--){
-                BlockPos pos=altar.offset(dx,dy,dz);
-                if(!level.getBlockState(pos.below()).isFaceSturdy(level,pos.below(),Direction.UP)||!level.getFluidState(pos).isEmpty())continue;
-                EmpressAttendant attendant=AshenRuins.ATTENDANT.get().create(level);
-                if(attendant==null)break;
-                attendant.sovereign=boss.getUUID();
-                attendant.moveTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5,0,0);
-                if(level.noCollision(attendant)&&level.addFreshEntity(attendant))break;
+            boolean spawned=false;
+            for(int offset=0;offset<=3&&!spawned;offset++){
+                int dx=(int)Math.round(Math.cos(angle)*(radius-offset)),dz=(int)Math.round(Math.sin(angle)*(radius-offset));
+                for(int dy=high;dy>=low;dy--){
+                    BlockPos pos=origin.offset(dx,dy,dz);
+                    if(!level.hasChunkAt(pos)||!level.getBlockState(pos.below()).isFaceSturdy(level,pos.below(),Direction.UP)||!level.getBlockState(pos).isAir()||!level.getBlockState(pos.above()).isAir()||!level.getFluidState(pos).isEmpty())continue;
+                    EmpressAttendant a=AshenRuins.ATTENDANT.get().create(level);
+                    if(a==null)break;
+                    a.sovereign=boss.getUUID();a.seat=i;a.moveTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5,0,0);
+                    a.setCustomName(Component.translatable("praise.ashenruins.1"));a.setCustomNameVisible(true);
+                    if(level.noCollision(a)&&level.addFreshEntity(a)){spawned=true;break;}
+                }
             }
         }
     }

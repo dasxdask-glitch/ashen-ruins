@@ -16,6 +16,14 @@ public final class AshenRuins {
     private static final DeferredRegister<net.minecraft.world.level.block.Block> BLOCKS = DeferredRegister.create(Registries.BLOCK, ID);
     public static final DeferredHolder<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.Block> ALTAR = BLOCKS.register("sovereign_altar",
         () -> new net.minecraft.world.level.block.Block(net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.CRYING_OBSIDIAN).strength(-1.0F, 3600000.0F).lightLevel(state -> 12)));
+    public static final DeferredHolder<net.minecraft.world.level.block.Block,net.minecraft.world.level.block.Block> ARENA_GATE=BLOCKS.register("arena_gate",()->new net.minecraft.world.level.block.Block(net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE_BRICKS).strength(-1F,3600000F)));
+    private static final DeferredRegister<net.minecraft.sounds.SoundEvent> SOUNDS=DeferredRegister.create(Registries.SOUND_EVENT,ID);
+    public static final java.util.Map<String,DeferredHolder<net.minecraft.sounds.SoundEvent,net.minecraft.sounds.SoundEvent>> VOICE=new java.util.HashMap<>();
+    static {
+        for(String name:new String[]{"entrance","wave1","wave2","wave3","leap","phase2","phase3","laststand","defeat"}){
+            VOICE.put(name,SOUNDS.register("voice_"+name,()->net.minecraft.sounds.SoundEvent.createVariableRangeEvent(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ID,"voice_"+name))));
+        }
+    }
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, ID);
     public static final DeferredHolder<EntityType<?>, EntityType<Sovereign>> SOVEREIGN = ENTITIES.register("ashen_sovereign",
             () -> EntityType.Builder.<Sovereign>of(Sovereign::new, MobCategory.MONSTER)
@@ -60,7 +68,7 @@ public final class AshenRuins {
         .icon(()->new ItemStack(SEAL.get()))
         .displayItems((params,output)->{for(var item:java.util.List.of(SEAL,SOULFORGE_ITEM,UPGRADE,SCRAP,INGOT,BLADE,TOTEM,HELMET,CHESTPLATE,LEGGINGS,BOOTS,SWORD,PICKAXE,AXE,SHOVEL,HOE,EGG)) output.accept(item.get());}).build());
     public AshenRuins(IEventBus bus) {
-        BLOCKS.register(bus); ENTITIES.register(bus); ARMOR.register(bus); ITEMS.register(bus); TABS.register(bus); MENUS.register(bus);
+        BLOCKS.register(bus); ENTITIES.register(bus); ARMOR.register(bus); ITEMS.register(bus); TABS.register(bus); MENUS.register(bus); SOUNDS.register(bus);
         bus.addListener(SovereignFx::register); bus.addListener(this::attributes); bus.addListener(this::creative);
     }
     private void attributes(EntityAttributeCreationEvent event) { event.put(SOVEREIGN.get(), Sovereign.attributes().build()); event.put(ATTENDANT.get(),EmpressAttendant.attributes().build()); }

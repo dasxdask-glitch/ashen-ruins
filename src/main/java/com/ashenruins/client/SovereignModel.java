@@ -279,6 +279,19 @@ public final class SovereignModel extends HierarchicalModel<Sovereign> {
             return;
         }
         switch(boss.attack()) {
+            case Sovereign.THRONE -> {
+                root.y=11F;rightLeg.xRot=-1.52F;leftLeg.xRot=-1.52F;
+                rightKnee.xRot=1.55F;leftKnee.xRot=1.55F;rightAnkle.xRot=0;leftAnkle.xRot=0;
+                rightArm.xRot=-.35F;leftArm.xRot=-.35F;rightElbow.xRot=-.7F;leftElbow.xRot=-.7F;
+                head.xRot=.18F;cape.xRot=.05F;greatsword.xRot=.55F;
+            }
+            case Sovereign.THRONE_LEAP -> {
+                float arc=Mth.sin(Mth.PI*Mth.clamp(t/40F,0,1));
+                rightLeg.xRot=-.65F*arc;leftLeg.xRot=.55F*arc;
+                rightKnee.xRot=.95F*arc;leftKnee.xRot=.75F*arc;
+                rightArm.xRot=-1.35F*arc;leftArm.xRot=-.85F*arc;cape.xRot=.9F*arc;
+                torso.xRot=.22F*arc;
+            }
             case Sovereign.LAST_STAND -> {
                 float lift=smooth(t/18F)*(1F-smooth((t-280F)/20F));
                 rightArm.xRot=-2.2F*lift;leftArm.zRot=-1.05F*lift;

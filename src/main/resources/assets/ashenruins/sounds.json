@@ -6,5 +6,68 @@
         "stream": true
       }
     ]
+  },
+  "voice_entrance": {
+    "sounds": [
+      {
+        "name": "ashenruins:voice/entrance"
+      }
+    ]
+  },
+  "voice_wave1": {
+    "sounds": [
+      {
+        "name": "ashenruins:voice/wave1"
+      }
+    ]
+  },
+  "voice_wave2": {
+    "sounds": [
+      {
+        "name": "ashenruins:voice/wave2"
+      }
+    ]
+  },
+  "voice_wave3": {
+    "sounds": [
+      {
+        "name": "ashenruins:voice/wave3"
+      }
+    ]
+  },
+  "voice_leap": {
+    "sounds": [
+      {
+        "name": "ashenruins:voice/leap"
+      }
+    ]
+  },
+  "voice_phase2": {
+    "sounds": [
+      {
+        "name": "ashenruins:voice/phase2"
+      }
+    ]
+  },
+  "voice_phase3": {
+    "sounds": [
+      {
+        "name": "ashenruins:voice/phase3"
+      }
+    ]
+  },
+  "voice_laststand": {
+    "sounds": [
+      {
+        "name": "ashenruins:voice/laststand"
+      }
+    ]
+  },
+  "voice_defeat": {
+    "sounds": [
+      {
+        "name": "ashenruins:voice/defeat"
+      }
+    ]
   }
 }

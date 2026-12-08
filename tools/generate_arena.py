@@ -30,7 +30,7 @@ for x in range(N):
             setb(x,2,z,"gilded_blackstone" if (a+b)%5==0 else "polished_blackstone")
         # Six seating terraces with alternating red and basalt stone.
         if 16<=rad<=21:
-            top=rad-13
+            top=min(10,rad-11)
             if gate(x,z):
                 top=max(2,top-1)
             for y in range(3,top+1):

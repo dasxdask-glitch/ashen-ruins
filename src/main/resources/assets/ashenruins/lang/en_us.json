@@ -50,5 +50,15 @@
   "entity.ashenruins.empress_attendant": "Empress's Attendant",
   "praise.ashenruins.1": "Glory to the Empress!",
   "praise.ashenruins.2": "Long live the Sovereign!",
-  "praise.ashenruins.3": "Hail the Gilded Empress!"
+  "praise.ashenruins.3": "Hail the Gilded Empress!",
+  "dialogue.ashenruins.entrance": "Ashen Empress: Welcome, challenger. You stand before the Gilded Empress. Touch the altar with an empty hand to accept my trial, or depart in peace.",
+  "dialogue.ashenruins.wave1": "Ashen Empress: Guards, test our guest.",
+  "dialogue.ashenruins.wave2": "Ashen Empress: Impressive. Let us see what you can truly endure.",
+  "dialogue.ashenruins.wave3": "Ashen Empress: One final trial. Show me your resolve.",
+  "dialogue.ashenruins.leap": "Ashen Empress: Enough. Now you shall face the Empress.",
+  "dialogue.ashenruins.phase2": "Ashen Empress: My patience has turned to flame.",
+  "dialogue.ashenruins.phase3": "Ashen Empress: Behold the fire of my sovereign soul.",
+  "dialogue.ashenruins.laststand": "Ashen Empress: An empire does not fall so easily.",
+  "dialogue.ashenruins.defeat": "Ashen Empress: You have earned your victory.",
+  "block.ashenruins.arena_gate": "Imperial Gate"
 }

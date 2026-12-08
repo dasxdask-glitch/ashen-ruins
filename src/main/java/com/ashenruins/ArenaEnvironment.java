@@ -36,7 +36,7 @@ public final class ArenaEnvironment {
                 }
             }
         }
-        for(BlockPos altar:altars) refresh(level,altar);
+        for(BlockPos altar:altars) {ArenaTrial.cleanupOrphaned(level,altar);refresh(level,altar);}
     }
     // The combat room is an octagon, not the full rectangular template or its access shaft.
     static boolean room(BlockPos altar,BlockPos pos) {
@@ -84,6 +84,6 @@ public final class ArenaEnvironment {
         for(BlockPos pos:edges) if(level.getBlockState(pos).is(Blocks.LAVA)) level.setBlock(pos,Blocks.BLACKSTONE.defaultBlockState(),3);
         for(BlockPos pos:interior) if(level.getBlockState(pos).is(Blocks.LAVA)) level.setBlock(pos,Blocks.AIR.defaultBlockState(),3);
         for(Mob mob:level.getEntitiesOfClass(Mob.class,new AABB(ax-23,ay-2,az-23,ax+24,ay+16,az+24),
-            e->room(altar,e.blockPosition())&&!(e instanceof Sovereign)&&!(e instanceof EmpressAttendant)&&!e.isPersistenceRequired()&&!e.hasCustomName())) mob.discard();
+            e->room(altar,e.blockPosition())&&!(e instanceof Sovereign)&&!(e instanceof EmpressAttendant)&&!ArenaTrial.isWaveMob(e)&&!e.isPersistenceRequired()&&!e.hasCustomName())) mob.discard();
     }
 }

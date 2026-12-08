@@ -123,3 +123,6 @@ Adds up to six passive robed attendants on the terraces of ritual-summoned encou
 
 ## 3.4.3 — Health rebalance
 Reduces Sovereign maximum health to 750. Existing bosses with 500 or 1000 base HP migrate to 750, preserving the percentage remaining. Phase thresholds, 15% Last Stand threshold and 5% empty-arena healing remain proportional. No other changes.
+
+## 3.4.4 — Imperial audience and trial
+Ritual summons begin with the Empress seated on a throne. Accept by using an empty hand on the altar; the four entrances close, three waves emerge, and the Empress leaps to the center for the normal boss fight. Gate blocks are removed after victory or abandonment. Attendants retry missing seats, including on command-spawned bosses. Raised spectator terraces and stricter combat-floor movement bounds. Last Stand orbs are 20% slower with 13 base damage (previously 11); lifetime extended. Original scripted dialogue with British-English Kokoro bf_emma voice generation in CI, eSpeak NG fallback. 750 HP and other previous features retained. Gameplay testing pending.
