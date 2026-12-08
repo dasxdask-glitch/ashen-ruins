@@ -132,3 +132,6 @@ Wave 1 and 2 mobs wear full diamond armor; wave 3 wears full netherite armor. Ar
 
 ## 3.4.6 — Trial armor rebalance
 Wave 1 wears iron armor, wave 2 wears diamond chestplate and leggings with iron helmet and boots, and wave 3 wears full diamond armor instead of netherite. Armor drop chances remain zero. No other changes.
+
+## 3.4.7 — Molten Axe artwork fix
+Restores the original burgundy and gold 16x16 Molten Axe artwork from the user's custom equipment pack rather than the turquoise axe in the later template ZIP. Item model and stats unchanged.
