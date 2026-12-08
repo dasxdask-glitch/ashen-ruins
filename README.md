@@ -138,3 +138,6 @@ Restores the original burgundy and gold 16x16 Molten Axe artwork from the user's
 
 ## 3.4.8 — Imperial court overhaul
 Three distinct custom troops (melee guard, ranged pyromancer, healing cleric), waves 5/7/9, up to 32 court attendants with staggered audible praise. Elevated diagonal throne above the floor, animated descending gate rows. Neural Kokoro voice generation pinned to Python 3.11, no robotic fallback. Louder normalized dialogue, music ducks during speeches. All previous boss balance retained. In-game testing pending.
+
+## 3.4.9 — Expanded Imperial Trial
+Five waves totaling 55 custom troops (7, 9, 11, 13, 15). Guard/ranged/cleric rosters are 4/2/1, 5/3/1, 6/3/2, 7/4/2, 8/5/2. Armor scaling is capped at the previous third-wave values. Spawn retries preserve partial roster progress rather than skipping missing mobs. New neural voice lines for waves four and five; gates and wave music persist until the last wave is cleared. Old saved leap/combat stages migrate to the new stage indices. 32 court attendants and 750 HP retained. Gameplay testing pending.

@@ -98,5 +98,19 @@
         "name": "ashenruins:voice/cheer3"
       }
     ]
+  },
+  "voice_wave4": {
+    "sounds": [
+      {
+        "name": "ashenruins:voice/wave4"
+      }
+    ]
+  },
+  "voice_wave5": {
+    "sounds": [
+      {
+        "name": "ashenruins:voice/wave5"
+      }
+    ]
   }
 }

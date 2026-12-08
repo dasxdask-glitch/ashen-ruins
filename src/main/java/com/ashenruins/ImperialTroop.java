@@ -32,7 +32,7 @@ public final class ImperialTroop extends Monster {
     }
     public void equip(int wave){
         var armor=getAttribute(Attributes.ARMOR);
-        if(armor!=null)armor.setBaseValue((role()==0?9:role()==1?5:4)+(wave-1)*2);
+        if(armor!=null)armor.setBaseValue((role()==0?9:role()==1?5:4)+(Math.min(3,wave)-1)*2);
         if(role()==0)setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.IRON_SWORD));
         else if(role()==1)setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.BLAZE_ROD));
         else setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.AMETHYST_SHARD));

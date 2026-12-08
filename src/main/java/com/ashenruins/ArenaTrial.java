@@ -87,15 +87,19 @@ public final class ArenaTrial {
         }
         return Vec3.atBottomCenterOf(seat.above(8));
     }
-    public static int spawnWave(ServerLevel level,Sovereign boss,BlockPos altar,int wave){
-        int count=wave==1?5:wave==2?7:9, spawned=0;
+    private static final int[][] WAVE_ROLES={{4,2,1},{5,3,1},{6,3,2},{7,4,2},{8,5,2}};
+    public static int waveSize(int wave){int[] roles=WAVE_ROLES[Math.max(0,Math.min(WAVE_ROLES.length-1,wave-1))];return roles[0]+roles[1]+roles[2];}
+    public static int spawnWave(ServerLevel level,Sovereign boss,BlockPos altar,int wave,int alreadySpawned){
+        int[] roles=WAVE_ROLES[Math.max(0,Math.min(WAVE_ROLES.length-1,wave-1))];
+        int count=waveSize(wave), spawned=0;
         var players=level.players().stream().filter(p->p.isAlive()&&!p.isSpectator()&&ArenaEnvironment.room(altar,p.blockPosition())).toList();
         if(players.isEmpty())return 0;
-        for(int i=0;i<count;i++){
-            EntityType<? extends Mob> type=i<(wave==1?3:wave==2?4:5)?AshenRuins.IMPERIAL_GUARD.get():i<count-(wave==3?2:1)?AshenRuins.IMPERIAL_PYROMANCER.get():AshenRuins.IMPERIAL_CLERIC.get();
-            for(int attempt=0;attempt<12;attempt++){
-                int gate=(i+attempt)%4;
-                int axis=gate/2, sign=gate%2==0?-1:1,dist=20-attempt/3, side=(i%3)-1;
+        for(int i=alreadySpawned;i<count;i++){
+            boolean placed=false;
+            EntityType<? extends Mob> type=i<roles[0]?AshenRuins.IMPERIAL_GUARD.get():i<roles[0]+roles[1]?AshenRuins.IMPERIAL_PYROMANCER.get():AshenRuins.IMPERIAL_CLERIC.get();
+            for(int attempt=0;attempt<60;attempt++){
+                int slot=(i*7+attempt)%60;
+                int gate=slot%4, axis=gate/2, sign=gate%2==0?-1:1,dist=20-(slot/4)%5, side=(slot/20)-1;
                 BlockPos pos=axis==0?altar.offset(sign*dist,1,side):altar.offset(side,1,sign*dist);
                 if(!level.hasChunkAt(pos)||!level.getBlockState(pos.below()).isFaceSturdy(level,pos.below(),Direction.UP)||!level.getFluidState(pos).isEmpty())continue;
                 Mob mob=type.create(level);
@@ -104,13 +108,14 @@ public final class ArenaTrial {
                 mob.setPersistenceRequired();
                 if(mob instanceof ImperialTroop troop)troop.equip(wave);
                 mob.moveTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5,0,0);
-                if(!level.noCollision(mob))continue;
+                if(!level.noCollision(mob)||!level.getEntitiesOfClass(Mob.class,mob.getBoundingBox().inflate(.25),m->m.isAlive()).isEmpty())continue;
                 if(level.addFreshEntity(mob)){
                     var target=players.stream().min(java.util.Comparator.comparingDouble(mob::distanceToSqr)).orElse(players.get(0));
                     if(!target.isCreative())mob.setTarget(target);
-                    spawned++;break;
+                    spawned++;placed=true;break;
                 }
             }
+            if(!placed)break; // Retry the same unfilled roster slot on a later tick.
         }
         return spawned;
     }

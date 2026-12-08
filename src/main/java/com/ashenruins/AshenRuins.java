@@ -20,7 +20,7 @@ public final class AshenRuins {
     private static final DeferredRegister<net.minecraft.sounds.SoundEvent> SOUNDS=DeferredRegister.create(Registries.SOUND_EVENT,ID);
     public static final java.util.Map<String,DeferredHolder<net.minecraft.sounds.SoundEvent,net.minecraft.sounds.SoundEvent>> VOICE=new java.util.HashMap<>();
     static {
-        for(String name:new String[]{"entrance","wave1","wave2","wave3","leap","phase2","phase3","laststand","defeat","cheer1","cheer2","cheer3"}){
+        for(String name:new String[]{"entrance","wave1","wave2","wave3","wave4","wave5","leap","phase2","phase3","laststand","defeat","cheer1","cheer2","cheer3"}){
             VOICE.put(name,SOUNDS.register("voice_"+name,()->net.minecraft.sounds.SoundEvent.createVariableRangeEvent(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ID,"voice_"+name))));
         }
     }

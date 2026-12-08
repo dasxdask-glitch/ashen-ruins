@@ -2,7 +2,7 @@
   "entrance": "Welcome, challenger. You stand before the Gilded Empress. Touch the altar with an empty hand to accept my trial, or depart in peace.",
   "wave1": "Guards, test our guest.",
   "wave2": "Impressive. Let us see what you can truly endure.",
-  "wave3": "One final trial. Show me your resolve.",
+  "wave3": "You have survived my soldiers. Now face the imperial legion.",
   "leap": "Enough. Now you shall face the Empress.",
   "phase2": "My patience has turned to flame.",
   "phase3": "Behold the fire of my sovereign soul.",
@@ -10,5 +10,7 @@
   "defeat": "You have earned your victory.",
   "cheer1": "Glory to the Empress!",
   "cheer2": "Long live the Sovereign!",
-  "cheer3": "Hail the Empress!"
+  "cheer3": "Hail the Empress!",
+  "wave4": "My finest retainers await. Do not disappoint me.",
+  "wave5": "One final trial. Let my court witness your resolve."
 }
