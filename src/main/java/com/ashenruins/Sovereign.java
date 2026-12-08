@@ -19,7 +19,7 @@ import net.minecraft.nbt.CompoundTag;
 
 public final class Sovereign extends Monster {
     public static final int IDLE=0, SLAM=1, RINGS=2, BURST=3, TRANSITION=4, COMBO=5, ERUPTION=6, DASH=7, GUARD=8, THRUST=9, BASH=10, METEOR=11, TEMPEST=12, CATACLYSM=13, AWAKENING=14, LAST_STAND=15;
-    private static final int LAST_STAND_DURATION=180;
+    private static final int LAST_STAND_DURATION=300;
     public static final int AWAKENING_DURATION=80;
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(Sovereign.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ATTACK = SynchedEntityData.defineId(Sovereign.class, EntityDataSerializers.INT);
@@ -48,17 +48,28 @@ public final class Sovereign extends Monster {
         int t=frame()+1;entityData.set(FRAME,t);
         double x=arenaAltar.getX()+.5,y=arenaAltar.getY()+2.3,z=arenaAltar.getZ()+.5;
         if(t%5==0) circle(server,x,y-.8,z,3,ParticleTypes.SOUL_FIRE_FLAME);
-        // Visible warnings precede each wave; shots travel through the interior from opposite sides.
-        int wave=(t-1)/24,step=(t-1)%24;
-        if(t<=144) {
-            for(int lane=0;lane<5;lane++) {
-                double offset=(lane-2)*5+(wave%2==0?0:1.75);
-                int axis=wave%2;
-                for(int sign:new int[]{-1,1}) {
-                    Vec3 origin=axis==0?new Vec3(x+sign*15.3,y,z+offset):new Vec3(x+offset,y,z+sign*15.3);
-                    Vec3 velocity=axis==0?new Vec3(-sign*.65,0,0):new Vec3(0,0,-sign*.65);
-                    if(step<12&&step%3==0) server.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,origin.x,origin.y,origin.z,8,.22,.35,.22,.02);
-                    if(step==12) orbs.add(new SoulOrb(origin,velocity,52));
+        // Twelve waves: cardinal curtains, diagonal curtains, rotating radial volleys.
+        int wave=(t-1)/20,step=(t-1)%20;
+        if(wave<12 && step<=12) {
+            double angle=wave*Math.PI/4;
+            if(wave>=8) {
+                for(int n=0;n<12;n++) {
+                    if((n+wave)%4==0) continue;
+                    double a=angle+n*Math.PI/6;
+                    Vec3 outward=new Vec3(Math.cos(a),0,Math.sin(a));
+                    Vec3 origin=new Vec3(x,y,z).add(outward.scale(15));
+                    Vec3 velocity=new Vec3(-outward.x,0,-outward.z).scale(.72);
+                    warnOrLaunch(server,step,origin,velocity);
+                }
+            } else {
+                Vec3 axis=new Vec3(Math.cos(angle),0,Math.sin(angle));
+                Vec3 across=new Vec3(-axis.z,0,axis.x);
+                for(int sign:new int[]{-1,1}) for(int lane=-3;lane<=3;lane++) {
+                    if(Math.floorMod(lane+wave+(sign>0?1:0),4)==0) continue;
+                    double offset=lane*3.4+(wave%2==0?0:1.2);
+                    Vec3 origin=new Vec3(x,y,z).add(axis.scale(sign*14.8)).add(across.scale(offset));
+                    Vec3 velocity=axis.scale(-sign*(wave<4?.70:.82));
+                    warnOrLaunch(server,step,origin,velocity);
                 }
             }
         }
@@ -73,6 +84,16 @@ public final class Sovereign extends Monster {
             it.set(new SoulOrb(next,orb.velocity(),orb.life()-1));
         }
         if(t>=LAST_STAND_DURATION) {orbs.clear();finish();cooldown=30;}
+    }
+    private void warnOrLaunch(ServerLevel server,int step,Vec3 origin,Vec3 velocity) {
+        if(step<12&&step%3==0) {
+            server.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,origin.x,origin.y,origin.z,7,.2,.3,.2,.01);
+            for(int i=1;i<=5;i++) {
+                Vec3 p=origin.add(velocity.scale(i*3));
+                server.sendParticles(ParticleTypes.SMOKE,p.x,p.y,p.z,1,0,0,0,0);
+            }
+        }
+        if(step==12) orbs.add(new SoulOrb(origin,velocity,52));
     }
     private Vec3 dashStart=Vec3.ZERO;
     private static final TicketType<net.minecraft.core.BlockPos> ARENA_TICKET=TicketType.create("ashenruins_arena",java.util.Comparator.comparingLong(net.minecraft.core.BlockPos::asLong),40);

@@ -148,7 +148,7 @@ public final class SovereignModel extends HierarchicalModel<Sovereign> {
         }
         switch(boss.attack()) {
             case Sovereign.LAST_STAND -> {
-                float lift=smooth(t/18F)*(1F-smooth((t-160F)/20F));
+                float lift=smooth(t/18F)*(1F-smooth((t-280F)/20F));
                 rightArm.xRot=-2.2F*lift;leftArm.zRot=-1.05F*lift;
                 head.xRot=-.35F*lift;torso.xRot=-.12F*lift;
                 cape.xRot=.4F+.18F*Mth.sin(t*.3F);cape.zRot=.14F*Mth.sin(t*.2F);
