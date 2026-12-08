@@ -69,5 +69,13 @@
         "name": "ashenruins:voice/defeat"
       }
     ]
+  },
+  "imperial_trial": {
+    "sounds": [
+      {
+        "name": "ashenruins:music/imperial_trial",
+        "stream": true
+      }
+    ]
   }
 }

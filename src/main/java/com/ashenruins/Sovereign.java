@@ -24,6 +24,8 @@ public final class Sovereign extends Monster {
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(Sovereign.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ATTACK = SynchedEntityData.defineId(Sovereign.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> FRAME = SynchedEntityData.defineId(Sovereign.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> MUSIC_STAGE=SynchedEntityData.defineId(Sovereign.class,EntityDataSerializers.INT);
+    public int musicStage(){return entityData.get(MUSIC_STAGE);}
     private final ServerBossEvent bar = new ServerBossEvent(Component.translatable("entity.ashenruins.ashen_sovereign"), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS);
     private net.minecraft.core.BlockPos arenaAltar;
     private boolean victoryRewardCreated;
@@ -43,7 +45,7 @@ public final class Sovereign extends Monster {
     }
     public void acceptTrial(ServerLevel server,Player player){
         if(!waitingAudience()||!arenaPlayer(player)||player.isSpectator())return;
-        trialStage=1;trialSpawned=0;trialWait=50;
+        trialStage=1;trialSpawned=0;trialWait=50;entityData.set(MUSIC_STAGE,1);
         ArenaTrial.gates(server,arenaAltar,true);
         speak(server,"wave1");
     }
@@ -67,7 +69,7 @@ public final class Sovereign extends Monster {
             if(ArenaTrial.remaining(server,this,arenaAltar)>0)return;
             trialSpawned=0;
             if(trialStage<3){trialStage++;trialWait=60;speak(server,"wave"+trialStage);}
-            else {trialStage=4;trialLeap=0;throneStart=position();entityData.set(ATTACK,THRONE_LEAP);entityData.set(FRAME,0);speak(server,"leap");}
+            else {trialStage=4;entityData.set(MUSIC_STAGE,2);trialLeap=0;throneStart=position();entityData.set(ATTACK,THRONE_LEAP);entityData.set(FRAME,0);speak(server,"leap");}
             return;
         }
         entityData.set(ATTACK,THRONE_LEAP);
@@ -281,7 +283,7 @@ public final class Sovereign extends Monster {
         super.tick();
         if(level() instanceof ServerLevel && !isRemoved()) flushEffects();
     }
-    public void bindArena(net.minecraft.core.BlockPos pos) { arenaAltar = pos.immutable();trialStage=0;entityData.set(ATTACK,THRONE); }
+    public void bindArena(net.minecraft.core.BlockPos pos) { arenaAltar = pos.immutable();trialStage=0;entityData.set(MUSIC_STAGE,0);entityData.set(ATTACK,THRONE); }
     private final java.util.List<SovereignFx.Puff> effectQueue=new java.util.ArrayList<>();
     private int effectEpoch, effectMove=-1, effectFrame=-1;
     private void fx(ServerLevel server,ParticleOptions type,double x,double y,double z,int count,double sx,double sy,double sz,double speed) {
@@ -328,6 +330,7 @@ public final class Sovereign extends Monster {
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(PHASE, 1); builder.define(ATTACK, AWAKENING); builder.define(FRAME, 0);
+        builder.define(MUSIC_STAGE,2);
     }
     public int phase() { return entityData.get(PHASE); }
     public int attack() { return entityData.get(ATTACK); }
@@ -356,6 +359,7 @@ public final class Sovereign extends Monster {
         arenaAltar = tag.contains("ArenaAltar") ? net.minecraft.core.BlockPos.of(tag.getLong("ArenaAltar")) : null;
         victoryRewardCreated = tag.getBoolean("VictoryRewardCreated");
         trialStage=tag.contains("TrialStage")?Math.max(0,Math.min(5,tag.getInt("TrialStage"))):5;
+        entityData.set(MUSIC_STAGE,trialStage==0?0:trialStage<4?1:2);
         trialWait=tag.getInt("TrialWait");trialSpawned=tag.getInt("TrialSpawned");trialLeap=tag.getInt("TrialLeap");
         audienceGreeted=tag.getBoolean("AudienceGreeted");throneStart=new Vec3(tag.getDouble("ThroneX"),tag.getDouble("ThroneY"),tag.getDouble("ThroneZ"));
         emptySince=tag.contains("ArenaEmptySince")?tag.getLong("ArenaEmptySince"):-1;
