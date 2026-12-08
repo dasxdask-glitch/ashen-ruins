@@ -21,6 +21,7 @@ public final class AshenRuins {
             () -> EntityType.Builder.<Sovereign>of(Sovereign::new, MobCategory.MONSTER)
                     .sized(1.85F, 3.9F).eyeHeight(3.25F).fireImmune().clientTrackingRange(12)
                     .updateInterval(1).build(ID + ":ashen_sovereign"));
+    public static final DeferredHolder<EntityType<?>,EntityType<EmpressAttendant>> ATTENDANT=ENTITIES.register("empress_attendant",()->EntityType.Builder.<EmpressAttendant>of(EmpressAttendant::new,MobCategory.MISC).sized(.6F,1.95F).fireImmune().clientTrackingRange(10).build(ID+":empress_attendant"));
     public static final DeferredHolder<Item, Item> SEAL = ITEMS.register("ashen_seal", () -> new AshenSeal(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
     public static final DeferredHolder<Item, Item> HEART = ITEMS.register("sovereign_heart", () -> new SovereignHeart(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
     public static final DeferredHolder<Item, Item> SPEAR = ITEMS.register("sovereign_spear", () -> new SovereignSpear(new Item.Properties().rarity(Rarity.EPIC).fireResistant().attributes(SovereignSpear.attributes())));
@@ -62,7 +63,7 @@ public final class AshenRuins {
         BLOCKS.register(bus); ENTITIES.register(bus); ARMOR.register(bus); ITEMS.register(bus); TABS.register(bus); MENUS.register(bus);
         bus.addListener(SovereignFx::register); bus.addListener(this::attributes); bus.addListener(this::creative);
     }
-    private void attributes(EntityAttributeCreationEvent event) { event.put(SOVEREIGN.get(), Sovereign.attributes().build()); }
+    private void attributes(EntityAttributeCreationEvent event) { event.put(SOVEREIGN.get(), Sovereign.attributes().build()); event.put(ATTENDANT.get(),EmpressAttendant.attributes().build()); }
     private void creative(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) { event.accept(SEAL.get()); event.accept(INGOT.get()); event.accept(SCRAP.get()); event.accept(UPGRADE.get()); }
         if (event.getTabKey() == CreativeModeTabs.COMBAT) for(var item:java.util.List.of(BLADE,TOTEM,HELMET,CHESTPLATE,LEGGINGS,BOOTS,SWORD)) event.accept(item.get());

@@ -7,6 +7,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 @EventBusSubscriber(modid=AshenRuins.ID, bus=EventBusSubscriber.Bus.MOD, value=Dist.CLIENT)
 public final class ClientEvents {
     @SubscribeEvent public static void screens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {event.register(AshenRuins.FORGE_MENU.get(),MoltenForgeScreen::new);}
-    @SubscribeEvent public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) { event.registerLayerDefinition(SovereignModel.LAYER, SovereignModel::createLayer); }
-    @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers event) { event.registerEntityRenderer(AshenRuins.SOVEREIGN.get(), SovereignRenderer::new); }
+    @SubscribeEvent public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) { event.registerLayerDefinition(SovereignModel.LAYER, SovereignModel::createLayer); event.registerLayerDefinition(AttendantRenderer.LAYER,AttendantRenderer::createLayer); }
+    @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers event) { event.registerEntityRenderer(AshenRuins.SOVEREIGN.get(), SovereignRenderer::new); event.registerEntityRenderer(AshenRuins.ATTENDANT.get(),AttendantRenderer::new); }
 }

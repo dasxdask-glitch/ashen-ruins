@@ -117,3 +117,6 @@ Right-click the Forge to open its three-input crafting menu. One Netherite Ingot
 
 ## 3.4.1 — Sovereign containment
 Raises the original perimeter walls to the sealed roof in newly generated arenas, retaining lower arched entrances. The boss's maximum foot height is now 6.5 blocks above the altar instead of 11. Final collision-resolved movement is checked as well as requested movement, so automatic stepping cannot bypass the boundary. Existing arenas receive the movement restriction immediately; wall geometry requires newly generated structures. Player movement, forge, rewards and combat stats are unchanged.
+
+## 3.4.2 — Empress's court and mobile combat
+Adds up to six passive robed attendants on the terraces of ritual-summoned encounters. They face and cheer for the Empress, do not fight, heal, buff, block movement or drop loot, and vanish when she is gone. Base boss movement 0.27 (previously 0.29), charge speed multiplier 1.04 (previously 1.08). More frequent pursuit, lateral recovery movement and longer reposition windows; attack telegraphs unchanged. Player Sovereign Blade dash reach is 9 blocks (was 6), propulsion 1.55 (was 1.25); damage and cooldown unchanged. Gameplay testing pending.

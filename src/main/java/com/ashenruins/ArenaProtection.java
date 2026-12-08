@@ -20,12 +20,12 @@ public final class ArenaProtection {
         return !level.getEntitiesOfClass(Sovereign.class,new AABB(pos).inflate(35),b->b.protects(pos)).isEmpty();
     }
     @SubscribeEvent public static void spawn(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck e) {
-        if(!(e.getEntity() instanceof Sovereign)&&protectedAt(e.getLevel(),e.getEntity().blockPosition())) 
+        if(!(e.getEntity() instanceof Sovereign)&&!(e.getEntity() instanceof EmpressAttendant)&&protectedAt(e.getLevel(),e.getEntity().blockPosition())) 
             e.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.FAIL);
     }
     @SubscribeEvent public static void join(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) {
         if(e.getLevel() instanceof ServerLevel level && e.getEntity() instanceof net.minecraft.world.entity.Mob mob
-            && !(mob instanceof Sovereign) && !e.loadedFromDisk() && protectedAt(level,mob.blockPosition())) e.setCanceled(true);
+            && !(mob instanceof Sovereign) && !(mob instanceof EmpressAttendant) && !e.loadedFromDisk() && protectedAt(level,mob.blockPosition())) e.setCanceled(true);
     }
     // Only allow mining the natural approach rock and designated access plugs.
     // Keep the low-level lava shell, combat arena and the ladder supports intact.

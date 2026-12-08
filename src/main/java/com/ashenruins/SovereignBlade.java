@@ -22,9 +22,9 @@ public final class SovereignBlade extends SwordItem {
         if(player.getCooldowns().isOnCooldown(this)) return InteractionResultHolder.fail(stack);
         if(level instanceof ServerLevel server) {
             Vec3 look=player.getLookAngle(); Vec3 flat=new Vec3(look.x,0,look.z).normalize();
-            player.setDeltaMovement(flat.scale(1.25).add(0,.15,0));
+            player.setDeltaMovement(flat.scale(1.55).add(0,.15,0));
             player.hurtMarked=true;
-            double range=6;
+            double range=9;
             for(LivingEntity mob: server.getEntitiesOfClass(LivingEntity.class,player.getBoundingBox().inflate(range,3,range), e->e instanceof Enemy && e.isAlive())) {
                 Vec3 delta=mob.position().subtract(player.position());
                 double len=Math.hypot(delta.x,delta.z);
@@ -33,9 +33,9 @@ public final class SovereignBlade extends SwordItem {
                 if(mob.hurt(player.damageSources().playerAttack(player),6)) mob.igniteForSeconds(4);
             }
             double heading=Math.atan2(flat.z,flat.x);
-            for(int i=0;i<60;i++) {
+            for(int i=0;i<90;i++) {
                 double a=heading+(i%17-8)*.075;
-                double d=1+i%6;
+                double d=1+i%9;
                 server.sendParticles(ParticleTypes.FLAME,player.getX()+Math.cos(a)*d,player.getY()+.25,player.getZ()+Math.sin(a)*d,1,0,0,0,0);
             }
             player.getCooldowns().addCooldown(this,100);
@@ -45,7 +45,7 @@ public final class SovereignBlade extends SwordItem {
         return InteractionResultHolder.sidedSuccess(stack,level.isClientSide);
     }
     @Override public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        lines.add(Component.literal("Right-click: Infernal Dash (5s cooldown)"));
+        lines.add(Component.literal("Right-click: Infernal Dash (9-block reach, 5s cooldown)"));
         super.appendHoverText(stack,context,lines,flag);
     }
 }

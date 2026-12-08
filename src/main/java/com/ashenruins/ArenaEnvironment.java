@@ -84,6 +84,6 @@ public final class ArenaEnvironment {
         for(BlockPos pos:edges) if(level.getBlockState(pos).is(Blocks.LAVA)) level.setBlock(pos,Blocks.BLACKSTONE.defaultBlockState(),3);
         for(BlockPos pos:interior) if(level.getBlockState(pos).is(Blocks.LAVA)) level.setBlock(pos,Blocks.AIR.defaultBlockState(),3);
         for(Mob mob:level.getEntitiesOfClass(Mob.class,new AABB(ax-23,ay-2,az-23,ax+24,ay+16,az+24),
-            e->room(altar,e.blockPosition())&&!(e instanceof Sovereign)&&!e.isPersistenceRequired()&&!e.hasCustomName())) mob.discard();
+            e->room(altar,e.blockPosition())&&!(e instanceof Sovereign)&&!(e instanceof EmpressAttendant)&&!e.isPersistenceRequired()&&!e.hasCustomName())) mob.discard();
     }
 }

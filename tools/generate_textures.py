@@ -416,3 +416,20 @@ for y,row in enumerate(rows):
     for x,k in enumerate(row):
         if k in colors: put(p,16,16,x,y,colors[k])
 png(ROOT/"item"/"molten_scrap.png",16,16,p)
+
+# Hooded crimson/gold spectators; ordinary humanoid UVs, no weapons.
+p=canvas(64,64)
+for kind,u,v,a,b,d in [("head",0,0,8,8,8),("body",16,16,8,12,4),("arm",40,16,4,12,4),("arm",32,48,4,12,4),("leg",0,16,4,12,4),("leg",16,48,4,12,4)]:
+    faces=[(u+d,v,a,d),(u+d+a,v,a,d),(u,v+d,d,b),(u+d,v+d,a,b),(u+d+a,v+d,d,b),(u+2*d+a,v+d,a,b)]
+    for face,(fx,fy,fw,fh) in enumerate(faces):
+        for yy in range(fh):
+            for xx in range(fw):
+                c=blend((77,10,22),[13,-12,-6,8,-9,-5][face]+((xx+yy)%3)*4)
+                if kind=="head" and face==3 and 1<=xx<=6 and 2<=yy<=6:
+                    c=(31,12,20)
+                    if yy==3 and xx in (2,5): c=(243,187,45)
+                if kind=="head" and face==3 and yy==1 or kind=="body" and yy in (1,8) or kind=="arm" and yy in (1,10) or kind=="leg" and yy>=10:
+                    c=(170,118,29) if (xx+yy)%2 else (219,164,50)
+                if kind=="body" and face==3 and abs(xx-3.5)+abs(yy-4)<=2.5: c=(237,185,55)
+                put(p,64,64,fx+xx,fy+yy,c+(255,))
+png(ROOT/"entity"/"empress_attendant.png",64,64,p)

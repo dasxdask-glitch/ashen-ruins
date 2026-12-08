@@ -46,5 +46,9 @@
   "item.ashenruins.molten_scrap": "Molten Scrap",
   "container.ashenruins.molten_forge": "Molten Forge",
   "screen.ashenruins.forge.ingredients": "Netherite + Blaze + Gold",
-  "screen.ashenruins.forge.result": "Molten Scrap"
+  "screen.ashenruins.forge.result": "Molten Scrap",
+  "entity.ashenruins.empress_attendant": "Empress's Attendant",
+  "praise.ashenruins.1": "Glory to the Empress!",
+  "praise.ashenruins.2": "Long live the Sovereign!",
+  "praise.ashenruins.3": "Hail the Gilded Empress!"
 }

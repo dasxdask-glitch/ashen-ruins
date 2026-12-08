@@ -27,6 +27,8 @@ public final class Sovereign extends Monster {
     private final ServerBossEvent bar = new ServerBossEvent(Component.translatable("entity.ashenruins.ashen_sovereign"), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS);
     private net.minecraft.core.BlockPos arenaAltar;
     private boolean victoryRewardCreated;
+    private boolean attendantsCreated;
+    private int strafeSign=1;
     private long emptySince=-1;
     private int entryGrace=60;
     private boolean lastStandUsed;
@@ -205,6 +207,7 @@ public final class Sovereign extends Monster {
             if(server.players().stream().anyMatch(this::arenaPlayer)) {
                 if(emptySince>=0) entryGrace=60;
                 emptySince=-1;
+                if(!attendantsCreated) {attendantsCreated=true; EmpressAttendant.gather(server,this,arenaAltar);}
             }
             else {
                 if(emptySince<0) emptySince=server.getGameTime();
@@ -260,7 +263,7 @@ public final class Sovereign extends Monster {
     public static AttributeSupplier.Builder attributes() {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 1000).add(Attributes.ARMOR, 18)
                 .add(Attributes.ARMOR_TOUGHNESS, 8).add(Attributes.KNOCKBACK_RESISTANCE, 1)
-                .add(Attributes.MOVEMENT_SPEED, .29).add(Attributes.STEP_HEIGHT, 1.25).add(Attributes.FOLLOW_RANGE, 48).add(Attributes.ATTACK_DAMAGE, 16);
+                .add(Attributes.MOVEMENT_SPEED, .27).add(Attributes.STEP_HEIGHT, 1.25).add(Attributes.FOLLOW_RANGE, 48).add(Attributes.ATTACK_DAMAGE, 16);
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
@@ -279,6 +282,7 @@ public final class Sovereign extends Monster {
         super.addAdditionalSaveData(tag); tag.putInt("AshenPhase", phase());
         if (arenaAltar != null) tag.putLong("ArenaAltar", arenaAltar.asLong());
         tag.putBoolean("VictoryRewardCreated", victoryRewardCreated);
+        tag.putBoolean("AttendantsCreated",attendantsCreated);
         tag.putLong("ArenaEmptySince",emptySince);
         if(attack()==AWAKENING) tag.putInt("AwakeningFrame",frame());
         if(summoner!=null) tag.putUUID("Summoner",summoner);
@@ -289,13 +293,14 @@ public final class Sovereign extends Monster {
         super.readAdditionalSaveData(tag); entityData.set(PHASE, Math.max(1, Math.min(3, tag.getInt("AshenPhase"))));
         arenaAltar = tag.contains("ArenaAltar") ? net.minecraft.core.BlockPos.of(tag.getLong("ArenaAltar")) : null;
         victoryRewardCreated = tag.getBoolean("VictoryRewardCreated");
+        attendantsCreated=tag.getBoolean("AttendantsCreated");
         emptySince=tag.contains("ArenaEmptySince")?tag.getLong("ArenaEmptySince"):-1;
         entityData.set(ATTACK,tag.contains("AwakeningFrame")?AWAKENING:IDLE);
         entityData.set(FRAME,tag.contains("AwakeningFrame")?Math.max(0,Math.min(AWAKENING_DURATION-1,tag.getInt("AwakeningFrame"))):0);
         lastStandUsed=tag.getBoolean("LastStandUsed");
         summoner=tag.hasUUID("Summoner")?tag.getUUID("Summoner"):null;
         var movementAttribute=getAttribute(Attributes.MOVEMENT_SPEED);
-        if(movementAttribute!=null&&Math.abs(movementAttribute.getBaseValue()-.26)<.00001) movementAttribute.setBaseValue(.29);
+        if(movementAttribute!=null&&(Math.abs(movementAttribute.getBaseValue()-.26)<.00001||Math.abs(movementAttribute.getBaseValue()-.29)<.00001)) movementAttribute.setBaseValue(.27);
         var healthAttribute=getAttribute(Attributes.MAX_HEALTH);
         if(healthAttribute!=null&&healthAttribute.getBaseValue()==500) {
             float oldMax=getMaxHealth(), oldHealth=getHealth();
@@ -404,10 +409,20 @@ public final class Sovereign extends Monster {
         if(cooldown<=0&&distance<1.6&&heightDifference>1&&heightDifference<=5&&hasLineOfSight(target)) {begin(SLAM,target);return;}
         getLookControl().setLookAt(target, 30F, 30F);
         if (distance > 4.5) {
-            if (tickCount % 8 == 0) getNavigation().moveTo(target, 1.30 + (phase()-1)*.26);
+            if (tickCount % 5 == 0 || getNavigation().isDone()) getNavigation().moveTo(target, 1.30 + (phase()-1)*.26);
+        } else if(cooldown>0&&distance>.1&&heightDifference<=3) {
+            // Recover while circling rather than remaining motionless between attacks.
+            if(tickCount%5==0||getNavigation().isDone()) {
+                double dx=(target.getX()-getX())/distance,dz=(target.getZ()-getZ())/distance;
+                double forward=distance>3.7?1.0:distance<2.1?-.7:.15;
+                double x=getX()+dx*forward-dz*strafeSign*2.7;
+                double z=getZ()+dz*forward+dx*strafeSign*2.7;
+                if(inside(x,getY(),z,true)) getNavigation().moveTo(x,getY(),z,1.12+(phase()-1)*.13);
+                else {strafeSign=-strafeSign;getNavigation().stop();}
+            }
         } else getNavigation().stop();
         if (cooldown > 0 || distance > 26 || !hasLineOfSight(target)) return;
-        if(distance>12 && random.nextFloat()<(phase()==1?.42F:phase()==2?.52F:.65F)) { begin(DASH,target); return; }
+        if(distance>10 && lastAttack!=DASH && random.nextFloat()<(phase()==1?.52F:phase()==2?.62F:.72F)) { begin(DASH,target); return; }
         int[] choices = distance > 9 ? (phase()==1?new int[]{BURST,DASH,CRESCENT}:phase()==2?new int[]{BURST,DASH,ERUPTION,METEOR,CRESCENT}:new int[]{DASH,ERUPTION,METEOR,CATACLYSM,SOUL_CROWN,CRESCENT}) :
                 phase()==1?new int[]{COMBO,SLAM,GUARD,DASH,THRUST,BASH,ROYAL_COMBO,CRESCENT}:
                 phase()==2?new int[]{COMBO,RINGS,ERUPTION,GUARD,DASH,SLAM,THRUST,BASH,METEOR,TEMPEST,ROYAL_COMBO,CRESCENT,SOUL_CROWN}:
@@ -429,7 +444,7 @@ public final class Sovereign extends Monster {
         playSound(SoundEvents.BLAZE_AMBIENT, 1F, .65F);
     }
     private void finish() {
-        entityData.set(ATTACK, IDLE); entityData.set(FRAME, 0); attackClock=0; cooldown = phase()==1?20:phase()==2?12:7;
+        entityData.set(ATTACK, IDLE); entityData.set(FRAME, 0); attackClock=0; strafeSign=-strafeSign; cooldown = phase()==1?24:phase()==2?19:15;
     }
     private void perform(ServerLevel server, int t) {
         attackAtmosphere(server,t);
@@ -570,7 +585,7 @@ public final class Sovereign extends Monster {
                         }
                     }
                     double remaining=maxTravel-Math.hypot(getX()-dashStart.x,getZ()-dashStart.z);
-                    double speed=Math.min(Math.max(0,remaining),(1.0+phase()*.20)*1.08);
+                    double speed=Math.min(Math.max(0,remaining),(1.0+phase()*.20)*1.04);
                     setDeltaMovement(direction.scale(speed).add(0,getDeltaMovement().y,0));
                     fx(server,phase()==3?ParticleTypes.SOUL_FIRE_FLAME:ParticleTypes.FLAME,getX(),getY()+1,getZ(),20,.7,.5,.7,.03);
                     for(Player p:players(4.0)) {
