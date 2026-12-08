@@ -57,7 +57,7 @@ public final class AshenRuins {
         .displayItems((params,output)->{for(var item:java.util.List.of(SEAL,SOULFORGE_ITEM,UPGRADE,INGOT,BLADE,TOTEM,HELMET,CHESTPLATE,LEGGINGS,BOOTS,SWORD,PICKAXE,AXE,SHOVEL,HOE,EGG)) output.accept(item.get());}).build());
     public AshenRuins(IEventBus bus) {
         BLOCKS.register(bus); ENTITIES.register(bus); ARMOR.register(bus); ITEMS.register(bus); TABS.register(bus);
-        bus.addListener(this::attributes); bus.addListener(this::creative);
+        bus.addListener(SovereignFx::register); bus.addListener(this::attributes); bus.addListener(this::creative);
     }
     private void attributes(EntityAttributeCreationEvent event) { event.put(SOVEREIGN.get(), Sovereign.attributes().build()); }
     private void creative(BuildCreativeModeTabContentsEvent event) {

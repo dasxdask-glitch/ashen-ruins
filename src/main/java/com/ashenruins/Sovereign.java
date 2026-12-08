@@ -102,9 +102,10 @@ public final class Sovereign extends Monster {
         getNavigation().stop(); setTarget(null); setDeltaMovement(0,getDeltaMovement().y,0);
         int t=frame()+1;entityData.set(FRAME,t);
         double x=arenaAltar.getX()+.5,y=arenaAltar.getY()+2.3,z=arenaAltar.getZ()+.5;
-        if(t%5==0) circle(server,x,y-.8,z,3,ParticleTypes.SOUL_FIRE_FLAME);
+        if(t%5==0) {circle(server,x,y-.8,z,3,ParticleTypes.SOUL_FIRE_FLAME);circle(server,x,y-.8,z,4,ParticleTypes.CRIT);}
         // Twelve waves: cardinal curtains, diagonal curtains, rotating radial volleys.
         int wave=(t-1)/20,step=(t-1)%20;
+        if(wave<12&&step==12) playSound(SoundEvents.WITHER_SHOOT,1.1F,.7F+wave*.035F);
         if(wave<12 && step<=12) {
             double angle=wave*Math.PI/4;
             if(wave>=8) {
@@ -135,17 +136,18 @@ public final class Sovereign extends Monster {
                 strike(p,11); hit=true;break;
             }
             if(hit||orb.life()<=1||!inside(next.x,next.y,next.z,false)) {it.remove();continue;}
-            server.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,next.x,next.y,next.z,3,.12,.12,.12,.01);
+            fx(server,ParticleTypes.SOUL_FIRE_FLAME,next.x,next.y,next.z,6,.12,.12,.12,.01);
+            fx(server,ParticleTypes.CRIT,next.x,next.y,next.z,2,.08,.08,.08,.01);
             it.set(new SoulOrb(next,orb.velocity(),orb.life()-1));
         }
         if(t>=LAST_STAND_DURATION) {orbs.clear();finish();cooldown=30;}
     }
     private void warnOrLaunch(ServerLevel server,int step,Vec3 origin,Vec3 velocity) {
         if(step<12&&step%3==0) {
-            server.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,origin.x,origin.y,origin.z,7,.2,.3,.2,.01);
+            fx(server,ParticleTypes.SOUL_FIRE_FLAME,origin.x,origin.y,origin.z,7,.2,.3,.2,.01);
             for(int i=1;i<=5;i++) {
                 Vec3 p=origin.add(velocity.scale(i*3));
-                server.sendParticles(ParticleTypes.SMOKE,p.x,p.y,p.z,1,0,0,0,0);
+                fx(server,ParticleTypes.SMOKE,p.x,p.y,p.z,1,0,0,0,0);
             }
         }
         if(step==12) orbs.add(new SoulOrb(origin,velocity,52));
@@ -192,8 +194,32 @@ public final class Sovereign extends Monster {
             }
         }
         super.tick();
+        if(level() instanceof ServerLevel && !isRemoved()) flushEffects();
     }
     public void bindArena(net.minecraft.core.BlockPos pos) { arenaAltar = pos.immutable(); }
+    private final java.util.List<SovereignFx.Puff> effectQueue=new java.util.ArrayList<>();
+    private int effectEpoch, effectMove=-1, effectFrame=-1;
+    private void fx(ServerLevel server,ParticleOptions type,double x,double y,double z,int count,double sx,double sy,double sz,double speed) {
+        if(effectQueue.size()>=900) return;
+        int kind=SovereignFx.kind(type);
+        if(kind<0) return;
+        effectQueue.add(new SovereignFx.Puff(kind,x,y,z,Math.min(64,count), (float)sx,(float)sy,(float)sz,(float)speed));
+    }
+    private void flushEffects() {
+        int move=isDeadOrDying()?-2:attack(), t=isDeadOrDying()?deathTime:frame();
+        boolean changed=move!=effectMove||t<effectFrame;
+        if(changed) {
+            effectEpoch++;
+            effectMove=move;
+            if(move==IDLE) effectQueue.clear();
+        }
+        effectFrame=t;
+        if(changed||!effectQueue.isEmpty()) {
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntity(this,
+                new SovereignFx(getId(),effectEpoch,move,java.util.List.copyOf(effectQueue)));
+            effectQueue.clear();
+        }
+    }
     private int cooldown = 45;
     private int lastAttack;
     private double attackClock;
@@ -259,7 +285,7 @@ public final class Sovereign extends Monster {
             if(deathTime==1) {bar.setProgress(0);playSound(SoundEvents.BLAZE_AMBIENT,1F,.45F);}
             if(deathTime==48) playSound(SoundEvents.ANVIL_LAND,.85F,.65F);
             if(deathTime>=125&&deathTime%4==0)
-                server.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,getX(),getY()+1.1,getZ(),12,.55,.65,.55,.04);
+                fx(server,ParticleTypes.SOUL_FIRE_FLAME,getX(),getY()+1.1,getZ(),12,.55,.65,.55,.04);
             if(deathTime>=DEFEAT_DURATION&&!isRemoved()) {
                 if(!victoryRewardCreated&&arenaAltar!=null) {
                     victoryRewardCreated=true;
@@ -296,14 +322,15 @@ public final class Sovereign extends Monster {
             if(t==1) playSound(SoundEvents.BLAZE_AMBIENT,1F,.45F);
             if(t==32) playSound(SoundEvents.ANVIL_LAND,.65F,.7F);
             if(t==48) playSound(SoundEvents.IRON_GOLEM_ATTACK,.9F,.8F);
-            if(t<=150&&t%5==0) server.sendParticles(ParticleTypes.SMOKE,getX(),getY()+.25,getZ(),12,1.0,.15,1.0,.02);
+            if(t<=150&&t%5==0) fx(server,ParticleTypes.SMOKE,getX(),getY()+.25,getZ(),12,1.0,.15,1.0,.02);
             if(t>=45&&t<=150&&t%6==0) circle(server,getX(),getY(),getZ(),2.1,ParticleTypes.SOUL_FIRE_FLAME);
             if(t==70) {
-                server.sendParticles(ParticleTypes.CLOUD,getX(),getY()+.2,getZ(),24,.7,.1,.7,.04);
+                playSound(SoundEvents.ANVIL_LAND,.8F,.65F);
+                fx(server,ParticleTypes.CLOUD,getX(),getY()+.2,getZ(),24,.7,.1,.7,.04);
             }
             if(t==139) {
                 playSound(SoundEvents.WITHER_SPAWN,1F,.75F);
-                server.sendParticles(ParticleTypes.FLAME,getX(),getY()+1.0,getZ(),45,1.2,.7,1.2,.03);
+                fx(server,ParticleTypes.FLAME,getX(),getY()+1.0,getZ(),45,1.2,.7,1.2,.03);
             }
             if(t==160) playSound(SoundEvents.BLAZE_SHOOT,.8F,.65F);
             if(t>=AWAKENING_DURATION) { finish(); entryGrace=60; cooldown=8; }
@@ -368,6 +395,7 @@ public final class Sovereign extends Monster {
         entityData.set(ATTACK, IDLE); entityData.set(FRAME, 0); attackClock=0; cooldown = phase()==1?20:phase()==2?12:7;
     }
     private void perform(ServerLevel server, int t) {
+        attackAtmosphere(server,t);
         switch (attack()) {
             case ROYAL_COMBO -> {
                 // Three distinct telegraphed hits: shield, blade, then a short final slam.
@@ -397,7 +425,7 @@ public final class Sovereign extends Monster {
                     for(int i=-12;i<=12;i++) {
                         double q=i/12.0;
                         Vec3 point=center.add(side.scale(q*3.2)).add(direction.scale(-q*q*1.6));
-                        if(inside(point.x,point.y,point.z,false)) server.sendParticles(phase()==3?ParticleTypes.SOUL_FIRE_FLAME:ParticleTypes.FLAME,point.x,point.y+.7,point.z,2,0,.12,0,.01);
+                        if(inside(point.x,point.y,point.z,false)) fx(server,phase()==3?ParticleTypes.SOUL_FIRE_FLAME:ParticleTypes.FLAME,point.x,point.y+.7,point.z,2,0,.12,0,.01);
                     }
                     for(Player p:players(26)) {
                         Vec3 offset=p.position().subtract(center);
@@ -479,7 +507,7 @@ public final class Sovereign extends Monster {
                 if(t==33) {
                     impact();
                     for(int i=0;i<90;i++) { double a=i*Math.PI*2/90; double d=(i%5)*.8;
-                        server.sendParticles(ParticleTypes.LAVA,eruptionCenter.x+Math.cos(a)*d,eruptionCenter.y+(i%6)*.65,eruptionCenter.z+Math.sin(a)*d,1,0,0,0,0);
+                        fx(server,ParticleTypes.LAVA,eruptionCenter.x+Math.cos(a)*d,eruptionCenter.y+(i%6)*.65,eruptionCenter.z+Math.sin(a)*d,1,0,0,0,0);
                     }
                     for(Player p:players(26)) if(p.position().distanceTo(eruptionCenter)<4.5 && strike(p,22+phase()*3)) p.push(0,.8,0);
                 }
@@ -494,7 +522,7 @@ public final class Sovereign extends Monster {
                     double remaining=maxTravel-Math.hypot(getX()-dashStart.x,getZ()-dashStart.z);
                     double speed=Math.min(Math.max(0,remaining),1.0+phase()*.20);
                     setDeltaMovement(direction.scale(speed).add(0,getDeltaMovement().y,0));
-                    server.sendParticles(phase()==3?ParticleTypes.SOUL_FIRE_FLAME:ParticleTypes.FLAME,getX(),getY()+1,getZ(),20,.7,.5,.7,.03);
+                    fx(server,phase()==3?ParticleTypes.SOUL_FIRE_FLAME:ParticleTypes.FLAME,getX(),getY()+1,getZ(),20,.7,.5,.7,.03);
                     for(Player p:players(4.0)) {
                         Vec3 v=p.position().subtract(position());
                         double along=v.x*direction.x+v.z*direction.z,side=Math.abs(v.x*direction.z-v.z*direction.x);
@@ -561,7 +589,7 @@ public final class Sovereign extends Monster {
                 if(t>=104) finish();
             }
             case TRANSITION -> {
-                if (t%4==0) {circle(server,getX(),getY(),getZ(),2.5+t*.09,ParticleTypes.SOUL_FIRE_FLAME); server.sendParticles(ParticleTypes.FLAME,getX(),getY()+2,getZ(),24,.7,1.3,.7,.04);}
+                if (t%4==0) {circle(server,getX(),getY(),getZ(),2.5+t*.09,ParticleTypes.SOUL_FIRE_FLAME); fx(server,ParticleTypes.FLAME,getX(),getY()+2,getZ(),24,.7,1.3,.7,.04);}
                 if (t==38) { impact(); hitCircle(8,0,18,true); }
                 if (t>=55) finish();
             }
@@ -580,12 +608,12 @@ public final class Sovereign extends Monster {
     }
     private void circle(ServerLevel server,double x,double y,double z,double r,ParticleOptions particle) {
         int count=Math.max(24,(int)(r*9));
-        for(int i=0;i<count;i++) { double a=i*Math.PI*2/count; server.sendParticles(particle,x+Math.cos(a)*r,y+.2,z+Math.sin(a)*r,1,0,.03,0,0); }
+        for(int i=0;i<count;i++) { double a=i*Math.PI*2/count; fx(server,particle,x+Math.cos(a)*r,y+.2,z+Math.sin(a)*r,2,.035,.03,.035,0); }
     }
     private void beam(ServerLevel server, ParticleOptions particle) {
         for(int i=1;i<=36;i++) for(int edge=-1;edge<=1;edge++) {
             double d=i*.5, w=edge*1.8;
-            server.sendParticles(particle,getX()+direction.x*d-direction.z*w,getY()+.4,getZ()+direction.z*d+direction.x*w,1,0,0,0,0);
+            fx(server,particle,getX()+direction.x*d-direction.z*w,getY()+.4,getZ()+direction.z*d+direction.x*w,1,0,0,0,0);
         }
     }
     @Override public boolean hurt(net.minecraft.world.damagesource.DamageSource source,float amount) {
@@ -610,16 +638,16 @@ public final class Sovereign extends Monster {
             double a=heading+(i-31.5)*.045;
             for(int j=0;j<3;j++) {
                 double r=radius-j*.6;
-                server.sendParticles(type,getX()+Math.cos(a)*r,getY()+1.3+j*.24,getZ()+Math.sin(a)*r,1,0,0,0,0);
+                fx(server,type,getX()+Math.cos(a)*r,getY()+1.3+j*.24,getZ()+Math.sin(a)*r,1,0,0,0,0);
             }
         }
-        server.sendParticles(ParticleTypes.SWEEP_ATTACK,getX()+direction.x*2,getY()+1.5,getZ()+direction.z*2,5,.9,.3,.9,0);
+        fx(server,ParticleTypes.SWEEP_ATTACK,getX()+direction.x*2,getY()+1.5,getZ()+direction.z*2,5,.9,.3,.9,0);
     }
     private void arc(ServerLevel server,double radius,ParticleOptions type) {
         double heading=Math.atan2(direction.z,direction.x);
         for(int i=0;i<48;i++) {
             double a=heading+(i-23.5)*.045;
-            server.sendParticles(type,getX()+Math.cos(a)*radius,getY()+.35,getZ()+Math.sin(a)*radius,1,0,0,0,0);
+            fx(server,type,getX()+Math.cos(a)*radius,getY()+.35,getZ()+Math.sin(a)*radius,1,0,0,0,0);
         }
     }
     private void hitArc(double radius,float damage,double dot) {
@@ -632,7 +660,7 @@ public final class Sovereign extends Monster {
     private void lance(ServerLevel server,double range,double width,ParticleOptions type) {
         for(int i=1;i<=range*4;i++) for(int edge=-1;edge<=1;edge++) {
             double d=i*.25,w=edge*width;
-            server.sendParticles(type,getX()+direction.x*d-direction.z*w,getY()+.45,getZ()+direction.z*d+direction.x*w,1,0,0,0,0);
+            fx(server,type,getX()+direction.x*d-direction.z*w,getY()+.45,getZ()+direction.z*d+direction.x*w,1,0,0,0,0);
         }
     }
     private void hitLance(double range,double width,float power) {
@@ -643,9 +671,9 @@ public final class Sovereign extends Monster {
         }
     }
     private void column(ServerLevel server,Vec3 center,double radius,ParticleOptions particle) {
-        for(int n=0;n<72;n++) {
-            double a=n*Math.PI*2/72, d=(n%5)*radius/5;
-            server.sendParticles(particle,center.x+Math.cos(a)*d,center.y+(n%9)*.55,center.z+Math.sin(a)*d,1,0,0,0,0);
+        for(int n=0;n<96;n++) {
+            double a=n*Math.PI*2/96, d=(n%5)*radius/5;
+            fx(server,particle,center.x+Math.cos(a)*d,center.y+(n%9)*.55,center.z+Math.sin(a)*d,1,0,0,0,0);
         }
     }
     private void hitSpot(Vec3 spot,double radius,float power) {
@@ -659,5 +687,51 @@ public final class Sovereign extends Monster {
             if(d>=inner && d<=outer && Math.abs(p.getY()-stormCenter.y)<3 && hasLineOfSight(p)) strike(p,power);
         }
     }
-    private void impact() { playSound(SoundEvents.GENERIC_EXPLODE.value(), 1.5F, .65F); }
+    private void attackAtmosphere(ServerLevel server,int t) {
+        ParticleOptions flame=phase()==3?ParticleTypes.SOUL_FIRE_FLAME:ParticleTypes.FLAME;
+        if(t==1) {
+            switch(attack()) {
+                case SLAM, CATACLYSM, TEMPEST, TRANSITION -> playSound(SoundEvents.WITHER_AMBIENT,.8F,.65F);
+                case DASH,GUARD,BASH,ROYAL_COMBO -> playSound(SoundEvents.SHIELD_BLOCK,1F,.9F);
+                case COMBO,THRUST,CRESCENT -> playSound(SoundEvents.PLAYER_ATTACK_SWEEP,1F,.65F);
+                default -> playSound(SoundEvents.BLAZE_SHOOT,.8F,.65F);
+            }
+        }
+        if(t%3==0) {
+            double a=t*.22;
+            for(int n=0;n<6;n++) {
+                double angle=a+n*Math.PI/3, r=1.2+(n%2)*.5;
+                fx(server,flame,getX()+Math.cos(angle)*r,getY()+.5+(n%3)*.65,getZ()+Math.sin(angle)*r,2,.08,.08,.08,.02);
+            }
+        }
+        boolean sweep=switch(attack()) {
+            case COMBO -> t==17||t==35||(phase()==3&&t==53);
+            case BASH -> t==35;
+            case GUARD -> t==31;
+            case ROYAL_COMBO -> t==38;
+            case CRESCENT -> t==24;
+            default -> false;
+        };
+        if(sweep) {
+            playSound(SoundEvents.PLAYER_ATTACK_SWEEP,1.3F,.65F+phase()*.1F);
+            swordSweep(server,attack()==CRESCENT?5:7,flame);
+        }
+        if(attack()==THRUST&&(t==18||phase()>1&&t==36)) {
+            playSound(SoundEvents.PLAYER_ATTACK_STRONG,1.2F,.8F);
+            lance(server,9,.65,ParticleTypes.CRIT);
+        }
+        if(attack()==BURST&&t==29) playSound(SoundEvents.GHAST_SHOOT,1.2F,.7F);
+        if(attack()==ERUPTION&&t==33||attack()==METEOR&&(t==27||t==44||t==61)||attack()==SOUL_CROWN&&(t==30||t==52||t==74)) playSound(SoundEvents.BLAZE_SHOOT,1.3F,.55F);
+        if(attack()==RINGS&&t>=21&&t<=41&&(t-21)%5==0) playSound(SoundEvents.FIRECHARGE_USE,.95F,.6F+(t-21)*.025F);
+        if(attack()==DASH&&t==19||attack()==BASH&&t==19||attack()==ROYAL_COMBO&&t==18) playSound(SoundEvents.PLAYER_ATTACK_KNOCKBACK,1.1F,.7F);
+        if(attack()==REPULSE&&t==12) playSound(SoundEvents.WITHER_SHOOT,1.3F,.65F);
+    }
+    private void impact() {
+        playSound(SoundEvents.GENERIC_EXPLODE.value(), 1.25F, .65F);
+        playSound(SoundEvents.ANVIL_LAND,.55F,.8F);
+        if(level() instanceof ServerLevel server) {
+            fx(server,ParticleTypes.CRIT,getX(),getY()+.65,getZ(),24,1,.25,1,.12);
+            fx(server,ParticleTypes.CLOUD,getX(),getY()+.25,getZ(),18,.75,.1,.75,.07);
+        }
+    }
 }

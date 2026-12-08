@@ -81,3 +81,6 @@ The outer armor atlas leaves the lower four rows and underside of each arm trans
 
 ## 3.1.2 — Royal equipment polish
 Thinner forearm shield (two-pixel main plate), revised angled full-coverage cuirass and relaxed idle posture. The boss greatsword now uses dark steel, ivory edges and gold rune markings on both broad surfaces. The reward Sovereign Blade sprite matches that design, replacing its older sprite at build time. Other Soulforged item sprites and all combat stats are retained. In-game visual testing remains necessary.
+
+## 3.2.0 — Cinematic combat effects
+All attacks emit richer moving particles and distinct vanilla sound cues. Attack particles are batched per boss, tracked client-side and cleared when their attack epoch changes, with short lifetimes and graphics-setting-based budgets. Final death smoke remains a vanilla burst. Both multiplayer client and server require this version. No damage, range, timing or AI changes intended. In-game visual/audio testing is needed.
