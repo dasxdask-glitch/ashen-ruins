@@ -170,7 +170,8 @@ public final class Sovereign extends Monster {
     private boolean inside(double x,double y,double z,boolean boss) {
         if(arenaAltar==null) return true;
         double dx=Math.abs(x-arenaAltar.getX()-.5),dz=Math.abs(z-arenaAltar.getZ()-.5),m=boss?1.5:0;
-        return dx<=23.5-m && dz<=23.5-m && dx+dz<=39-2*m && y>=arenaAltar.getY()-.5 && y<=arenaAltar.getY()+(boss?11:16);
+        // Keep the Sovereign below the upper terraces, without changing player access.
+        return dx<=23.5-m && dz<=23.5-m && dx+dz<=39-2*m && y>=arenaAltar.getY()-.5 && y<=arenaAltar.getY()+(boss?6.5:16);
     }
     private boolean arenaPlayer(Player p) { return p.isAlive()&&!p.isSpectator()&&inside(p.getX(),p.getY(),p.getZ(),false); }
     @Override public void move(MoverType type,Vec3 delta) {
@@ -179,7 +180,16 @@ public final class Sovereign extends Monster {
             for(int i=0;i<12;i++) { double mid=(lo+hi)*.5; if(inside(getX()+delta.x*mid,getY()+delta.y*mid,getZ()+delta.z*mid,true)) lo=mid; else hi=mid; }
             delta=delta.scale(lo);
         }
+        // Vanilla step-up collision can raise the actual position beyond the requested delta.
+        // Validate the final position too, even when a charge climbs a ledge.
+        Vec3 before=position();
         super.move(type,delta);
+        if(arenaAltar!=null&&!level().isClientSide&&isAlive()&&!inside(getX(),getY(),getZ(),true)) {
+            if(inside(before.x,before.y,before.z,true)) setPos(before.x,before.y,before.z);
+            else teleportTo(arenaAltar.getX()+.5,arenaAltar.getY()+1,arenaAltar.getZ()+.5);
+            setDeltaMovement(Vec3.ZERO);
+            getNavigation().stop();
+        }
     }
     @Override public void tick() {
         if(level() instanceof ServerLevel server && isAlive()&&arenaAltar!=null) {

@@ -114,3 +114,6 @@ Restricts block protection and lava repair to the 47-block-wide octagonal combat
 
 ## 3.4.0 — Molten Forge interface
 Right-click the Forge to open its three-input crafting menu. One Netherite Ingot, one Blaze Rod and one Gold Block produce one Molten Scrap. Four scrap craft into one Molten Ingot in a crafting grid. Inputs return to the player when the menu closes. Old hand-based forge recipe removed. Sovereign victory chests have a 35% chance of containing 1–3 Molten Ingots. Existing equipment recipes, textures and boss behavior are retained.
+
+## 3.4.1 — Sovereign containment
+Raises the original perimeter walls to the sealed roof in newly generated arenas, retaining lower arched entrances. The boss's maximum foot height is now 6.5 blocks above the altar instead of 11. Final collision-resolved movement is checked as well as requested movement, so automatic stepping cannot bypass the boundary. Existing arenas receive the movement restriction immediately; wall geometry requires newly generated structures. Player movement, forge, rewards and combat stats are unchanged.

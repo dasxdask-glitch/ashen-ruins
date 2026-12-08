@@ -51,6 +51,13 @@ for x in range(N):
             for y in range(9,14): setb(x,y,z,"polished_blackstone_bricks")
             setb(x,14,z,"shroomlight")
             setb(x,15,z,"gilded_blackstone")
+# Raise the outer arena wall to the ceiling. The four lower entrances stay open.
+for x in range(N):
+    for z in range(N):
+        a,b=abs(x-C),abs(z-C)
+        if a+b>38 or radius(x,z)<22: continue
+        for y in range(13,18):
+            setb(x,y,z,"gilded_blackstone" if y==17 else "red_nether_bricks" if y==15 else "polished_blackstone_bricks")
 # Centrepiece: patterned altar dais, kept flush with combat floor.
 for x in range(C-3,C+4):
     for z in range(C-3,C+4):
@@ -88,6 +95,13 @@ for x in range(N):
                 setb(x,y,z,"air")
 for (x,y,z),block in old.items():
     setb(x+5,y,z+5,block)
+# Join the raised octagonal wall to the underside of the sealed roof.
+for x in range(C-23,C+24):
+    for z in range(C-23,C+24):
+        a,b=abs(x-C),abs(z-C)
+        if a+b<=38 and radius(x,z)>=22:
+            for y in (18,19):
+                setb(x,y,z,"polished_blackstone_bricks")
 # Ladder access shaft opens above the usual Nether lava sea (Y=31).
 # The shaft is outside the combat boundary and leads to the east arena entrance.
 for y in range(3,40):
