@@ -75,3 +75,6 @@ Restores a closed knight helmet with a rotated angular visor and animated crimso
 
 ## 3.1 — Royal combat
 Royal Combo is a telegraphed shield bash, sweeping greatsword cut and finishing slam. Crescent is a visible travelling flame arc. Soul Crown alternates six warned ground sigils per wave, available in phases 2–3. Existing Last Stand and arena protection remain unchanged. The cape carries a single gold crown-and-diamond motif instead of repeated runes. New moves have corresponding articulated poses. Combat balance requires playtesting.
+
+## 3.1.1 — Soulforged wearable detail
+The outer armor atlas leaves the lower four rows and underside of each arm transparent so hands remain visible. The open-faced helmet has a short shaded central nose guard. Royal Combo's shield windup uses the same frontal damage reduction as other guard moves. Item icons and equipment stats are unchanged.

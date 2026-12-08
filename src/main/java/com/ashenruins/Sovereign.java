@@ -592,7 +592,8 @@ public final class Sovereign extends Monster {
         if((attack()==AWAKENING||attack()==LAST_STAND) && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         boolean guarding=(attack()==GUARD&&frame()>=8&&frame()<31)
             ||(attack()==DASH&&frame()>=18&&frame()<=(phase()==1?33:phase()==2?38:43))
-            ||(attack()==BASH&&frame()>=8&&frame()<=19);
+            ||(attack()==BASH&&frame()>=8&&frame()<=19)
+            ||(attack()==ROYAL_COMBO&&frame()>=8&&frame()<=18);
         if(guarding&&source.getEntity()!=null&&!source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             Vec3 v=source.getEntity().position().subtract(position());
             double d=Math.hypot(v.x,v.z);

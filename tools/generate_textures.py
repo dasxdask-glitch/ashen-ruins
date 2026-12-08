@@ -231,14 +231,18 @@ for u,v,a,b,d,kind in [(0,0,8,8,8,"head"),(16,16,8,12,4,"body"),(40,16,4,12,4,"a
     for face,(fx,fy,fw,fh) in enumerate(faces):
         for yy in range(fh):
             for xx in range(fw):
-                if kind=="head" and face==3 and yy>=2 and 1<=xx<=6: continue
-                if kind=="arm" and (face==1 or face>=2 and 5<=yy<=8): continue
+                # Netherite-style open face with a short central nose guard.
+                if kind=="head" and face==3 and yy>=2 and 1<=xx<=6:
+                    if not (xx in (3,4) and yy<=5): continue
+                # Bare hands: remove the entire lower cuff and bottom cap on both mirrored arms.
+                if kind=="arm" and (face==1 or face>=2 and yy>=8): continue
                 if kind=="boot" and (face==0 or face>=2 and yy<7): continue
                 c=(22,22,25,255) if (xx+yy)%4 else (35,35,39,255)
                 if yy==0 or xx==0 or xx==fw-1: c=(58,58,63,255)
                 if kind=="body" and face==3 and ((yy in (2,3) and xx in (2,5)) or (yy==4 and xx in (3,4))): c=(218,218,224,255)
                 if kind=="head" and yy==1 and face>=2: c=(142,142,149,255)
-                if kind=="arm" and face>=2 and yy in (3,10): c=(160,160,169,255)
+                if kind=="arm" and face>=2 and yy in (3,7): c=(160,160,169,255)
+                if kind=="head" and face==3 and xx in (3,4) and 2<=yy<=5: c=(92,92,99,255) if xx==3 else (48,48,54,255)
                 if kind=="boot" and face>=2 and yy==8: c=(145,145,151,255)
                 put(p,64,32,fx+xx,fy+yy,c)
 png(ROOT/"models"/"armor"/"soulforged_layer_1.png",64,32,p)
