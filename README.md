@@ -19,7 +19,7 @@ Upload a transparent square PNG named `sovereign_spear.png` into `custom_texture
 ## Optional boss music
 See `custom_music/README.md` for a local resource-pack template. No track is bundled. Music plays on clients while a living boss is within 48 blocks, loops and stops after the encounter; it uses the Music slider. Supply a recording you have permission to use.
 ## Build
-Actions > Build Ashen Ruins JAR > Artifacts. Extract the 3.0.0 jar. Local: Java 21, Gradle 8.12.1, Python 3; run python3 tools/generate_textures.py and python3 tools/generate_arena.py, then gradle build. Concept artwork is a visual reference, not the exact in-game model. Version 2.7 has not been playtested.
+Actions > Build Ashen Ruins JAR > Artifacts. Extract the 3.0.1 jar. Local: Java 21, Gradle 8.12.1, Python 3; run python3 tools/generate_textures.py and python3 tools/generate_arena.py, then gradle build. Concept artwork is a visual reference, not the exact in-game model. Version 2.7 has not been playtested.
 
 ## Arena generation troubleshooting
 Version 2.4.1 sets jigsaw depth to 1 (the template has no child connectors), and reduces random-spread spacing from 32 to 24 chunks, with separation 8. Try in a new world with Generate Structures enabled, or explore new Nether chunks in an existing world. Use `/locate structure ashenruins:cinder_colosseum` in the Nether. In a disposable test world, `/place template ashenruins:cinder_colosseum ~ ~ ~` directly places the 47x18x47 template; this overwrites blocks in its footprint. The arena template includes the central altar but no boss.
@@ -63,3 +63,6 @@ The Empress now carries a long straight-edged greatsword and a tapered royal shi
 
 ## 3.0 — Articulated Empress
 The 18-part hierarchy gives the upper body, elbows, wrists, knees, ankles, sword and shield independent pivots. The nine-second awakening starts in an asymmetric one-knee crouch, lifts the head, slowly stands and raises the sword; the existing three-second grace period follows. A nine-second defeat sequence staggers, kneels and bows before the chest appears. The shield rests at a ninety-degree side angle and turns forward for guard, bash and dash. The dash now hits each player at most once per charge, applies directional knockback, and reduces frontal damage by 75% during the raised shield window. Revised helmet, tapered sword and full-coverage cuirass. Existing blade damage nerf retained. Animation alignment needs in-game testing.
+
+## 3.0.1 — Animation and surface polish
+Remove duplicate and overlapping front armor plates; apply small depth separation to remaining coplanar faces. The redesigned fully covering cuirass uses a single prominent raised armor plate. The greatsword uses charcoal metal, pale edges and rune highlights; emissive masks match each phase. Nine-second intros and defeats now use shorter movement beats with pauses, including sword extraction, rise, shield adjustment and salute. Visual alignment and flicker require in-game confirmation.

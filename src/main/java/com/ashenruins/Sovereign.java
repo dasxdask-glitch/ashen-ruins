@@ -257,7 +257,7 @@ public final class Sovereign extends Monster {
         if(level() instanceof ServerLevel server) {
             if(arenaAltar!=null) server.getChunkSource().addRegionTicket(ARENA_TICKET,new net.minecraft.world.level.ChunkPos(blockPosition()),2,arenaAltar);
             if(deathTime==1) {bar.setProgress(0);playSound(SoundEvents.BLAZE_AMBIENT,1F,.45F);}
-            if(deathTime==90) playSound(SoundEvents.ANVIL_LAND,.85F,.65F);
+            if(deathTime==48) playSound(SoundEvents.ANVIL_LAND,.85F,.65F);
             if(deathTime>=125&&deathTime%4==0)
                 server.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,getX(),getY()+1.1,getZ(),12,.55,.65,.55,.04);
             if(deathTime>=DEFEAT_DURATION&&!isRemoved()) {
@@ -294,10 +294,14 @@ public final class Sovereign extends Monster {
             int t=frame()+1;
             entityData.set(FRAME,t);
             if(t==1) playSound(SoundEvents.BLAZE_AMBIENT,1F,.45F);
-            if(t==48) playSound(SoundEvents.ANVIL_LAND,.65F,.7F);
+            if(t==32) playSound(SoundEvents.ANVIL_LAND,.65F,.7F);
+            if(t==48) playSound(SoundEvents.IRON_GOLEM_ATTACK,.9F,.8F);
             if(t<=150&&t%5==0) server.sendParticles(ParticleTypes.SMOKE,getX(),getY()+.25,getZ(),12,1.0,.15,1.0,.02);
             if(t>=45&&t<=150&&t%6==0) circle(server,getX(),getY(),getZ(),2.1,ParticleTypes.SOUL_FIRE_FLAME);
-            if(t==137) {
+            if(t==70) {
+                server.sendParticles(ParticleTypes.CLOUD,getX(),getY()+.2,getZ(),24,.7,.1,.7,.04);
+            }
+            if(t==139) {
                 playSound(SoundEvents.WITHER_SPAWN,1F,.75F);
                 server.sendParticles(ParticleTypes.FLAME,getX(),getY()+1.0,getZ(),45,1.2,.7,1.2,.03);
             }
