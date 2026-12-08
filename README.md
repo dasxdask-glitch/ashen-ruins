@@ -102,3 +102,6 @@ Installs the user's finished Molten sprites and both worn armor layers. PNG colo
 
 ## 3.3.6 — Sovereign endurance and terrain combat
 1000 max HP, empty-arena healing 5% per second, Last Stand at 15% for both ritual and command-spawned Sovereigns, saveable Last Stand center, wider vertical hit detection (up to five blocks) and close vertical slam selection. Existing 500-HP saved bosses migrate proportionally. Molten Forge has a custom burgundy/gold block texture. No change to Molten gear textures or stats. Gameplay testing pending.
+
+## 3.3.7 — Movement and axe update
+Sovereign base movement speed increased from 0.26 to 0.29 (+11.5%); dash movement speed increased by 8%, with the same travel limits and warning/recovery animation timing. Existing saved bosses with the old base speed migrate to the new value. The Molten Axe sprite is replaced with the user's exact uploaded PNG. Other textures, 1000 HP, 5% empty-arena healing and Last Stand changes are retained.

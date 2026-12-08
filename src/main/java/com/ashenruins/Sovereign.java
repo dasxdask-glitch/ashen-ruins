@@ -250,7 +250,7 @@ public final class Sovereign extends Monster {
     public static AttributeSupplier.Builder attributes() {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 1000).add(Attributes.ARMOR, 18)
                 .add(Attributes.ARMOR_TOUGHNESS, 8).add(Attributes.KNOCKBACK_RESISTANCE, 1)
-                .add(Attributes.MOVEMENT_SPEED, .26).add(Attributes.STEP_HEIGHT, 1.25).add(Attributes.FOLLOW_RANGE, 48).add(Attributes.ATTACK_DAMAGE, 16);
+                .add(Attributes.MOVEMENT_SPEED, .29).add(Attributes.STEP_HEIGHT, 1.25).add(Attributes.FOLLOW_RANGE, 48).add(Attributes.ATTACK_DAMAGE, 16);
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
@@ -284,6 +284,8 @@ public final class Sovereign extends Monster {
         entityData.set(FRAME,tag.contains("AwakeningFrame")?Math.max(0,Math.min(AWAKENING_DURATION-1,tag.getInt("AwakeningFrame"))):0);
         lastStandUsed=tag.getBoolean("LastStandUsed");
         summoner=tag.hasUUID("Summoner")?tag.getUUID("Summoner"):null;
+        var movementAttribute=getAttribute(Attributes.MOVEMENT_SPEED);
+        if(movementAttribute!=null&&Math.abs(movementAttribute.getBaseValue()-.26)<.00001) movementAttribute.setBaseValue(.29);
         var healthAttribute=getAttribute(Attributes.MAX_HEALTH);
         if(healthAttribute!=null&&healthAttribute.getBaseValue()==500) {
             float oldMax=getMaxHealth(), oldHealth=getHealth();
@@ -558,7 +560,7 @@ public final class Sovereign extends Monster {
                         }
                     }
                     double remaining=maxTravel-Math.hypot(getX()-dashStart.x,getZ()-dashStart.z);
-                    double speed=Math.min(Math.max(0,remaining),1.0+phase()*.20);
+                    double speed=Math.min(Math.max(0,remaining),(1.0+phase()*.20)*1.08);
                     setDeltaMovement(direction.scale(speed).add(0,getDeltaMovement().y,0));
                     fx(server,phase()==3?ParticleTypes.SOUL_FIRE_FLAME:ParticleTypes.FLAME,getX(),getY()+1,getZ(),20,.7,.5,.7,.03);
                     for(Player p:players(4.0)) {
