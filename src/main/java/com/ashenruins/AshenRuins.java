@@ -25,6 +25,9 @@ public final class AshenRuins {
     public static final DeferredHolder<Item, Item> HEART = ITEMS.register("sovereign_heart", () -> new SovereignHeart(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
     public static final DeferredHolder<Item, Item> SPEAR = ITEMS.register("sovereign_spear", () -> new SovereignSpear(new Item.Properties().rarity(Rarity.EPIC).fireResistant().attributes(SovereignSpear.attributes())));
     public static final DeferredHolder<Item, Item> EGG = ITEMS.register("ashen_sovereign_spawn_egg", () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(SOVEREIGN, 0x29232D, 0xFF992D, new Item.Properties()));
+    private static final DeferredRegister<net.minecraft.world.inventory.MenuType<?>> MENUS=DeferredRegister.create(Registries.MENU,ID);
+    public static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>,net.minecraft.world.inventory.MenuType<MoltenForgeMenu>> FORGE_MENU=MENUS.register("molten_forge",()->new net.minecraft.world.inventory.MenuType<>(MoltenForgeMenu::new,net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<Item,Item> SCRAP=ITEMS.register("molten_scrap",()->new Item(new Item.Properties().rarity(Rarity.RARE).fireResistant()));
     public static final DeferredHolder<Item,Item> INGOT=ITEMS.register("soulforged_ingot",()->new Item(new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
     public static final DeferredHolder<net.minecraft.world.level.block.Block,net.minecraft.world.level.block.Block> SOULFORGE=BLOCKS.register("soulforge",()->new net.minecraft.world.level.block.Block(net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.SMITHING_TABLE).strength(6F,1200F).requiresCorrectToolForDrops().lightLevel(state->9)));
     public static final DeferredHolder<Item,Item> SOULFORGE_ITEM=ITEMS.register("soulforge",()->new BlockItem(SOULFORGE.get(),new Item.Properties().fireResistant().rarity(Rarity.RARE)));
@@ -54,14 +57,14 @@ public final class AshenRuins {
     public static final DeferredHolder<CreativeModeTab,CreativeModeTab> TAB=TABS.register("main",()->CreativeModeTab.builder()
         .title(net.minecraft.network.chat.Component.translatable("itemGroup.ashenruins"))
         .icon(()->new ItemStack(SEAL.get()))
-        .displayItems((params,output)->{for(var item:java.util.List.of(SEAL,SOULFORGE_ITEM,UPGRADE,INGOT,BLADE,TOTEM,HELMET,CHESTPLATE,LEGGINGS,BOOTS,SWORD,PICKAXE,AXE,SHOVEL,HOE,EGG)) output.accept(item.get());}).build());
+        .displayItems((params,output)->{for(var item:java.util.List.of(SEAL,SOULFORGE_ITEM,UPGRADE,SCRAP,INGOT,BLADE,TOTEM,HELMET,CHESTPLATE,LEGGINGS,BOOTS,SWORD,PICKAXE,AXE,SHOVEL,HOE,EGG)) output.accept(item.get());}).build());
     public AshenRuins(IEventBus bus) {
-        BLOCKS.register(bus); ENTITIES.register(bus); ARMOR.register(bus); ITEMS.register(bus); TABS.register(bus);
+        BLOCKS.register(bus); ENTITIES.register(bus); ARMOR.register(bus); ITEMS.register(bus); TABS.register(bus); MENUS.register(bus);
         bus.addListener(SovereignFx::register); bus.addListener(this::attributes); bus.addListener(this::creative);
     }
     private void attributes(EntityAttributeCreationEvent event) { event.put(SOVEREIGN.get(), Sovereign.attributes().build()); }
     private void creative(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) { event.accept(SEAL.get()); event.accept(INGOT.get()); event.accept(UPGRADE.get()); }
+        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) { event.accept(SEAL.get()); event.accept(INGOT.get()); event.accept(SCRAP.get()); event.accept(UPGRADE.get()); }
         if (event.getTabKey() == CreativeModeTabs.COMBAT) for(var item:java.util.List.of(BLADE,TOTEM,HELMET,CHESTPLATE,LEGGINGS,BOOTS,SWORD)) event.accept(item.get());
         if(event.getTabKey()==CreativeModeTabs.TOOLS_AND_UTILITIES) for(var item:java.util.List.of(PICKAXE,AXE,SHOVEL,HOE)) event.accept(item.get());
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) event.accept(EGG.get());

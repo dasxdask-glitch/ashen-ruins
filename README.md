@@ -111,3 +111,6 @@ Preserves the user's sigil pixels and adds the selected crimson-and-gold Ascenda
 
 ## 3.3.9 — Local arena protection
 Restricts block protection and lava repair to the 47-block-wide octagonal combat room, 18 blocks tall, rather than the full 57x57x40 structure bounding box. No lava cleanup in access shafts or surrounding terrain; repairs a flooded room edge with blackstone before clearing interior lava. Automatic lava repair requires a real generated structure altar. Existing external terrain damage is not restored automatically. Existing arena size, encounters and custom art remain unchanged.
+
+## 3.4.0 — Molten Forge interface
+Right-click the Forge to open its three-input crafting menu. One Netherite Ingot, one Blaze Rod and one Gold Block produce one Molten Scrap. Four scrap craft into one Molten Ingot in a crafting grid. Inputs return to the player when the menu closes. Old hand-based forge recipe removed. Sovereign victory chests have a 35% chance of containing 1–3 Molten Ingots. Existing equipment recipes, textures and boss behavior are retained.

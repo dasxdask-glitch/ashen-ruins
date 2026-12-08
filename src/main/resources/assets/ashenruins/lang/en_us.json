@@ -41,6 +41,10 @@
   "template.ashenruins.title": "Molten Upgrade",
   "template.ashenruins.base": "Add Netherite armor or a tool",
   "template.ashenruins.addition": "Add a Molten Ingot",
-  "message.ashenruins.soulforge_hint": "Molten Forge: hold a Netherite Ingot in your main hand and 2 Ghast Tears in your offhand.",
-  "message.ashenruins.soulforge_success": "Molten Ingot created!"
+  "message.ashenruins.soulforge_hint": "Open the Molten Forge to combine a Netherite Ingot, Blaze Rod and Gold Block.",
+  "message.ashenruins.soulforge_success": "Molten Scrap created!",
+  "item.ashenruins.molten_scrap": "Molten Scrap",
+  "container.ashenruins.molten_forge": "Molten Forge",
+  "screen.ashenruins.forge.ingredients": "Netherite + Blaze + Gold",
+  "screen.ashenruins.forge.result": "Molten Scrap"
 }

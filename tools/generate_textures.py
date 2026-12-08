@@ -407,3 +407,12 @@ for face in ("top","side","front","bottom"):
 for name in ("ashen_seal","ascendant_totem"):
     source=Path(__file__).resolve().parents[1]/"custom_textures"/(name+"_final.png")
     if source.is_file(): copyfile(source,ROOT/"item"/(name+".png"))
+
+# Molten Scrap — irregular burgundy alloy fragment with hot golden edges.
+p=canvas(16,16)
+rows=["................","................","..........dd....",".........dhgd...","......dddhgdd...",".....dhgggdmd...","....dhgmdmmmd...","...dhgmmmmmd....","..dggmdgmdmd....","..dmmmmgmdmd....","...dmgmmddd.....","....dddd........","................","................","................","................"]
+colors={"d":(41,0,6,255),"m":(100,10,19,255),"g":(207,146,8,255),"h":(255,235,36,255)}
+for y,row in enumerate(rows):
+    for x,k in enumerate(row):
+        if k in colors: put(p,16,16,x,y,colors[k])
+png(ROOT/"item"/"molten_scrap.png",16,16,p)
