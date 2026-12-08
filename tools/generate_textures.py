@@ -373,3 +373,9 @@ for face in ("top","side"):
             if face=="top" and (x in (7,8) or abs(x-7.5)+abs(y-7.5) in (5,6)): c=MH
             put(p,16,16,x,y,c)
     png(ROOT/"block"/("soulforge_"+face+".png"),16,16,p)
+
+# Final user-edited Sovereign Blade sprite takes precedence over generated art.
+from shutil import copyfile
+_final_blade = Path(__file__).resolve().parents[1] / 'custom_textures/sovereign_blade_final.png'
+if _final_blade.is_file():
+    copyfile(_final_blade, ROOT / 'item' / 'sovereign_blade.png')
