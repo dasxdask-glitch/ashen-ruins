@@ -96,3 +96,6 @@ Molten equipment now references the vanilla diamond armor layers and diamond too
 
 ## 3.3.3 — Recolor-ready vanilla bases
 Molten gear still looks exactly like vanilla diamond gear by default. Equipped Molten armor can now use optional `ashenruins:textures/models/armor/molten_recolor_layer_1.png` and `molten_recolor_layer_2.png` resource-pack overrides, independently of vanilla diamond armor. Item model overrides can point to independently editable PNGs. No changes to item IDs, combat, enchantability, recipes or durability. The optional recolor pack can be generated from the player's own Minecraft 1.21.1 JAR.
+
+## 3.3.4 — Molten custom recolors
+Installs the user's finished Molten sprites and both worn armor layers. PNG colors are preserved losslessly. Equipment IDs, stats and combat are unchanged.

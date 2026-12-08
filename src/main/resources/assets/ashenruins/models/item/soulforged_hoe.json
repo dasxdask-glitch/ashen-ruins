@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "minecraft:item/diamond_hoe"
+    "layer0": "ashenruins:item/molten_hoe"
   }
 }
