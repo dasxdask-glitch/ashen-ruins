@@ -71,6 +71,23 @@ for axis in (0,1):
             x,z=(C+sign*21,C+side) if axis==0 else (C+side,C+sign*21)
             setb(x,8,z,"red_nether_bricks")
             setb(x,9,z,"gilded_blackstone")
+# Add a five-block dry perimeter and a sealed roof to keep the lava sea out.
+# Preserve the original altar and combat floor relative to its center.
+old=blocks
+N=57
+H=22
+C=N//2
+blocks={}
+for x in range(N):
+    for z in range(N):
+        a,b=abs(x-C),abs(z-C)
+        for y in range(H):
+            if y<=2 or y>=20 or max(a,b)>=27 or a+b>=48:
+                setb(x,y,z,"blackstone" if y!=2 else "polished_blackstone_bricks")
+            else:
+                setb(x,y,z,"air")
+for (x,y,z),block in old.items():
+    setb(x+5,y,z+5,block)
 # Encode uncompressed named NBT tags then gzip. Template has no entities:
 # the boss is only created by a player's validated Ashen Seal interaction.
 def st(s):

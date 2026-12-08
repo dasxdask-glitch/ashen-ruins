@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.nbt.CompoundTag;
 
 public final class Sovereign extends Monster {
-    public static final int IDLE=0, SLAM=1, RINGS=2, BURST=3, TRANSITION=4, COMBO=5, ERUPTION=6, DASH=7, GUARD=8, THRUST=9, BASH=10, METEOR=11, TEMPEST=12, CATACLYSM=13, AWAKENING=14, LAST_STAND=15;
+    public static final int IDLE=0, SLAM=1, RINGS=2, BURST=3, TRANSITION=4, COMBO=5, ERUPTION=6, DASH=7, GUARD=8, THRUST=9, BASH=10, METEOR=11, TEMPEST=12, CATACLYSM=13, AWAKENING=14, LAST_STAND=15, REPULSE=16;
     private static final int LAST_STAND_DURATION=300;
     public static final int AWAKENING_DURATION=80;
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(Sovereign.class, EntityDataSerializers.INT);
@@ -30,6 +30,41 @@ public final class Sovereign extends Monster {
     private long emptySince=-1;
     private int entryGrace=60;
     private boolean lastStandUsed;
+    private static final class OrbitTrack {
+        double angle, swept, path;
+        Vec3 last;
+        int ticks;
+        OrbitTrack(double a,Vec3 p) { angle=a;last=p; }
+    }
+    private final java.util.Map<java.util.UUID,OrbitTrack> orbitTracks=new java.util.HashMap<>();
+    private int repulseCooldown;
+    private boolean detectOrbit(ServerLevel server) {
+        if(repulseCooldown>0) {repulseCooldown--;orbitTracks.clear();return false;}
+        if(attack()==TRANSITION||attack()==REPULSE||attack()==AWAKENING||attack()==LAST_STAND) {orbitTracks.clear();return false;}
+        var valid=new java.util.HashSet<java.util.UUID>();
+        for(Player p:server.players()) {
+            if(!ready(p)||!hasLineOfSight(p)) continue;
+            double dx=p.getX()-getX(),dz=p.getZ()-getZ(),radius=Math.hypot(dx,dz);
+            if(radius<1.6||radius>5.5||Math.abs(p.getY()-getY())>2.5) continue;
+            var id=p.getUUID();valid.add(id);
+            double angle=Math.atan2(dz,dx);
+            OrbitTrack track=orbitTracks.computeIfAbsent(id,k->new OrbitTrack(angle,p.position()));
+            double change=Math.atan2(Math.sin(angle-track.angle),Math.cos(angle-track.angle));
+            double moved=Math.hypot(p.getX()-track.last.x,p.getZ()-track.last.z);
+            track.angle=angle;track.last=p.position();track.ticks++;
+            // Require sustained movement, not just camera rotation or the boss moving past a stationary player.
+            if(moved<.025||moved>1.5||Math.abs(change)>.75) {track.swept*=.85;track.path*=.9;}
+            else {track.swept+=change;track.path+=moved;}
+            if(track.ticks>100) {track.ticks=50;track.swept*=.5;track.path*=.5;}
+            if(Math.abs(track.swept)>=Math.PI*1.1&&track.path>=8&&track.ticks>=22) {
+                orbitTracks.clear();repulseCooldown=180;begin(REPULSE,null);
+                setDeltaMovement(0,getDeltaMovement().y,0);
+                return true;
+            }
+        }
+        orbitTracks.keySet().retainAll(valid);
+        return false;
+    }
     private final java.util.Map<java.util.UUID,Long> entrants=new java.util.HashMap<>();
     private boolean ready(Player p) { return arenaPlayer(p)&&!p.isCreative()&&(arenaAltar==null||entrants.getOrDefault(p.getUUID(),Long.MAX_VALUE)<=level().getGameTime()); }
     public boolean protects(net.minecraft.core.BlockPos p) { return arenaAltar!=null&&Math.abs(p.getX()-arenaAltar.getX())<=23&&Math.abs(p.getZ()-arenaAltar.getZ())<=23&&p.getY()>=arenaAltar.getY()-2&&p.getY()<=arenaAltar.getY()+15; }
@@ -119,6 +154,7 @@ public final class Sovereign extends Monster {
                 getNavigation().stop();
             }
             server.getChunkSource().addRegionTicket(ARENA_TICKET,new net.minecraft.world.level.ChunkPos(blockPosition()),2,arenaAltar);
+            if(tickCount%100==0) ArenaEnvironment.refresh(server,arenaAltar);
             entrants.keySet().removeIf(id->server.players().stream().noneMatch(p->p.getUUID().equals(id)&&arenaPlayer(p)));
             for(Player p:server.players()) if(arenaPlayer(p)) entrants.putIfAbsent(p.getUUID(),server.getGameTime()+60);
             if(server.players().stream().anyMatch(this::arenaPlayer)) {
@@ -130,7 +166,7 @@ public final class Sovereign extends Monster {
                 long alone=server.getGameTime()-emptySince;
                 if(alone>0&&alone%20==0) heal(getMaxHealth()*.01F);
                 if(server.getGameTime()-emptySince>=400) { bar.removeAllPlayers(); discard(); return; }
-                setTarget(null); getNavigation().stop(); orbs.clear(); if(attack()!=AWAKENING&&attack()!=LAST_STAND) { entityData.set(ATTACK,IDLE); entityData.set(FRAME,0); attackClock=0; }
+                setTarget(null); getNavigation().stop(); orbs.clear(); orbitTracks.clear(); if(attack()!=AWAKENING&&attack()!=LAST_STAND) { entityData.set(ATTACK,IDLE); entityData.set(FRAME,0); attackClock=0; }
                 setDeltaMovement(0,getDeltaMovement().y,0);
             }
         }
@@ -141,7 +177,7 @@ public final class Sovereign extends Monster {
     private int lastAttack;
     private double attackClock;
     private Vec3 stormCenter=Vec3.ZERO;
-    public float animationRate() { return attack()==TRANSITION||attack()==AWAKENING||attack()==LAST_STAND?1F:phase()==1?1.15F:phase()==2?1.35F:1.55F; }
+    public float animationRate() { return attack()==TRANSITION||attack()==AWAKENING||attack()==LAST_STAND||attack()==REPULSE?1F:phase()==1?1.15F:phase()==2?1.35F:1.55F; }
     private float damage(float base) { return base*(phase()==1?1.02F:phase()==2?1.16F:1.32F); }
     private boolean strike(Player p,float base) { return p.hurt(damageSources().mobAttack(this),damage(base)); }
     private Vec3 eruptionCenter = Vec3.ZERO;
@@ -237,6 +273,7 @@ public final class Sovereign extends Monster {
             entityData.set(PHASE, desired); begin(TRANSITION, null);
             playSound(SoundEvents.WITHER_SPAWN, 1F, .75F);
         }
+        if(detectOrbit(server)) return;
         if (attack() != IDLE) {
             getNavigation().stop();
             if (attack() == BURST || attack() == COMBO || attack() == DASH || attack() == GUARD || attack()==THRUST || attack()==BASH) {
@@ -288,6 +325,23 @@ public final class Sovereign extends Monster {
     }
     private void perform(ServerLevel server, int t) {
         switch (attack()) {
+            case REPULSE -> {
+                if(t<12&&t%3==0) circle(server,getX(),getY(),getZ(),8,ParticleTypes.SOUL_FIRE_FLAME);
+                if(t==12) {
+                    impact();
+                    for(double rad=2;rad<=8;rad+=2) circle(server,getX(),getY(),getZ(),rad,ParticleTypes.CLOUD);
+                    for(Player p:players(8)) {
+                        Vec3 v=p.position().subtract(position());
+                        double d=Math.hypot(v.x,v.z);
+                        if(d>8||Math.abs(v.y)>3||!hasLineOfSight(p)) continue;
+                        Vec3 out=d>.01?new Vec3(v.x/d,0,v.z/d):direction;
+                        strike(p,6);
+                        p.setDeltaMovement(out.scale(2.4+phase()*.35).add(0,.65,0));
+                        p.hurtMarked=true;
+                    }
+                }
+                if(t>=26) finish();
+            }
             case SLAM -> {
                 if (t <= 24 && t % 3 == 0) circle(server, getX(), getY(), getZ(), 5.5, ParticleTypes.FLAME);
                 if (t == 25) { impact(); hitCircle(5.5, 0, 17 + phase()*3, true); circle(server,getX(),getY(),getZ(),5.5,ParticleTypes.LAVA); }

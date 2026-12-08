@@ -13,11 +13,19 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 @EventBusSubscriber(modid=AshenRuins.ID,bus=EventBusSubscriber.Bus.GAME)
 public final class ArenaProtection {
-    private static boolean protectedAt(net.minecraft.world.level.LevelAccessor world,BlockPos pos) {
+    static boolean protectedAt(net.minecraft.world.level.LevelAccessor world,BlockPos pos) {
         if(!(world instanceof ServerLevel level)) return false;
         var structure=level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(ResourceLocation.fromNamespaceAndPath(AshenRuins.ID,"cinder_colosseum"));
         if(structure!=null&&level.structureManager().getStructureAt(pos,structure).isValid()) return true;
         return !level.getEntitiesOfClass(Sovereign.class,new AABB(pos).inflate(55),b->b.protects(pos)).isEmpty();
+    }
+    @SubscribeEvent public static void spawn(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck e) {
+        if(!(e.getEntity() instanceof Sovereign)&&protectedAt(e.getLevel(),e.getEntity().blockPosition())) 
+            e.setResult(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck.Result.FAIL);
+    }
+    @SubscribeEvent public static void join(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) {
+        if(e.getLevel() instanceof ServerLevel level && e.getEntity() instanceof net.minecraft.world.entity.Mob mob
+            && !(mob instanceof Sovereign) && !e.loadedFromDisk() && protectedAt(level,mob.blockPosition())) e.setCanceled(true);
     }
     @SubscribeEvent public static void mining(BlockEvent.BreakEvent e) {
         if(!protectedAt(e.getLevel(),e.getPos())) return;

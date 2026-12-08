@@ -176,6 +176,14 @@ public final class SovereignModel extends HierarchicalModel<Sovereign> {
                 cape.xRot=.12F+.35F*crouch+.18F*draw;
                 cape.zRot=.06F*Mth.sin(t*.12F)*(1F-settle);
             }
+            case Sovereign.REPULSE -> {
+                float wind=smooth(t/12F), relax=smooth((t-12F)/14F);
+                float pose=wind*(1F-relax);
+                torso.xRot=.24F*pose;head.xRot=.18F*pose;
+                rightArm.xRot=-1.9F*pose;leftArm.xRot=-1.2F*pose;
+                rightArm.zRot=.72F*pose;leftArm.zRot=-.72F*pose;
+                cape.xRot=.15F+.65F*pose;
+            }
             case Sovereign.SLAM -> {
                 float wind=Mth.clamp(t/24F,0,1);
                 float pose=t<25 ? -2.7F*wind : .65F*(1-Mth.clamp((t-25)/18F,0,1));

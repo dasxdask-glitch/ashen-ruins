@@ -25,5 +25,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Ashen-Ruins-NeoForge-1.21.1
-          path: build/libs/ashen-ruins-neoforge-1.21.1-2.8.1.jar
+          path: build/libs/ashen-ruins-neoforge-1.21.1-2.8.2.jar
           if-no-files-found: error

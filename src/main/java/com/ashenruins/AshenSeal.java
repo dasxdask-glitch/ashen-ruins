@@ -47,6 +47,7 @@ public final class AshenSeal extends Item {
             if (player != null) player.displayClientMessage(Component.translatable("message.ashenruins.claim_reward"), true);
             return InteractionResult.FAIL;
         }
+        ArenaEnvironment.refresh(server,altar);
         Sovereign boss = AshenRuins.SOVEREIGN.get().create(server);
         if (boss == null) return InteractionResult.FAIL;
         boss.bindArena(altar);
