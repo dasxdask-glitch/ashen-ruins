@@ -1,1 +1,6 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"ashenruins:item/soulforged_ingot"}}
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/netherite_ingot"
+  }
+}

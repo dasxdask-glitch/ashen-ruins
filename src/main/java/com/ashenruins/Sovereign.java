@@ -153,6 +153,9 @@ public final class Sovereign extends Monster {
         if(step==12) orbs.add(new SoulOrb(origin,velocity,52));
     }
     private Vec3 dashStart=Vec3.ZERO;
+    private Vec3 dashLastPosition=Vec3.ZERO;
+    private int dashLastTick=-1,dashBlockedTicks;
+    private boolean dashStopped;
     private final java.util.Set<java.util.UUID> dashHits=new java.util.HashSet<>();
     private static final TicketType<net.minecraft.core.BlockPos> ARENA_TICKET=TicketType.create("ashenruins_arena",java.util.Comparator.comparingLong(net.minecraft.core.BlockPos::asLong),40);
     private boolean inside(double x,double y,double z,boolean boss) {
@@ -238,7 +241,7 @@ public final class Sovereign extends Monster {
     public static AttributeSupplier.Builder attributes() {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 500).add(Attributes.ARMOR, 18)
                 .add(Attributes.ARMOR_TOUGHNESS, 8).add(Attributes.KNOCKBACK_RESISTANCE, 1)
-                .add(Attributes.MOVEMENT_SPEED, .26).add(Attributes.FOLLOW_RANGE, 48).add(Attributes.ATTACK_DAMAGE, 16);
+                .add(Attributes.MOVEMENT_SPEED, .26).add(Attributes.STEP_HEIGHT, 1.25).add(Attributes.FOLLOW_RANGE, 48).add(Attributes.ATTACK_DAMAGE, 16);
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
@@ -515,10 +518,23 @@ public final class Sovereign extends Monster {
             }
             case DASH -> {
                 if(t<=18 && t%3==0) lance(server,phase()==1?12:phase()==2?16:20,1.8,ParticleTypes.FLAME);
-                if(t==19) {dashStart=position();dashHits.clear();playSound(SoundEvents.SHIELD_BLOCK,1.3F,.7F);}
+                if(t==19) {dashStart=position();dashLastPosition=position();dashLastTick=tickCount;dashBlockedTicks=0;dashStopped=false;dashHits.clear();playSound(SoundEvents.SHIELD_BLOCK,1.3F,.7F);}
                 int end=phase()==1?33:phase()==2?38:43;
                 double maxTravel=phase()==1?12:phase()==2?16:20;
-                if(t>=19 && t<=end) {
+                if(t>=19 && t<=end && !dashStopped) {
+                    // Vanilla step-height collision resolution handles low ledges, including snow.
+                    // Check once per real tick, not once per accelerated animation frame.
+                    if(dashLastTick!=tickCount) {
+                        double progress=Math.hypot(getX()-dashLastPosition.x,getZ()-dashLastPosition.z);
+                        if(horizontalCollision&&progress<.08) dashBlockedTicks++; else dashBlockedTicks=0;
+                        dashLastPosition=position();dashLastTick=tickCount;
+                        if(dashBlockedTicks>=3) {
+                            dashStopped=true;
+                            setDeltaMovement(0,getDeltaMovement().y,0);
+                            impact();circle(server,getX(),getY(),getZ(),3.5,ParticleTypes.CLOUD);
+                            break;
+                        }
+                    }
                     double remaining=maxTravel-Math.hypot(getX()-dashStart.x,getZ()-dashStart.z);
                     double speed=Math.min(Math.max(0,remaining),1.0+phase()*.20);
                     setDeltaMovement(direction.scale(speed).add(0,getDeltaMovement().y,0));
@@ -534,7 +550,7 @@ public final class Sovereign extends Monster {
                         }
                     }
                 }
-                if(t==end+1) {setDeltaMovement(0,getDeltaMovement().y,0);impact();circle(server,getX(),getY(),getZ(),3.5,ParticleTypes.CLOUD);}
+                if(t==end+1) {setDeltaMovement(0,getDeltaMovement().y,0);if(!dashStopped){impact();circle(server,getX(),getY(),getZ(),3.5,ParticleTypes.CLOUD);}}
                 if(t>=end+10) finish();
             }
             case GUARD -> {
