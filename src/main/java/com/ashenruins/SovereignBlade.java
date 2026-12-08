@@ -30,7 +30,7 @@ public final class SovereignBlade extends SwordItem {
                 double len=Math.hypot(delta.x,delta.z);
                 if(len>range || len<.01 || !player.hasLineOfSight(mob)) continue;
                 if((delta.x*flat.x+delta.z*flat.z)/len<.65) continue;
-                if(mob.hurt(player.damageSources().playerAttack(player),10)) mob.igniteForSeconds(4);
+                if(mob.hurt(player.damageSources().playerAttack(player),6)) mob.igniteForSeconds(4);
             }
             double heading=Math.atan2(flat.z,flat.x);
             for(int i=0;i<60;i++) {

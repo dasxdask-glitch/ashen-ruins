@@ -47,132 +47,153 @@ public final class SovereignModel extends HierarchicalModel<Sovereign> {
             .texOffs(224,36).addBox(-12,15,-6,2,9,12)
             .texOffs(254,36).addBox(10,15,-6,2,9,12)
             .texOffs(284,36).addBox(-4,15,-6,8,16,2)
-            .texOffs(306,36).addBox(-4,29,-7,8,2,2), PartPose.offset(0,-20,0));
+            .texOffs(306,36).addBox(-4,29,-7,8,2,2)
+            .texOffs(328,36).addBox(-7,-8,-10,14,5,2)
+            .texOffs(362,36).addBox(-6,-7,-11,12,3,1)
+            .texOffs(390,36).addBox(-1,-8,-12,2,6,1), PartPose.offset(0,-20,0));
         root.addOrReplaceChild("head", CubeListBuilder.create()
-            .texOffs(328,36).addBox(-5,-2,-5,10,5,10)
-            .texOffs(370,36).addBox(-6,-10,-5,12,10,10)
-            .texOffs(416,36).addBox(-5,-13,-5,10,4,10)
-            .texOffs(458,36).addBox(-4,-15,-4,8,3,8)
-            .texOffs(0,59).addBox(-5,-7,-6,10,6,2)
-            .texOffs(26,59).addBox(-6,-8,-7,12,2,2)
-            .texOffs(56,59).addBox(-6,-6,-7,1,6,2)
-            .texOffs(64,59).addBox(5,-6,-7,1,6,2)
-            .texOffs(72,59).addBox(-4,-2,-6,8,3,2)
-            .texOffs(94,59).addBox(-4,-6,-8,3,1,1)
-            .texOffs(104,59).addBox(1,-6,-8,3,1,1)
-            .texOffs(114,59).addBox(-1,-15,-7,2,13,3)
-            .texOffs(126,59).addBox(-1,-18,-4,2,5,6)
-            .texOffs(144,59).addBox(-1,-20,-3,2,3,4)
-            .texOffs(158,59).addBox(-8,-8,-3,3,7,6)
-            .texOffs(178,59).addBox(5,-8,-3,3,7,6)
-            .texOffs(198,59).addBox(-9,-10,-3,3,4,5)
-            .texOffs(216,59).addBox(6,-10,-3,3,4,5)
-            .texOffs(234,59).addBox(-11,-13,-2,3,4,4)
-            .texOffs(250,59).addBox(8,-13,-2,3,4,4)
-            .texOffs(266,59).addBox(-12,-16,-1,2,4,3)
-            .texOffs(278,59).addBox(10,-16,-1,2,4,3)
-            .texOffs(290,59).addBox(-12,-17,0,1,2,1)
-            .texOffs(296,59).addBox(11,-17,0,1,2,1)
-            .texOffs(302,59).addBox(-6,-1,-1,2,11,3)
-            .texOffs(314,59).addBox(4,-1,-1,2,11,3)
-            .texOffs(326,59).addBox(-6,8,-2,2,2,4)
-            .texOffs(340,59).addBox(4,8,-2,2,2,4), PartPose.offset(0,-34,0));
+            .texOffs(398,36).addBox(-5,-2,-5,10,5,10)
+            .texOffs(440,36).addBox(-6,-10,-5,12,10,10)
+            .texOffs(0,59).addBox(-5,-13,-5,10,4,10)
+            .texOffs(42,59).addBox(-4,-15,-4,8,3,8)
+            .texOffs(76,59).addBox(-5,-7,-6,10,6,2)
+            .texOffs(102,59).addBox(-6,-8,-7,12,2,2)
+            .texOffs(132,59).addBox(-6,-6,-7,1,6,2)
+            .texOffs(140,59).addBox(5,-6,-7,1,6,2)
+            .texOffs(148,59).addBox(-4,-2,-6,8,3,2)
+            .texOffs(170,59).addBox(-4,-6,-8,3,1,1)
+            .texOffs(180,59).addBox(1,-6,-8,3,1,1)
+            .texOffs(190,59).addBox(-1,-15,-7,2,13,3)
+            .texOffs(202,59).addBox(-1,-18,-4,2,5,6)
+            .texOffs(220,59).addBox(-1,-20,-3,2,3,4)
+            .texOffs(234,59).addBox(-8,-8,-3,3,7,6)
+            .texOffs(254,59).addBox(5,-8,-3,3,7,6)
+            .texOffs(274,59).addBox(-9,-10,-3,3,4,5)
+            .texOffs(292,59).addBox(6,-10,-3,3,4,5)
+            .texOffs(310,59).addBox(-11,-13,-2,3,4,4)
+            .texOffs(326,59).addBox(8,-13,-2,3,4,4)
+            .texOffs(342,59).addBox(-12,-16,-1,2,4,3)
+            .texOffs(354,59).addBox(10,-16,-1,2,4,3)
+            .texOffs(366,59).addBox(-12,-17,0,1,2,1)
+            .texOffs(372,59).addBox(11,-17,0,1,2,1)
+            .texOffs(378,59).addBox(-6,-1,-1,2,11,3)
+            .texOffs(390,59).addBox(4,-1,-1,2,11,3)
+            .texOffs(402,59).addBox(-6,8,-2,2,2,4)
+            .texOffs(416,59).addBox(4,8,-2,2,2,4), PartPose.offset(0,-34,0));
         root.addOrReplaceChild("right_arm", CubeListBuilder.create()
-            .texOffs(354,59).addBox(-3,-2,-3,6,29,6)
-            .texOffs(380,59).addBox(-4,-4,-4,8,7,8)
-            .texOffs(414,59).addBox(-5,-6,-4,9,4,8)
-            .texOffs(450,59).addBox(-5,-3,-5,9,2,10)
-            .texOffs(490,59).addBox(-6,-8,-3,3,3,6)
-            .texOffs(0,96).addBox(-7,-10,-2,2,4,4)
-            .texOffs(14,96).addBox(-3,4,-3,6,12,6)
-            .texOffs(40,96).addBox(-3,15,-4,6,3,8)
-            .texOffs(70,96).addBox(-3,18,-4,6,9,8)
-            .texOffs(100,96).addBox(-3,18,-5,6,2,2)
-            .texOffs(118,96).addBox(-3,26,-5,6,2,2)
-            .texOffs(136,96).addBox(-1,20,-5,2,5,1)
-            .texOffs(144,96).addBox(-3,28,-3,6,4,6)
-            .texOffs(170,96).addBox(-1,29,-39,3,3,70)
-            .texOffs(318,96).addBox(-2,28,-35,5,5,5)
-            .texOffs(340,96).addBox(-2,28,-15,5,5,4)
-            .texOffs(360,96).addBox(-2,28,12,5,5,4)
-            .texOffs(380,96).addBox(-3,27,-43,7,7,8)
-            .texOffs(412,96).addBox(-1,29,-57,3,3,18)
-            .texOffs(456,96).addBox(-2,28,-54,5,5,12)
-            .texOffs(0,171).addBox(-1,29,-63,3,3,9)
-            .texOffs(26,171).addBox(-8,29,-51,4,3,12)
-            .texOffs(60,171).addBox(-10,29,-56,3,3,8)
-            .texOffs(84,171).addBox(5,29,-51,4,3,12)
-            .texOffs(118,171).addBox(8,29,-56,3,3,8)
-            .texOffs(142,171).addBox(0,27,-61,1,1,20)
-            .texOffs(186,171).addBox(-3,27,30,7,7,5)
-            .texOffs(212,171).addBox(3,32,-39,2,12,7), PartPose.offset(-10,-29,0));
+            .texOffs(430,59).addBox(-3,-2,-3,6,29,6)
+            .texOffs(456,59).addBox(-4,-4,-4,8,7,8)
+            .texOffs(0,96).addBox(-5,-6,-4,9,4,8)
+            .texOffs(36,96).addBox(-5,-3,-5,9,2,10)
+            .texOffs(76,96).addBox(-6,-8,-3,3,3,6)
+            .texOffs(96,96).addBox(-7,-10,-2,2,4,4)
+            .texOffs(110,96).addBox(-3,4,-3,6,12,6)
+            .texOffs(136,96).addBox(-3,15,-4,6,3,8)
+            .texOffs(166,96).addBox(-3,18,-4,6,9,8)
+            .texOffs(196,96).addBox(-3,18,-5,6,2,2)
+            .texOffs(214,96).addBox(-3,26,-5,6,2,2)
+            .texOffs(232,96).addBox(-1,20,-5,2,5,1)
+            .texOffs(240,96).addBox(-3,28,-3,6,4,6)
+            .texOffs(266,96).addBox(-1,28,-5,3,4,12)
+            .texOffs(298,96).addBox(-2,27,5,5,6,3)
+            .texOffs(316,96).addBox(-6,27,-8,13,6,3)
+            .texOffs(350,96).addBox(-8,28,-10,17,4,2)
+            .texOffs(390,96).addBox(-9,27,-11,3,6,4)
+            .texOffs(406,96).addBox(7,27,-11,3,6,4)
+            .texOffs(0,116).addBox(-4,27,-48,9,6,39)
+            .texOffs(98,116).addBox(-3,27,-51,7,6,3)
+            .texOffs(120,116).addBox(-2,28,-54,5,4,3)
+            .texOffs(138,116).addBox(-1,27,-56,3,6,2)
+            .texOffs(150,116).addBox(-3,26,-47,1,1,36)
+            .texOffs(226,116).addBox(3,26,-47,1,1,36)
+            .texOffs(302,116).addBox(0,26,-49,1,1,30)
+            .texOffs(366,116).addBox(-2,26,-16,5,1,6)
+            .texOffs(390,116).addBox(-1,26,-14,3,1,3)
+            .texOffs(404,116).addBox(-4,33,-12,9,1,3), PartPose.offset(-13,-29,0));
         root.addOrReplaceChild("left_arm", CubeListBuilder.create()
-            .texOffs(232,171).addBox(-3,-2,-3,6,29,6)
-            .texOffs(258,171).addBox(-4,-4,-4,8,7,8)
-            .texOffs(292,171).addBox(-4,-6,-4,9,4,8)
-            .texOffs(328,171).addBox(-4,-3,-5,9,2,10)
-            .texOffs(368,171).addBox(3,-8,-3,3,3,6)
-            .texOffs(388,171).addBox(5,-10,-2,2,4,4)
-            .texOffs(402,171).addBox(-3,4,-3,6,12,6)
-            .texOffs(428,171).addBox(-3,15,-4,6,3,8)
-            .texOffs(458,171).addBox(-3,18,-4,6,9,8)
-            .texOffs(488,171).addBox(-3,18,-5,6,2,2)
-            .texOffs(0,208).addBox(-3,26,-5,6,2,2)
-            .texOffs(18,208).addBox(-1,20,-5,2,5,1)
-            .texOffs(26,208).addBox(-3,28,-3,6,4,6)
-            .texOffs(52,208).addBox(-8,5,-9,16,20,3)
-            .texOffs(92,208).addBox(-6,25,-9,12,3,3)
-            .texOffs(124,208).addBox(-3,28,-9,6,3,3)
-            .texOffs(144,208).addBox(-8,4,-10,16,2,4)
-            .texOffs(186,208).addBox(-9,6,-10,2,19,4)
-            .texOffs(200,208).addBox(7,6,-10,2,19,4)
-            .texOffs(214,208).addBox(-6,27,-10,12,2,4)
-            .texOffs(248,208).addBox(-3,30,-10,6,2,4)
-            .texOffs(270,208).addBox(-5,10,-11,10,10,2)
-            .texOffs(296,208).addBox(-3,12,-12,6,6,1)
-            .texOffs(312,208).addBox(-1,10,-13,2,10,1)
-            .texOffs(320,208).addBox(-4,14,-13,8,2,1), PartPose.offset(10,-29,0));
+            .texOffs(430,116).addBox(-3,-2,-3,6,29,6)
+            .texOffs(456,116).addBox(-4,-4,-4,8,7,8)
+            .texOffs(0,163).addBox(-4,-6,-4,9,4,8)
+            .texOffs(36,163).addBox(-4,-3,-5,9,2,10)
+            .texOffs(76,163).addBox(3,-8,-3,3,3,6)
+            .texOffs(96,163).addBox(5,-10,-2,2,4,4)
+            .texOffs(110,163).addBox(-3,4,-3,6,12,6)
+            .texOffs(136,163).addBox(-3,15,-4,6,3,8)
+            .texOffs(166,163).addBox(-3,18,-4,6,9,8)
+            .texOffs(196,163).addBox(-3,18,-5,6,2,2)
+            .texOffs(214,163).addBox(-3,26,-5,6,2,2)
+            .texOffs(232,163).addBox(-1,20,-5,2,5,1)
+            .texOffs(240,163).addBox(-3,28,-3,6,4,6)
+            .texOffs(266,163).addBox(-9,5,-11,18,18,4)
+            .texOffs(312,163).addBox(-7,23,-11,14,4,4)
+            .texOffs(350,163).addBox(-5,27,-11,10,3,4)
+            .texOffs(380,163).addBox(-3,30,-11,6,3,4)
+            .texOffs(402,163).addBox(-1,33,-11,2,2,4)
+            .texOffs(416,163).addBox(-6,1,-11,12,4,4)
+            .texOffs(450,163).addBox(-3,-1,-11,6,2,4)
+            .texOffs(472,163).addBox(-7,3,-12,14,2,5)
+            .texOffs(0,187).addBox(-10,5,-12,2,18,5)
+            .texOffs(16,187).addBox(8,5,-12,2,18,5)
+            .texOffs(32,187).addBox(-8,23,-12,3,4,5)
+            .texOffs(50,187).addBox(5,23,-12,3,4,5)
+            .texOffs(68,187).addBox(-6,27,-12,3,3,5)
+            .texOffs(86,187).addBox(3,27,-12,3,3,5)
+            .texOffs(104,187).addBox(-4,30,-12,3,3,5)
+            .texOffs(122,187).addBox(1,30,-12,3,3,5)
+            .texOffs(140,187).addBox(-2,33,-12,4,2,5)
+            .texOffs(160,187).addBox(-6,7,-13,12,14,2)
+            .texOffs(190,187).addBox(-5,8,-14,10,12,1)
+            .texOffs(214,187).addBox(-1,5,-15,2,4,1)
+            .texOffs(222,187).addBox(-3,9,-15,2,2,1)
+            .texOffs(230,187).addBox(1,9,-15,2,2,1)
+            .texOffs(238,187).addBox(-5,11,-15,2,3,1)
+            .texOffs(246,187).addBox(3,11,-15,2,3,1)
+            .texOffs(254,187).addBox(-3,14,-15,2,3,1)
+            .texOffs(262,187).addBox(1,14,-15,2,3,1)
+            .texOffs(270,187).addBox(-1,17,-15,2,4,1)
+            .texOffs(278,187).addBox(-1,11,-16,2,5,1)
+            .texOffs(286,187).addBox(-4,24,-13,8,2,1), PartPose.offset(13,-29,0));
         root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-            .texOffs(340,208).addBox(-4,0,-4,8,24,8)
-            .texOffs(374,208).addBox(-5,0,-5,10,10,10)
-            .texOffs(416,208).addBox(-5,1,-6,10,2,2)
-            .texOffs(442,208).addBox(-4,10,-5,8,5,9)
-            .texOffs(478,208).addBox(-4,10,-6,8,4,2)
-            .texOffs(500,208).addBox(-1,11,-7,2,3,1)
-            .texOffs(0,242).addBox(-4,15,-4,8,7,8)
-            .texOffs(34,242).addBox(-4,15,-5,8,2,2)
-            .texOffs(56,242).addBox(-1,17,-5,2,5,1)
-            .texOffs(64,242).addBox(-5,22,-7,10,3,12)
-            .texOffs(110,242).addBox(-5,24,-8,10,1,13), PartPose.offset(-6,0,0));
+            .texOffs(306,187).addBox(-4,0,-4,8,24,8)
+            .texOffs(340,187).addBox(-5,0,-5,10,10,10)
+            .texOffs(382,187).addBox(-5,1,-6,10,2,2)
+            .texOffs(408,187).addBox(-4,10,-5,8,5,9)
+            .texOffs(444,187).addBox(-4,10,-6,8,4,2)
+            .texOffs(466,187).addBox(-1,11,-7,2,3,1)
+            .texOffs(474,187).addBox(-4,15,-4,8,7,8)
+            .texOffs(0,221).addBox(-4,15,-5,8,2,2)
+            .texOffs(22,221).addBox(-1,17,-5,2,5,1)
+            .texOffs(30,221).addBox(-5,22,-7,10,3,12)
+            .texOffs(76,221).addBox(-5,24,-8,10,1,13), PartPose.offset(-6,0,0));
         root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-            .texOffs(158,242).addBox(-4,0,-4,8,24,8)
-            .texOffs(192,242).addBox(-5,0,-5,10,10,10)
-            .texOffs(234,242).addBox(-5,1,-6,10,2,2)
-            .texOffs(260,242).addBox(-4,10,-5,8,5,9)
-            .texOffs(296,242).addBox(-4,10,-6,8,4,2)
-            .texOffs(318,242).addBox(-1,11,-7,2,3,1)
-            .texOffs(326,242).addBox(-4,15,-4,8,7,8)
-            .texOffs(360,242).addBox(-4,15,-5,8,2,2)
-            .texOffs(382,242).addBox(-1,17,-5,2,5,1)
-            .texOffs(390,242).addBox(-5,22,-7,10,3,12)
-            .texOffs(436,242).addBox(-5,24,-8,10,1,13), PartPose.offset(6,0,0));
+            .texOffs(124,221).addBox(-4,0,-4,8,24,8)
+            .texOffs(158,221).addBox(-5,0,-5,10,10,10)
+            .texOffs(200,221).addBox(-5,1,-6,10,2,2)
+            .texOffs(226,221).addBox(-4,10,-5,8,5,9)
+            .texOffs(262,221).addBox(-4,10,-6,8,4,2)
+            .texOffs(284,221).addBox(-1,11,-7,2,3,1)
+            .texOffs(292,221).addBox(-4,15,-4,8,7,8)
+            .texOffs(326,221).addBox(-4,15,-5,8,2,2)
+            .texOffs(348,221).addBox(-1,17,-5,2,5,1)
+            .texOffs(356,221).addBox(-5,22,-7,10,3,12)
+            .texOffs(402,221).addBox(-5,24,-8,10,1,13), PartPose.offset(6,0,0));
         root.addOrReplaceChild("cape", CubeListBuilder.create()
-            .texOffs(0,276).addBox(-11,0,0,22,12,2)
-            .texOffs(50,276).addBox(-13,12,1,26,15,2)
-            .texOffs(108,276).addBox(-15,27,2,30,14,2)
-            .texOffs(174,276).addBox(-15,41,3,9,10,2)
-            .texOffs(198,276).addBox(-5,41,3,10,13,2)
-            .texOffs(224,276).addBox(6,41,3,9,8,2)
-            .texOffs(248,276).addBox(-12,0,-1,24,2,3)
-            .texOffs(304,276).addBox(-12,2,-1,2,10,3)
-            .texOffs(316,276).addBox(10,2,-1,2,10,3)
-            .texOffs(328,276).addBox(-14,12,0,2,15,3)
-            .texOffs(340,276).addBox(12,12,0,2,15,3)
-            .texOffs(352,276).addBox(-16,27,1,2,14,3)
-            .texOffs(364,276).addBox(14,27,1,2,14,3)
-            .texOffs(376,276).addBox(-1,8,2,2,21,1)
-            .texOffs(384,276).addBox(-6,15,3,12,2,1)
-            .texOffs(412,276).addBox(-3,25,4,6,2,1), PartPose.offset(0,-31,7));
+            .texOffs(450,221).addBox(-11,0,0,22,12,2)
+            .texOffs(0,255).addBox(-13,12,1,26,15,2)
+            .texOffs(58,255).addBox(-15,27,2,30,14,2)
+            .texOffs(124,255).addBox(-15,41,3,9,10,2)
+            .texOffs(148,255).addBox(-5,41,3,10,13,2)
+            .texOffs(174,255).addBox(6,41,3,9,8,2)
+            .texOffs(198,255).addBox(-12,0,-1,24,2,3)
+            .texOffs(254,255).addBox(-12,2,-1,2,10,3)
+            .texOffs(266,255).addBox(10,2,-1,2,10,3)
+            .texOffs(278,255).addBox(-14,12,0,2,15,3)
+            .texOffs(290,255).addBox(12,12,0,2,15,3)
+            .texOffs(302,255).addBox(-16,27,1,2,14,3)
+            .texOffs(314,255).addBox(14,27,1,2,14,3)
+            .texOffs(326,255).addBox(-1,8,2,2,21,1)
+            .texOffs(334,255).addBox(-6,15,3,12,2,1)
+            .texOffs(362,255).addBox(-3,25,4,6,2,1), PartPose.offset(0,-31,7));
         return LayerDefinition.create(mesh,512,512);
     }
     private static float smooth(float x) { x=Mth.clamp(x,0F,1F); return x*x*(3F-2F*x); }
@@ -182,7 +203,7 @@ public final class SovereignModel extends HierarchicalModel<Sovereign> {
         head.yRot=headYaw*Mth.DEG_TO_RAD*.55F; head.xRot=headPitch*Mth.DEG_TO_RAD*.45F;
         rightLeg.xRot=walk; leftLeg.xRot=-walk;
         rightArm.xRot=-walk*.65F; leftArm.xRot=walk*.65F;
-        rightArm.zRot=.10F; leftArm.zRot=-.10F;
+        rightArm.zRot=.19F; leftArm.zRot=-.19F;
         float t=boss.frame()+Math.max(0,age-boss.tickCount)*boss.animationRate();
         cape.xRot=.12F+Math.abs(walk)*.3F+Mth.sin(age*.12F)*.05F;
         // Idle breathing and cloak sway; combat poses blend with movement.
@@ -193,9 +214,17 @@ public final class SovereignModel extends HierarchicalModel<Sovereign> {
             cape.zRot=Mth.sin(age*.09F)*.04F;
         }
         if(boss.isDeadOrDying()) {
-            float fall=Mth.clamp(boss.deathTime/20F,0,1);
-            root.xRot=fall*.28F; torso.xRot=fall*.4F; head.xRot=fall*.7F;
-            rightArm.xRot=.6F*fall; leftArm.xRot=.8F*fall; cape.xRot=.6F*fall;
+            float d=boss.deathTime+Math.max(0,age-boss.tickCount);
+            float stagger=smooth(d/18F), kneel=smooth((d-18F)/28F), bow=smooth((d-46F)/30F);
+            root.y=8.5F*kneel+3F*bow;
+            torso.xRot=.18F*stagger+.28F*kneel+.20F*bow;
+            head.xRot=.12F*stagger+.48F*bow;head.yRot=0;
+            rightLeg.xRot=-.75F*kneel;leftLeg.xRot=.95F*kneel;
+            rightLeg.z=-2F*kneel;leftLeg.z=2F*kneel;
+            rightArm.xRot=.95F*stagger+.60F*kneel;
+            leftArm.xRot=-.35F*stagger+.5F*bow;
+            rightArm.zRot=.22F+.30F*bow;leftArm.zRot=-.22F-.38F*bow;
+            cape.xRot=.14F+.35F*kneel;cape.zRot=.03F*Mth.sin(d*.17F)*(1F-bow);
             return;
         }
         switch(boss.attack()) {
@@ -206,7 +235,7 @@ public final class SovereignModel extends HierarchicalModel<Sovereign> {
                 cape.xRot=.4F+.18F*Mth.sin(t*.3F);cape.zRot=.14F*Mth.sin(t*.2F);
             }
             case Sovereign.AWAKENING -> {
-                // Three continuous stages: resting on the planted spear, rising, and taking guard.
+                // Three continuous stages: resting on the planted sword, rising, and taking guard.
                 float rise=smooth((t-30F)/58F), settle=smooth((t-100F)/20F);
                 float crouch=1F-rise;
                 float draw=smooth((t-72F)/24F)*(1F-settle);
@@ -220,9 +249,9 @@ public final class SovereignModel extends HierarchicalModel<Sovereign> {
                 leftLeg.z=2.5F*crouch;
                 leftArm.xRot=-.62F*crouch-.38F*draw-.12F*settle;
                 leftArm.zRot=-.22F*crouch-.10F*settle;
-                // The long spear's tip points down and forward in the crouch.
-                // Raise the hand and tilt the shaft back as he straightens.
-                rightArm.xRot=.40F*crouch+.38F*rise*(1F-draw)*(1F-settle)-.9F*draw-.16F*settle;
+                // The greatsword's tip points down and forward in the crouch.
+                // Raise the hand and tilt the shaft back as she straightens.
+                rightArm.xRot=1.05F*crouch+.38F*rise*(1F-draw)*(1F-settle)-.9F*draw-.16F*settle;
                 rightArm.zRot=.06F*crouch+.10F*settle;
                 rightArm.yRot=-.08F*crouch;
                 cape.xRot=.12F+.35F*crouch+.18F*draw;

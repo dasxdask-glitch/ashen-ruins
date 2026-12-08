@@ -247,14 +247,29 @@ public final class Sovereign extends Monster {
         summoner=tag.hasUUID("Summoner")?tag.getUUID("Summoner"):null;
         if(tag.contains("LastStandFrame")) {entityData.set(ATTACK,LAST_STAND);entityData.set(FRAME,Math.max(0,Math.min(LAST_STAND_DURATION-1,tag.getInt("LastStandFrame"))));}
     }
+    public static final int DEFEAT_DURATION=100;
     @Override protected void tickDeath() {
-        if (!victoryRewardCreated && arenaAltar != null && level() instanceof ServerLevel server) {
-            victoryRewardCreated = true;
-            if (server.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBLOOT))
-                VictoryReward.create(server, arenaAltar);
-            bar.removeAllPlayers();
+        deathTime++;
+        getNavigation().stop();
+        setTarget(null);
+        setDeltaMovement(0,getDeltaMovement().y,0);
+        if(level() instanceof ServerLevel server) {
+            if(arenaAltar!=null) server.getChunkSource().addRegionTicket(ARENA_TICKET,new net.minecraft.world.level.ChunkPos(blockPosition()),2,arenaAltar);
+            if(deathTime==1) {bar.setProgress(0);playSound(SoundEvents.BLAZE_AMBIENT,1F,.45F);}
+            if(deathTime==46) playSound(SoundEvents.ANVIL_LAND,.85F,.65F);
+            if(deathTime>=60&&deathTime%4==0)
+                server.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,getX(),getY()+1.1,getZ(),12,.55,.65,.55,.04);
+            if(deathTime>=DEFEAT_DURATION&&!isRemoved()) {
+                if(!victoryRewardCreated&&arenaAltar!=null) {
+                    victoryRewardCreated=true;
+                    if(server.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBLOOT)) VictoryReward.create(server,arenaAltar);
+                }
+                bar.removeAllPlayers();
+                server.sendParticles(ParticleTypes.SMOKE,getX(),getY()+1.1,getZ(),60,.65,.8,.65,.08);
+                server.broadcastEntityEvent(this,(byte)60);
+                remove(RemovalReason.KILLED);
+            }
         }
-        super.tickDeath();
     }
     @Override protected void customServerAiStep() {
         super.customServerAiStep();
