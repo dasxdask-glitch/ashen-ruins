@@ -24,14 +24,12 @@ public final class VictoryReward {
         List<ItemStack> loot = new ArrayList<>();
         loot.add(new ItemStack(AshenRuins.BLADE.get()));
         loot.add(new ItemStack(AshenRuins.TOTEM.get()));
-        loot.add(new ItemStack(AshenRuins.INGOT.get(),3+rng.nextInt(3)));
         loot.add(new ItemStack(Items.NETHERITE_SCRAP,2+rng.nextInt(3)));
         loot.add(new ItemStack(Items.EXPERIENCE_BOTTLE,22));
         loot.add(new ItemStack(Items.NETHERITE_INGOT, 1 + rng.nextInt(2)));
         loot.add(new ItemStack(Items.DIAMOND, 6 + rng.nextInt(7)));
         loot.add(new ItemStack(Items.ANCIENT_DEBRIS, 2 + rng.nextInt(3)));
         loot.add(new ItemStack(Items.GOLD_INGOT, 12 + rng.nextInt(13)));
-        loot.add(new ItemStack(AshenRuins.UPGRADE.get()));
         loot.add(new ItemStack(Items.GOLDEN_APPLE, 2 + rng.nextInt(3)));
         loot.add(new ItemStack(Items.EXPERIENCE_BOTTLE, 16 + rng.nextInt(17)));
         loot.add(new ItemStack(Items.BLAZE_ROD, 4 + rng.nextInt(5)));
