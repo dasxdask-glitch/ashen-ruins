@@ -90,3 +90,6 @@ Three complete boss palettes: gilded charcoal/crimson, blazing red/bronze, and s
 
 ## 3.3.1 — Netherite texture base and terrain-aware charge
 Molten equipment and the upgrade template now reference the game's existing Netherite textures directly; worn armor uses the vanilla Netherite layer. The Molten Forge references the smithing table model. No vanilla texture files are copied into the mod. Existing names, IDs, stats and enchantability are retained. The Sovereign has a 1.25-block step height, allowing low ledges and snow layers to be stepped over using normal Minecraft collision handling; a dash that remains blocked by an actual wall for three real ticks stops instead of pushing indefinitely. Arena containment remains in place. Custom Molten art can be restored by changing the model references and armor layer back to the mod namespace. In-game verification pending.
+
+## 3.3.2 — Diamond texture base
+Molten equipment now references the vanilla diamond armor layers and diamond tool/item sprites; Molten Ingot uses the diamond gem sprite. The smithing template and forge retain their vanilla template and smithing table appearances because diamond equivalents do not exist. Molten names, registry IDs, material stats, enchantability and the 3.3.1 step-height fix remain unchanged. Vanilla textures are referenced rather than redistributed.
