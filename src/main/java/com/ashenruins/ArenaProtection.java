@@ -15,9 +15,9 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 public final class ArenaProtection {
     static boolean protectedAt(net.minecraft.world.level.LevelAccessor world,BlockPos pos) {
         if(!(world instanceof ServerLevel level)) return false;
-        var structure=level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(ResourceLocation.fromNamespaceAndPath(AshenRuins.ID,"cinder_colosseum"));
-        if(structure!=null&&level.structureManager().getStructureAt(pos,structure).isValid()) return true;
-        return !level.getEntitiesOfClass(Sovereign.class,new AABB(pos).inflate(55),b->b.protects(pos)).isEmpty();
+        BlockPos altar=ArenaEnvironment.generatedAltar(level,pos);
+        if(altar!=null&&ArenaEnvironment.room(altar,pos)) return true;
+        return !level.getEntitiesOfClass(Sovereign.class,new AABB(pos).inflate(35),b->b.protects(pos)).isEmpty();
     }
     @SubscribeEvent public static void spawn(net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck e) {
         if(!(e.getEntity() instanceof Sovereign)&&protectedAt(e.getLevel(),e.getEntity().blockPosition())) 

@@ -108,3 +108,6 @@ Sovereign base movement speed increased from 0.26 to 0.29 (+11.5%); dash movemen
 
 ## 3.3.8 — Sigil and Totem artwork
 Preserves the user's sigil pixels and adds the selected crimson-and-gold Ascendant Totem at 32x32. No gameplay changes from 3.3.7.
+
+## 3.3.9 — Local arena protection
+Restricts block protection and lava repair to the 47-block-wide octagonal combat room, 18 blocks tall, rather than the full 57x57x40 structure bounding box. No lava cleanup in access shafts or surrounding terrain; repairs a flooded room edge with blackstone before clearing interior lava. Automatic lava repair requires a real generated structure altar. Existing external terrain damage is not restored automatically. Existing arena size, encounters and custom art remain unchanged.

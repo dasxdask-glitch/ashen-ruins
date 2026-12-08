@@ -94,7 +94,7 @@ public final class Sovereign extends Monster {
     }
     private final java.util.Map<java.util.UUID,Long> entrants=new java.util.HashMap<>();
     private boolean ready(Player p) { return arenaPlayer(p)&&!p.isCreative()&&(arenaAltar==null||entrants.getOrDefault(p.getUUID(),Long.MAX_VALUE)<=level().getGameTime()); }
-    public boolean protects(net.minecraft.core.BlockPos p) { return arenaAltar!=null&&Math.abs(p.getX()-arenaAltar.getX())<=23&&Math.abs(p.getZ()-arenaAltar.getZ())<=23&&p.getY()>=arenaAltar.getY()-2&&p.getY()<=arenaAltar.getY()+15; }
+    public boolean protects(net.minecraft.core.BlockPos p) { return arenaAltar!=null&&ArenaEnvironment.room(arenaAltar,p); }
     public boolean lastStandPending() { return !lastStandUsed; }
     private record SoulOrb(Vec3 pos,Vec3 velocity,int life) {}
     private final java.util.List<SoulOrb> orbs=new java.util.ArrayList<>();

@@ -38,37 +38,52 @@ public final class ArenaEnvironment {
         }
         for(BlockPos altar:altars) refresh(level,altar);
     }
+    // The combat room is an octagon, not the full rectangular template or its access shaft.
+    static boolean room(BlockPos altar,BlockPos pos) {
+        int dx=Math.abs(pos.getX()-altar.getX()),dz=Math.abs(pos.getZ()-altar.getZ()),dy=pos.getY()-altar.getY();
+        return dx<=23&&dz<=23&&dx+dz<=38&&dy>=-2&&dy<=15;
+    }
+    static BlockPos generatedAltar(ServerLevel level,BlockPos pos) {
+        var structure=level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+            .get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(AshenRuins.ID,"cinder_colosseum"));
+        if(structure==null) return null;
+        var start=level.structureManager().getStructureAt(pos,structure);
+        if(!start.isValid()) return null;
+        var b=start.getBoundingBox();
+        return new BlockPos((b.minX()+b.maxX())/2,b.minY()+2,(b.minZ()+b.maxZ())/2);
+    }
     public static void refresh(ServerLevel level,BlockPos altar) {
+        // Never run the automatic repair around player-placed altars or outside a generated arena.
+        BlockPos actual=generatedAltar(level,altar);
+        if(actual==null||!actual.equals(altar)) return;
         int ax=altar.getX(),ay=altar.getY(),az=altar.getZ();
-        // Inspect only loaded sections that contain lava; this also works on older arena layouts.
-        for(int cx=Math.floorDiv(ax-28,16);cx<=Math.floorDiv(ax+28,16);cx++)
-            for(int cz=Math.floorDiv(az-28,16);cz<=Math.floorDiv(az+28,16);cz++) {
+        // Only repair lava actually entering the combat room. Leave the lake, roof exterior,
+        // natural rock and all access shafts alone. Seal a flooded room edge before drying inside.
+        var interior=new java.util.ArrayList<BlockPos>();
+        var edges=new java.util.ArrayList<BlockPos>();
+        for(int cx=Math.floorDiv(ax-23,16);cx<=Math.floorDiv(ax+23,16);cx++)
+            for(int cz=Math.floorDiv(az-23,16);cz<=Math.floorDiv(az+23,16);cz++) {
                 LevelChunk chunk=level.getChunkSource().getChunkNow(cx,cz);
                 if(chunk==null) continue;
                 var sections=chunk.getSections();
                 for(int si=0;si<sections.length;si++) {
                     int y0=chunk.getMinBuildHeight()+16*si;
-                    if(y0>ay+37||y0+15<ay-2) continue;
+                    if(y0>ay+15||y0+15<ay-2) continue;
                     var section=sections[si];
-                    if(!section.maybeHas(s->s.is(Blocks.LAVA))) continue;
-                    for(int ly=0;ly<16;ly++) {
-                        int dy=y0+ly-ay;
-                        if(dy<-2||dy>37) continue;
-                        for(int lx=0;lx<16;lx++) for(int lz=0;lz<16;lz++) {
-                            int dx=cx*16+lx-ax,dz=cz*16+lz-az;
-                            int edge=Math.max(Math.abs(dx),Math.abs(dz)),side=Math.min(Math.abs(dx),Math.abs(dz));
-                            if(edge>28) continue;
-                            boolean shaft=edge>=22&&side<=2&&dy>=16;
-                            if(dy>18&&!shaft) continue;
-                            if(!section.getBlockState(lx,ly,lz).is(Blocks.LAVA)) continue;
-                            BlockPos pos=new BlockPos(ax+dx,ay+dy,az+dz);
-                            boolean shell=!shaft&&(edge>=24||Math.abs(dx)+Math.abs(dz)>=39||dy>=16||dy<0);
-                            level.setBlock(pos,(shell?Blocks.BLACKSTONE:Blocks.AIR).defaultBlockState(),3);
-                        }
+                    if(!section.maybeHas(st->st.is(Blocks.LAVA))) continue;
+                    for(int ly=0;ly<16;ly++) for(int lx=0;lx<16;lx++) for(int lz=0;lz<16;lz++) {
+                        if(!section.getBlockState(lx,ly,lz).is(Blocks.LAVA)) continue;
+                        BlockPos pos=new BlockPos(cx*16+lx,y0+ly,cz*16+lz);
+                        if(!room(altar,pos)) continue;
+                        int dx=Math.abs(pos.getX()-ax),dz=Math.abs(pos.getZ()-az),dy=pos.getY()-ay;
+                        if(dx==23||dz==23||dx+dz==38||dy<=0||dy==15) edges.add(pos);
+                        else interior.add(pos);
                     }
                 }
             }
+        for(BlockPos pos:edges) if(level.getBlockState(pos).is(Blocks.LAVA)) level.setBlock(pos,Blocks.BLACKSTONE.defaultBlockState(),3);
+        for(BlockPos pos:interior) if(level.getBlockState(pos).is(Blocks.LAVA)) level.setBlock(pos,Blocks.AIR.defaultBlockState(),3);
         for(Mob mob:level.getEntitiesOfClass(Mob.class,new AABB(ax-23,ay-2,az-23,ax+24,ay+16,az+24),
-            e->!(e instanceof Sovereign)&&!e.isPersistenceRequired()&&!e.hasCustomName())) mob.discard();
+            e->room(altar,e.blockPosition())&&!(e instanceof Sovereign)&&!e.isPersistenceRequired()&&!e.hasCustomName())) mob.discard();
     }
 }
