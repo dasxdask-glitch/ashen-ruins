@@ -110,19 +110,19 @@ else:
 
 # Soulforged item sprites and worn armor atlas.
 metal=(72,61,88,255); dark=(30,24,42,255); gold=(210,153,65,255); soul=(75,221,250,255)
-def rect(p,w,h,x0,y0,x1,y1,c):
+def bounds_rect(p,w,h,x0,y0,x1,y1,c):
     for y in range(y0,y1):
         for x in range(x0,x1): put(p,w,h,x,y,c)
 for kind in ("ingot","helmet","chestplate","leggings","boots","sword","pickaxe","axe","shovel","hoe","blade","totem"):
     p=canvas(32,32)
     if kind=="ingot":
-        rect(p,32,32,4,12,28,23,dark);rect(p,32,32,6,9,26,20,metal);rect(p,32,32,8,11,24,14,gold);line(p,32,32,8,17,23,17,soul,2)
+        bounds_rect(p,32,32,4,12,28,23,dark);bounds_rect(p,32,32,6,9,26,20,metal);bounds_rect(p,32,32,8,11,24,14,gold);line(p,32,32,8,17,23,17,soul,2)
     elif kind in ("helmet","chestplate","leggings","boots"):
         shapes={"helmet":[(5,5,27,19),(5,17,11,26),(21,17,27,26)],"chestplate":[(8,5,24,28),(2,6,8,18),(24,6,30,18)],"leggings":[(6,5,26,14),(6,13,14,29),(18,13,26,29)],"boots":[(5,10,13,25),(19,10,27,25),(2,23,13,29),(19,23,30,29)]}
         for x,y,X,Y in shapes[kind]:
-            rect(p,32,32,x,y,X,Y,dark);rect(p,32,32,x+1,y+1,X-1,Y-1,metal);rect(p,32,32,x+1,y+1,X-1,y+3,gold);line(p,32,32,x+2,y+5,X-3,y+5,soul,1)
+            bounds_rect(p,32,32,x,y,X,Y,dark);bounds_rect(p,32,32,x+1,y+1,X-1,Y-1,metal);bounds_rect(p,32,32,x+1,y+1,X-1,y+3,gold);line(p,32,32,x+2,y+5,X-3,y+5,soul,1)
     elif kind=="totem":
-        rect(p,32,32,11,4,21,14,gold);rect(p,32,32,13,6,19,12,soul);rect(p,32,32,8,14,24,25,metal);rect(p,32,32,3,14,8,22,gold);rect(p,32,32,24,14,29,22,gold);rect(p,32,32,11,25,15,30,gold);rect(p,32,32,17,25,21,30,gold);rect(p,32,32,14,16,18,22,soul)
+        bounds_rect(p,32,32,11,4,21,14,gold);bounds_rect(p,32,32,13,6,19,12,soul);bounds_rect(p,32,32,8,14,24,25,metal);bounds_rect(p,32,32,3,14,8,22,gold);bounds_rect(p,32,32,24,14,29,22,gold);bounds_rect(p,32,32,11,25,15,30,gold);bounds_rect(p,32,32,17,25,21,30,gold);bounds_rect(p,32,32,14,16,18,22,soul)
     else:
         line(p,32,32,4,28,21,11,dark,5);line(p,32,32,5,27,20,12,gold,2)
         if kind in ("sword","blade"):
@@ -130,7 +130,7 @@ for kind in ("ingot","helmet","chestplate","leggings","boots","sword","pickaxe",
         elif kind=="pickaxe":
             line(p,32,32,10,6,26,6,metal,5);line(p,32,32,25,7,29,14,soul,3)
         elif kind=="axe":
-            rect(p,32,32,18,3,29,15,metal);rect(p,32,32,26,4,29,14,soul)
+            bounds_rect(p,32,32,18,3,29,15,metal);bounds_rect(p,32,32,26,4,29,14,soul)
         elif kind=="shovel":
             line(p,32,32,20,12,28,4,metal,8);line(p,32,32,23,9,28,4,soul,2)
         else:
