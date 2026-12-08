@@ -86,11 +86,10 @@ public final class ArenaTrial {
                 mob.getPersistentData().putUUID(OWNER,boss.getUUID());
                 mob.setPersistenceRequired();
                 mob.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(type==EntityType.WITHER_SKELETON?Items.STONE_SWORD:type==EntityType.PIGLIN_BRUTE?Items.GOLDEN_AXE:Items.GOLDEN_SWORD));
-                boolean elite=wave>=3;
-                mob.setItemSlot(EquipmentSlot.HEAD,new ItemStack(elite?Items.NETHERITE_HELMET:Items.DIAMOND_HELMET));
-                mob.setItemSlot(EquipmentSlot.CHEST,new ItemStack(elite?Items.NETHERITE_CHESTPLATE:Items.DIAMOND_CHESTPLATE));
-                mob.setItemSlot(EquipmentSlot.LEGS,new ItemStack(elite?Items.NETHERITE_LEGGINGS:Items.DIAMOND_LEGGINGS));
-                mob.setItemSlot(EquipmentSlot.FEET,new ItemStack(elite?Items.NETHERITE_BOOTS:Items.DIAMOND_BOOTS));
+                mob.setItemSlot(EquipmentSlot.HEAD,new ItemStack(wave>=3?Items.DIAMOND_HELMET:Items.IRON_HELMET));
+                mob.setItemSlot(EquipmentSlot.CHEST,new ItemStack(wave>=2?Items.DIAMOND_CHESTPLATE:Items.IRON_CHESTPLATE));
+                mob.setItemSlot(EquipmentSlot.LEGS,new ItemStack(wave>=2?Items.DIAMOND_LEGGINGS:Items.IRON_LEGGINGS));
+                mob.setItemSlot(EquipmentSlot.FEET,new ItemStack(wave>=3?Items.DIAMOND_BOOTS:Items.IRON_BOOTS));
                 for(EquipmentSlot slot:new EquipmentSlot[]{EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET})mob.setDropChance(slot,0F);
                 mob.moveTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5,0,0);
                 if(!level.noCollision(mob))continue;

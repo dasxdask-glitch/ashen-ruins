@@ -129,3 +129,6 @@ Ritual summons begin with the Empress seated on a throne. Accept by using an emp
 
 ## 3.4.5 — Armored trial and two-stage soundtrack
 Wave 1 and 2 mobs wear full diamond armor; wave 3 wears full netherite armor. Armor does not drop. The client loops optional imperial_trial.ogg during waves and switches to sovereign_theme.ogg when the Empress begins her leap. Neither copyrighted track is bundled in the public build. Trial track reference: https://www.youtube.com/watch?v=7qDgZtiPHNA. Provide authorized local audio files at assets/ashenruins/sounds/music/imperial_trial.ogg and sovereign_theme.ogg via a resource pack or personal build. Missing tracks are skipped. Existing voice lines and 750 HP retained.
+
+## 3.4.6 — Trial armor rebalance
+Wave 1 wears iron armor, wave 2 wears diamond chestplate and leggings with iron helmet and boots, and wave 3 wears full diamond armor instead of netherite. Armor drop chances remain zero. No other changes.
