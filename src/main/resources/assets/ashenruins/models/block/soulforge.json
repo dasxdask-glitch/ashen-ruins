@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "minecraft:block/polished_blackstone",
+    "top": "ashenruins:block/soulforge_top",
+    "side": "ashenruins:block/soulforge_side"
+  }
+}

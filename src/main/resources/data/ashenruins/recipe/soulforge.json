@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OIO",
+    "SFS",
+    "OOO"
+  ],
+  "key": {
+    "O": {
+      "item": "minecraft:crying_obsidian"
+    },
+    "I": {
+      "item": "ashenruins:soulforged_ingot"
+    },
+    "S": {
+      "item": "minecraft:soul_soil"
+    },
+    "F": {
+      "item": "minecraft:blast_furnace"
+    }
+  },
+  "result": {
+    "id": "ashenruins:soulforge",
+    "count": 1
+  }
+}

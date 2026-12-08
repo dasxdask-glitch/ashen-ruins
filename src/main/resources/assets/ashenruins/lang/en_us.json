@@ -33,5 +33,14 @@
   "item.ashenruins.soulforged_axe": "Soulforged Axe",
   "item.ashenruins.soulforged_shovel": "Soulforged Shovel",
   "item.ashenruins.soulforged_hoe": "Soulforged Hoe",
-  "itemGroup.ashenruins": "Ashen Ruins"
+  "itemGroup.ashenruins": "Ashen Ruins",
+  "block.ashenruins.soulforge": "Soulforge",
+  "item.ashenruins.soulforged_upgrade_smithing_template": "Soulforged Upgrade Template",
+  "template.ashenruins.applies_to": "Netherite equipment",
+  "template.ashenruins.ingredients": "Soulforged Ingot",
+  "template.ashenruins.title": "Soulforged Upgrade",
+  "template.ashenruins.base": "Add Netherite armor or a tool",
+  "template.ashenruins.addition": "Add a Soulforged Ingot",
+  "message.ashenruins.soulforge_hint": "Soulforge: hold a Netherite Ingot in your main hand and 2 Ghast Tears in your offhand.",
+  "message.ashenruins.soulforge_success": "Soulforged Ingot created!"
 }

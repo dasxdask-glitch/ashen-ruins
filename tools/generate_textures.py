@@ -152,3 +152,30 @@ for source in SOULFORGED_OVERRIDES.rglob('*.png'):
     dest=ROOT/source.relative_to(SOULFORGED_OVERRIDES)
     dest.parent.mkdir(parents=True,exist_ok=True)
     shutil.copyfile(source,dest)
+
+# Monochrome Soulforge and its matching upgrade template.
+black=(19,19,21,255); gray=(54,54,58,255); mid=(91,91,97,255); white=(235,235,240,255)
+p=canvas(32,32)
+for y in range(3,29):
+    for x in range(5,27):
+        edge=min(x-5,26-x,y-3,28-y)
+        c=black if edge<2 else gray if edge<4 else (32,32,35,255)
+        put(p,32,32,x,y,c)
+line(p,32,32,9,10,16,5,white,2)
+line(p,32,32,16,5,22,10,white,2)
+line(p,32,32,16,9,16,23,white,2)
+line(p,32,32,10,17,16,23,mid,2)
+line(p,32,32,16,23,22,17,mid,2)
+png(ROOT/"item"/"soulforged_upgrade_smithing_template.png",32,32,p)
+for face in ("top","side"):
+    p=canvas(16,16)
+    for y in range(16):
+        for x in range(16):
+            edge=min(x,y,15-x,15-y)
+            c=black if edge==0 else mid if edge==1 else gray if (x+y)%5==0 else (35,35,39,255)
+            if face=="side" and 4<=x<=11 and 5<=y<=12:
+                c=black if x in (4,11) or y in (5,12) else white if (x+y)%4==0 else gray
+            if face=="top" and (x==7 or x==8 or abs(x-7.5)+abs(y-7.5) in (5,6)):
+                c=white
+            put(p,16,16,x,y,c)
+    png(ROOT/"block"/("soulforge_"+face+".png"),16,16,p)

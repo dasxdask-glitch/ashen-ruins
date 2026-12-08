@@ -31,7 +31,7 @@ public final class VictoryReward {
         loot.add(new ItemStack(Items.DIAMOND, 6 + rng.nextInt(7)));
         loot.add(new ItemStack(Items.ANCIENT_DEBRIS, 2 + rng.nextInt(3)));
         loot.add(new ItemStack(Items.GOLD_INGOT, 12 + rng.nextInt(13)));
-        loot.add(new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE));
+        loot.add(new ItemStack(AshenRuins.UPGRADE.get()));
         loot.add(new ItemStack(Items.GOLDEN_APPLE, 2 + rng.nextInt(3)));
         loot.add(new ItemStack(Items.EXPERIENCE_BOTTLE, 16 + rng.nextInt(17)));
         loot.add(new ItemStack(Items.BLAZE_ROD, 4 + rng.nextInt(5)));

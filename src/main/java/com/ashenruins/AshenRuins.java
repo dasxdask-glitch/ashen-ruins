@@ -26,6 +26,16 @@ public final class AshenRuins {
     public static final DeferredHolder<Item, Item> SPEAR = ITEMS.register("sovereign_spear", () -> new SovereignSpear(new Item.Properties().rarity(Rarity.EPIC).fireResistant().attributes(SovereignSpear.attributes())));
     public static final DeferredHolder<Item, Item> EGG = ITEMS.register("ashen_sovereign_spawn_egg", () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(SOVEREIGN, 0x29232D, 0xFF992D, new Item.Properties()));
     public static final DeferredHolder<Item,Item> INGOT=ITEMS.register("soulforged_ingot",()->new Item(new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final DeferredHolder<net.minecraft.world.level.block.Block,net.minecraft.world.level.block.Block> SOULFORGE=BLOCKS.register("soulforge",()->new net.minecraft.world.level.block.Block(net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.SMITHING_TABLE).strength(6F,1200F).requiresCorrectToolForDrops().lightLevel(state->9)));
+    public static final DeferredHolder<Item,Item> SOULFORGE_ITEM=ITEMS.register("soulforge",()->new BlockItem(SOULFORGE.get(),new Item.Properties().fireResistant().rarity(Rarity.RARE)));
+    public static final DeferredHolder<Item,Item> UPGRADE=ITEMS.register("soulforged_upgrade_smithing_template",()->new SmithingTemplateItem(
+        net.minecraft.network.chat.Component.translatable("template.ashenruins.applies_to"),
+        net.minecraft.network.chat.Component.translatable("template.ashenruins.ingredients"),
+        net.minecraft.network.chat.Component.translatable("template.ashenruins.title"),
+        net.minecraft.network.chat.Component.translatable("template.ashenruins.base"),
+        net.minecraft.network.chat.Component.translatable("template.ashenruins.addition"),
+        java.util.List.of(net.minecraft.resources.ResourceLocation.withDefaultNamespace("item/empty_slot_sword"),net.minecraft.resources.ResourceLocation.withDefaultNamespace("item/empty_slot_pickaxe"),net.minecraft.resources.ResourceLocation.withDefaultNamespace("item/empty_slot_helmet"),net.minecraft.resources.ResourceLocation.withDefaultNamespace("item/empty_slot_chestplate"),net.minecraft.resources.ResourceLocation.withDefaultNamespace("item/empty_slot_leggings"),net.minecraft.resources.ResourceLocation.withDefaultNamespace("item/empty_slot_boots")),
+        java.util.List.of(net.minecraft.resources.ResourceLocation.withDefaultNamespace("item/empty_slot_ingot"))));
     private static final Tier TIER=new net.neoforged.neoforge.common.SimpleTier(net.minecraft.tags.BlockTags.INCORRECT_FOR_NETHERITE_TOOL,3200,12F,6F,20,()->net.minecraft.world.item.crafting.Ingredient.of(INGOT.get()));
     private static final DeferredRegister<ArmorMaterial> ARMOR=DeferredRegister.create(Registries.ARMOR_MATERIAL,ID);
     private static final DeferredHolder<ArmorMaterial,ArmorMaterial> MATERIAL=ARMOR.register("soulforged",()->new ArmorMaterial(java.util.Map.of(ArmorItem.Type.HELMET,4,ArmorItem.Type.CHESTPLATE,9,ArmorItem.Type.LEGGINGS,7,ArmorItem.Type.BOOTS,4,ArmorItem.Type.BODY,12),20,net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_NETHERITE,()->net.minecraft.world.item.crafting.Ingredient.of(INGOT.get()),java.util.List.of(new ArmorMaterial.Layer(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ID,"soulforged"))),4F,.15F));
@@ -44,14 +54,14 @@ public final class AshenRuins {
     public static final DeferredHolder<CreativeModeTab,CreativeModeTab> TAB=TABS.register("main",()->CreativeModeTab.builder()
         .title(net.minecraft.network.chat.Component.translatable("itemGroup.ashenruins"))
         .icon(()->new ItemStack(SEAL.get()))
-        .displayItems((params,output)->{for(var item:java.util.List.of(SEAL,INGOT,BLADE,TOTEM,HELMET,CHESTPLATE,LEGGINGS,BOOTS,SWORD,PICKAXE,AXE,SHOVEL,HOE,EGG)) output.accept(item.get());}).build());
+        .displayItems((params,output)->{for(var item:java.util.List.of(SEAL,SOULFORGE_ITEM,UPGRADE,INGOT,BLADE,TOTEM,HELMET,CHESTPLATE,LEGGINGS,BOOTS,SWORD,PICKAXE,AXE,SHOVEL,HOE,EGG)) output.accept(item.get());}).build());
     public AshenRuins(IEventBus bus) {
         BLOCKS.register(bus); ENTITIES.register(bus); ARMOR.register(bus); ITEMS.register(bus); TABS.register(bus);
         bus.addListener(this::attributes); bus.addListener(this::creative);
     }
     private void attributes(EntityAttributeCreationEvent event) { event.put(SOVEREIGN.get(), Sovereign.attributes().build()); }
     private void creative(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) { event.accept(SEAL.get()); event.accept(INGOT.get()); }
+        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) { event.accept(SEAL.get()); event.accept(INGOT.get()); event.accept(UPGRADE.get()); }
         if (event.getTabKey() == CreativeModeTabs.COMBAT) for(var item:java.util.List.of(BLADE,TOTEM,HELMET,CHESTPLATE,LEGGINGS,BOOTS,SWORD)) event.accept(item.get());
         if(event.getTabKey()==CreativeModeTabs.TOOLS_AND_UTILITIES) for(var item:java.util.List.of(PICKAXE,AXE,SHOVEL,HOE)) event.accept(item.get());
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) event.accept(EGG.get());
