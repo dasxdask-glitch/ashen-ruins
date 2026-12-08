@@ -18,7 +18,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.nbt.CompoundTag;
 
 public final class Sovereign extends Monster {
-    public static final int IDLE=0, SLAM=1, RINGS=2, BURST=3, TRANSITION=4, COMBO=5, ERUPTION=6, DASH=7, GUARD=8, THRUST=9, BASH=10, METEOR=11, TEMPEST=12, CATACLYSM=13;
+    public static final int IDLE=0, SLAM=1, RINGS=2, BURST=3, TRANSITION=4, COMBO=5, ERUPTION=6, DASH=7, GUARD=8, THRUST=9, BASH=10, METEOR=11, TEMPEST=12, CATACLYSM=13, AWAKENING=14;
+    public static final int AWAKENING_DURATION=80;
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(Sovereign.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ATTACK = SynchedEntityData.defineId(Sovereign.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> FRAME = SynchedEntityData.defineId(Sovereign.class, EntityDataSerializers.INT);
@@ -54,7 +55,7 @@ public final class Sovereign extends Monster {
             else {
                 if(emptySince<0) emptySince=server.getGameTime();
                 if(server.getGameTime()-emptySince>=400) { bar.removeAllPlayers(); discard(); return; }
-                setTarget(null); getNavigation().stop(); entityData.set(ATTACK,IDLE); entityData.set(FRAME,0); attackClock=0;
+                setTarget(null); getNavigation().stop(); if(attack()!=AWAKENING) { entityData.set(ATTACK,IDLE); entityData.set(FRAME,0); attackClock=0; }
                 setDeltaMovement(0,getDeltaMovement().y,0);
             }
         }
@@ -65,7 +66,7 @@ public final class Sovereign extends Monster {
     private int lastAttack;
     private double attackClock;
     private Vec3 stormCenter=Vec3.ZERO;
-    public float animationRate() { return attack()==TRANSITION?1F:phase()==1?1.15F:phase()==2?1.35F:1.55F; }
+    public float animationRate() { return attack()==TRANSITION||attack()==AWAKENING?1F:phase()==1?1.15F:phase()==2?1.35F:1.55F; }
     private float damage(float base) { return base*(phase()==1?1.02F:phase()==2?1.16F:1.32F); }
     private boolean strike(Player p,float base) { return p.hurt(damageSources().mobAttack(this),damage(base)); }
     private Vec3 eruptionCenter = Vec3.ZERO;
@@ -83,7 +84,7 @@ public final class Sovereign extends Monster {
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(PHASE, 1); builder.define(ATTACK, IDLE); builder.define(FRAME, 0);
+        builder.define(PHASE, 1); builder.define(ATTACK, AWAKENING); builder.define(FRAME, 0);
     }
     public int phase() { return entityData.get(PHASE); }
     public int attack() { return entityData.get(ATTACK); }
@@ -99,12 +100,15 @@ public final class Sovereign extends Monster {
         if (arenaAltar != null) tag.putLong("ArenaAltar", arenaAltar.asLong());
         tag.putBoolean("VictoryRewardCreated", victoryRewardCreated);
         tag.putLong("ArenaEmptySince",emptySince);
+        if(attack()==AWAKENING) tag.putInt("AwakeningFrame",frame());
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag); entityData.set(PHASE, Math.max(1, Math.min(3, tag.getInt("AshenPhase"))));
         arenaAltar = tag.contains("ArenaAltar") ? net.minecraft.core.BlockPos.of(tag.getLong("ArenaAltar")) : null;
         victoryRewardCreated = tag.getBoolean("VictoryRewardCreated");
         emptySince=tag.contains("ArenaEmptySince")?tag.getLong("ArenaEmptySince"):-1;
+        entityData.set(ATTACK,tag.contains("AwakeningFrame")?AWAKENING:IDLE);
+        entityData.set(FRAME,tag.contains("AwakeningFrame")?Math.max(0,Math.min(AWAKENING_DURATION-1,tag.getInt("AwakeningFrame"))):0);
     }
     @Override protected void tickDeath() {
         if (!victoryRewardCreated && arenaAltar != null && level() instanceof ServerLevel server) {
@@ -130,6 +134,21 @@ public final class Sovereign extends Monster {
                 for(Player p:server.players()) if(arenaPlayer(p)&&!p.isCreative()&&hasLineOfSight(p)&&distanceToSqr(p)<best) {closest=p;best=distanceToSqr(p);}
                 if(closest!=null) setTarget(closest);
             }
+        }
+        if(attack()==AWAKENING) {
+            getNavigation().stop();
+            setDeltaMovement(0,getDeltaMovement().y,0);
+            int t=frame()+1;
+            entityData.set(FRAME,t);
+            if(t==1) playSound(SoundEvents.BLAZE_AMBIENT,1F,.45F);
+            if(t<=58 && t%5==0) server.sendParticles(ParticleTypes.SMOKE,getX(),getY()+.25,getZ(),12,1.0,.15,1.0,.02);
+            if(t>=20 && t<=62 && t%6==0) circle(server,getX(),getY(),getZ(),2.1,ParticleTypes.FLAME);
+            if(t==58) {
+                playSound(SoundEvents.WITHER_SPAWN,1F,.75F);
+                server.sendParticles(ParticleTypes.FLAME,getX(),getY()+1.0,getZ(),45,1.2,.7,1.2,.03);
+            }
+            if(t>=AWAKENING_DURATION) { finish(); cooldown=8; }
+            return;
         }
         int desired = getHealth() <= getMaxHealth() * .30 ? 3 : getHealth() <= getMaxHealth() * .65 ? 2 : 1;
         if (desired > phase()) {
@@ -327,6 +346,7 @@ public final class Sovereign extends Monster {
         }
     }
     @Override public boolean hurt(net.minecraft.world.damagesource.DamageSource source,float amount) {
+        if(attack()==AWAKENING && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         if(attack()==GUARD && frame()<30 && source.getEntity()!=null) {
             Vec3 v=source.getEntity().position().subtract(position());
             if(v.x*direction.x+v.z*direction.z>0) amount*=.25F;

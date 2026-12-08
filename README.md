@@ -1,4 +1,4 @@
-# Ashen Ruins 2.5 — Arena lockdown
+# Ashen Ruins 2.6 — Awakening
 Minecraft Java 1.21.1 / NeoForge 21.1.172+ / Java 21. Original Cataclysm-inspired boss, no dependency.
 ## Survival
 Defeat the dragon and kill the Wither yourself (checked using the player's saved Wither kill statistic). Craft an Ashen Seal:
@@ -19,10 +19,13 @@ Upload a transparent square PNG named `sovereign_spear.png` into `custom_texture
 ## Optional boss music
 See `custom_music/README.md` for a local resource-pack template. No track is bundled. Music plays on clients while a living boss is within 48 blocks, loops and stops after the encounter; it uses the Music slider. Supply a recording you have permission to use.
 ## Build
-Actions > Build Ashen Ruins JAR > Artifacts. Extract the 2.5.0 jar. Local: Java 21, Gradle 8.12.1, Python 3; run python3 tools/generate_textures.py and python3 tools/generate_arena.py, then gradle build. Concept artwork is a visual reference, not the exact in-game model. Version 2.5 has not been playtested.
+Actions > Build Ashen Ruins JAR > Artifacts. Extract the 2.6.0 jar. Local: Java 21, Gradle 8.12.1, Python 3; run python3 tools/generate_textures.py and python3 tools/generate_arena.py, then gradle build. Concept artwork is a visual reference, not the exact in-game model. Version 2.6 has not been playtested.
 
 ## Arena generation troubleshooting
 Version 2.4.1 sets jigsaw depth to 1 (the template has no child connectors), and reduces random-spread spacing from 32 to 24 chunks, with separation 8. Try in a new world with Generate Structures enabled, or explore new Nether chunks in an existing world. Use `/locate structure ashenruins:cinder_colosseum` in the Nether. In a disposable test world, `/place template ashenruins:cinder_colosseum ~ ~ ~` directly places the 47x18x47 template; this overwrites blocks in its footprint. The arena template includes the central altar but no boss.
 
 ## 2.5 changes
 Arena starts at Y=5, spacing 64 chunks, separation 24. Arena-bound bosses cannot cross the arena bounds and despawn without loot after 400 game ticks without a living non-spectator player inside. Returning resets the timer. Dashes travel up to 12/16/20 blocks depending on phase; more frequent attacks and lower damage. Command-summoned bosses remain unbound test entities without rewards. New 32px seal and heart icons; custom spear artwork retained.
+
+## Awakening animation
+Newly summoned bosses start in an 80-tick (4-second) awakening sequence. They crouch with the spear tilted toward the ground, rise gradually, lift the spear and settle into combat. Smoke, flame particles and a sound cue accompany the pose. The boss cannot move horizontally, attack or take ordinary damage during awakening. The sequence is synchronized and its progress is saved; arena-bound bosses pause it while no players are inside. Existing bosses saved before 2.6 do not replay the intro.

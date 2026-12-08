@@ -123,6 +123,7 @@ public final class SovereignModel extends HierarchicalModel<Sovereign> {
             .texOffs(374,256).addBox(-6,14,2,12,2,1), PartPose.offset(0,-31,7));
         return LayerDefinition.create(mesh,512,512);
     }
+    private static float smooth(float x) { x=Mth.clamp(x,0F,1F); return x*x*(3F-2F*x); }
     @Override public void setupAnim(Sovereign boss,float limbSwing,float limbAmount,float age,float headYaw,float headPitch) {
         root.getAllParts().forEach(ModelPart::resetPose);
         float walk=Mth.cos(limbSwing*.55F)*Math.min(1,limbAmount)*.55F;
@@ -146,6 +147,29 @@ public final class SovereignModel extends HierarchicalModel<Sovereign> {
             return;
         }
         switch(boss.attack()) {
+            case Sovereign.AWAKENING -> {
+                // Three continuous stages: resting on the planted spear, rising, and taking guard.
+                float rise=smooth((t-18F)/40F), settle=smooth((t-58F)/22F);
+                float crouch=1F-rise;
+                float draw=smooth((t-42F)/16F)*(1F-settle);
+                root.y=8.5F*crouch;
+                torso.xRot=.28F*crouch;
+                head.xRot=.48F*crouch-.12F*draw;
+                head.yRot=0F;
+                rightLeg.xRot=-.86F*crouch;
+                leftLeg.xRot=1.02F*crouch;
+                rightLeg.z=-3.0F*crouch;
+                leftLeg.z=2.5F*crouch;
+                leftArm.xRot=-.62F*crouch-.38F*draw-.12F*settle;
+                leftArm.zRot=-.22F*crouch-.10F*settle;
+                // The long spear's tip points down and forward in the crouch.
+                // Raise the hand and tilt the shaft back as he straightens.
+                rightArm.xRot=.26F*crouch+.38F*rise*(1F-draw)*(1F-settle)-.9F*draw-.16F*settle;
+                rightArm.zRot=.06F*crouch+.10F*settle;
+                rightArm.yRot=-.08F*crouch;
+                cape.xRot=.12F+.35F*crouch+.18F*draw;
+                cape.zRot=.06F*Mth.sin(t*.12F)*(1F-settle);
+            }
             case Sovereign.SLAM -> {
                 float wind=Mth.clamp(t/24F,0,1);
                 float pose=t<25 ? -2.7F*wind : .65F*(1-Mth.clamp((t-25)/18F,0,1));
