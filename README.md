@@ -84,3 +84,6 @@ Thinner forearm shield (two-pixel main plate), revised angled full-coverage cuir
 
 ## 3.2.0 — Cinematic combat effects
 All attacks emit richer moving particles and distinct vanilla sound cues. Attack particles are batched per boss, tracked client-side and cleared when their attack epoch changes, with short lifetimes and graphics-setting-based budgets. Final death smoke remains a vanilla burst. Both multiplayer client and server require this version. No damage, range, timing or AI changes intended. In-game visual/audio testing is needed.
+
+## 3.3.0 — Molten Ascension
+Three complete boss palettes: gilded charcoal/crimson, blazing red/bronze, and soul-blue/silver. Weapon, shield, helmet, plume, and cape follow the phase. Soulforged gear is now displayed as Molten gear, with new volcanic metal textures for all armor, tools, ingot, upgrade template and Molten Forge. Armor and tools retain enchantability 20, vanilla enchantment categories and repair materials, and explicit enchantable tags. Existing registry IDs and recipes are preserved for world compatibility. Sovereign Blade and Ascendant Totem rewards are unchanged. Visual and enchanting playtests are pending.

@@ -30,7 +30,14 @@ for phase,hot in enumerate([(255,149,35),(255,70,23),(59,209,255)],1):
     w=h=512
     p=canvas(w,h); glow=canvas(w,h)
     rng=random.Random(921)
-    palette={"metal":(53,42,49),"gold":(205,144,61),"trim":(97,76,83),"void":(19,13,19),"cloth":((109,24,34) if phase<3 else (30,51,76)),"ember":hot,"skin":(160,137,139),"hair":(34,20,29),"blade":(43,38,53)}
+    palette=[
+        {"metal":(53,42,49),"gold":(205,144,61),"trim":(104,82,94),"void":(19,13,19),"cloth":(109,24,34)},
+        {"metal":(91,31,24),"gold":(231,102,38),"trim":(151,57,38),"void":(33,12,16),"cloth":(173,41,20)},
+        {"metal":(29,65,84),"gold":(149,211,224),"trim":(83,137,160),"void":(12,26,42),"cloth":(31,83,133)}
+    ][phase-1]
+    palette.update(ember=hot,skin=(160,137,139),hair=(34,20,29),blade=palette["void"])
+    edge_color=[(234,235,244),(255,185,118),(175,239,255)][phase-1]
+    rune_color=[(223,159,70),(255,102,35),(80,228,255)][phase-1]
     for name,_,_,_,boxes in BOXES:
         for idx,(u,v,mat,x,y,z,a,b,d) in enumerate(boxes):
             faces=[(u+d,v,a,d),(u+d+a,v,a,d),(u,v+d,d,b),(u+d,v+d,a,b),(u+d+a,v+d,d,b),(u+2*d+a,v+d,a,b)]
@@ -60,10 +67,10 @@ for phase,hot in enumerate([(255,149,35),(255,70,23),(59,209,255)],1):
                             if xx%5==1: c=blend((80,27,41),shade)
                         if name=="greatsword":
                             if mat=="metal":
-                                c=blend((34,30,43),noise+shade+bevel)
-                                if fw>=5 and edge==0: c=blend((114,105,129),shade)
-                                if fh>=10 and xx==fw//2 and yy%7 in (2,3,4): c=(144,88,68)
-                            elif mat=="trim": c=blend((116,105,131),shade+bevel)
+                                c=blend(palette["metal"],noise+shade+bevel-10)
+                                if fw>=5 and edge==0: c=blend(palette["trim"],shade+18)
+                                if fh>=10 and xx==fw//2 and yy%7 in (2,3,4): c=palette["gold"]
+                            elif mat=="trim": c=blend(palette["trim"],shade+bevel)
                         if mat=="gold" and yy%5==1: c=blend(c,23)
                         if mat=="metal" and yy%6==5: c=blend(c,-8)
                         if mat=="cloth": c=blend(c,14 if xx%5==0 else -10 if xx%5==4 else 0)
@@ -73,31 +80,31 @@ for phase,hot in enumerate([(255,149,35),(255,70,23),(59,209,255)],1):
                             Y=yy+([0,12,27][idx])
                             X=xx-fw//2
                             mark=(10<=Y<=14 and abs(X) in (0,4)) or (15<=Y<=17 and abs(X)<=4) or (18<=Y<=30 and abs(X)==max(0,5-abs(Y-24))) or (22<=Y<=26 and X==0)
-                            if mark: c=(205,144,61)
-                            if Y>=31 and abs(X)<=1 and Y<=36: c=(205,144,61)
-                        fissure=mat=="metal" and name in ("torso","right_leg","left_leg") and fw>=8 and fh>=8 and edge>1 and (xx-(yy//4+idx)%3-fw//2)==0 and (yy+idx)%10<3
+                            if mark: c=palette["gold"]
+                            if Y>=31 and abs(X)<=1 and Y<=36: c=palette["gold"]
+                        fissure=mat=="metal" and name in ("torso","cuirass","right_leg","left_leg","right_arm","left_arm","shield") and fw>=8 and fh>=8 and edge>1 and (xx-(yy//4+idx)%3-fw//2)==0 and (yy+idx)%10<3
                         blade_light=False
                         if mat=="blade":
                             # Obsidian steel with ivory cutting edges and a gold rune channel.
                             # The top and bottom faces have identical motifs; narrow edges are polished too.
-                            c=blend((29,27,36),noise+shade//3)
+                            c=blend(palette["void"],noise+shade//3)
                             if face in (0,1):
                                 if xx==0 or xx==fw-1:
-                                    c=(234,235,244);blade_light=True
+                                    c=edge_color;blade_light=True
                                 elif xx in (1,fw-2):
-                                    c=(129,133,151)
+                                    c=palette["trim"]
                                 elif xx==fw//2 and (yy%7 in (1,2,3,4) or fh<=5):
-                                    c=(223,159,70);blade_light=True
+                                    c=rune_color;blade_light=True
                                 elif yy%7==3 and abs(xx-fw//2)==1:
-                                    c=(142,99,53)
+                                    c=palette["gold"]
                             else:
-                                c=(183,188,207) if face in (2,4) else (92,94,112)
+                                c=edge_color if face in (2,4) else palette["trim"]
                                 blade_light=face in (2,4)
                         bright=mat=="ember" or rune or fissure or blade_light or face_eye
                         if bright:
                             if not (blade_light or face_eye): c=blend(hot,35 if (xx+yy)%5==0 else -20 if fissure else 0)
                             if name=="greatsword" and mat=="ember":
-                                c=blend((235,237,251),-25 if yy%7==0 else 0)
+                                c=blend(edge_color,-25 if yy%7==0 else 0)
                             glow_color=c if mat=="ember" or blade_light or face_eye else blend(c,-20)
                             put(glow,w,h,fx+xx,fy+yy,(*glow_color,255))
                         put(p,w,h,fx+xx,fy+yy,(*c,255))
@@ -276,3 +283,93 @@ for y in range(32):
                 else: color=(29,27,36,255)
         if color is not None: put(p,32,32,x,y,color)
 png(ROOT/"item"/"sovereign_blade.png",32,32,p)
+
+# Molten equipment: volcanic metal, layered rims and lava fissures.
+MD=(30,21,24,255); MS=(72,38,35,255); MR=(132,66,41,255)
+MO=(239,89,18,255); MH=(255,194,71,255)
+def molten_pixel(x,y,edge,seed=0):
+    if edge==0: return MD
+    if edge==1: return MR
+    if (x+y+seed)%11==0 or (x*2-y+seed)%17==0:
+        return MH if (x+y)%3==0 else MO
+    return (*blend(MS[:3],((x*13+y*7+seed*3)%17)-8),255)
+def rect_points(x0,y0,x1,y1):
+    return {(x,y) for x in range(x0,x1) for y in range(y0,y1)}
+def molten_shape(p,w,h,points,seed=0):
+    for x,y in points:
+        edge=0 if any((x+dx,y+dy) not in points for dx,dy in [(1,0),(-1,0),(0,1),(0,-1)]) else 2
+        if edge==2 and any((x+dx,y+dy) not in points for dx,dy in [(2,0),(-2,0),(0,2),(0,-2)]): edge=1
+        put(p,w,h,x,y,molten_pixel(x,y,edge,seed))
+shapes={"helmet":[(5,5,27,19),(5,17,11,26),(21,17,27,26),(14,17,18,22)],"chestplate":[(8,5,24,28),(2,6,9,16),(23,6,30,16)],"leggings":[(6,5,26,14),(6,13,14,29),(18,13,26,29)],"boots":[(5,10,13,25),(19,10,27,25),(2,23,13,29),(19,23,30,29)]}
+for kind in ("ingot","helmet","chestplate","leggings","boots","sword","pickaxe","axe","shovel","hoe"):
+    p=canvas(32,32)
+    if kind=="ingot":
+        points={(x,y) for y in range(9,24) for x in range(4,28) if abs(x-15.5)<=11.5-max(0,12-y,y-20)}
+        molten_shape(p,32,32,points,1)
+        line(p,32,32,9,13,22,13,MH,2)
+        line(p,32,32,8,18,18,18,MO,2)
+    elif kind in shapes:
+        points=set().union(*(rect_points(*r) for r in shapes[kind]))
+        molten_shape(p,32,32,points,3)
+        if kind=="helmet": line(p,32,32,8,12,23,12,MO,2)
+        elif kind=="chestplate":
+            line(p,32,32,10,9,16,15,MO,2);line(p,32,32,16,15,22,9,MO,2)
+            line(p,32,32,16,15,16,24,MH,2)
+        elif kind=="leggings":
+            line(p,32,32,9,14,9,24,MO,2);line(p,32,32,22,14,22,24,MO,2)
+        else:
+            line(p,32,32,7,17,11,17,MH,2);line(p,32,32,21,17,25,17,MH,2)
+    else:
+        line(p,32,32,4,27,23,8,MD,5)
+        line(p,32,32,5,26,22,9,MR,2)
+        if kind=="sword":
+            points={(x,y) for y in range(2,27) for x in range(5,30) if -4<=x-y<=25 and abs(x+y-31)<=3}
+            molten_shape(p,32,32,points,4);line(p,32,32,15,16,27,4,MH,1);line(p,32,32,8,14,17,23,MO,3)
+        elif kind=="pickaxe":
+            points=rect_points(8,4,26,10)|rect_points(24,7,29,16)|rect_points(5,6,11,12)
+            molten_shape(p,32,32,points,5);line(p,32,32,11,6,24,6,MH,1)
+        elif kind=="axe":
+            points=rect_points(17,3,28,16)|rect_points(14,6,20,13)
+            molten_shape(p,32,32,points,6);line(p,32,32,25,5,25,14,MH,2)
+        elif kind=="shovel":
+            points={(x,y) for x in range(14,30) for y in range(2,18) if 9<=x-y<=25 and abs(x+y-31)<=4}
+            molten_shape(p,32,32,points,7);line(p,32,32,21,10,26,5,MO,1)
+        else:
+            points=rect_points(15,5,29,10)|rect_points(25,9,29,14)
+            molten_shape(p,32,32,points,8);line(p,32,32,17,7,26,7,MH,1)
+    png(ROOT/"item"/("soulforged_"+kind+".png"),32,32,p)
+# Preserve open helmet face, nose guard, and exposed hands.
+for layer in (1,2):
+    p=canvas(64,32)
+    for u,v,a,b,d,kind in [(0,0,8,8,8,"head"),(16,16,8,12,4,"body"),(40,16,4,12,4,"arm"),(0,16,4,12,4,"leg")]:
+        faces=[(u+d,v,a,d),(u+d+a,v,a,d),(u,v+d,d,b),(u+d,v+d,a,b),(u+d+a,v+d,d,b),(u+2*d+a,v+d,a,b)]
+        for face,(fx,fy,fw,fh) in enumerate(faces):
+            for yy in range(fh):
+                for xx in range(fw):
+                    if layer==1:
+                        if kind=="head" and face==3 and yy>=2 and 1<=xx<=6 and not (xx in (3,4) and yy<=5): continue
+                        if kind=="arm" and (face==1 or face>=2 and yy>=8): continue
+                        if kind=="leg" and (face==0 or face>=2 and yy<7): continue
+                    edge=min(xx,yy,fw-1-xx,fh-1-yy)
+                    c=molten_pixel(xx,yy,edge,face+layer*7)
+                    if face>=2 and yy==1: c=MR
+                    if face>=2 and kind=="arm" and yy==7: c=MO
+                    if face==3 and kind=="body" and xx in (3,4) and 2<=yy<=9: c=MH if yy%3==0 else MO
+                    if face==3 and kind=="head" and xx in (3,4) and 2<=yy<=5: c=MR
+                    put(p,64,32,fx+xx,fy+yy,c)
+    png(ROOT/"models"/"armor"/("soulforged_layer_%d.png"%layer),64,32,p)
+p=canvas(32,32)
+molten_shape(p,32,32,rect_points(5,3,27,29),10)
+line(p,32,32,9,10,16,5,MH,2);line(p,32,32,16,5,22,10,MH,2)
+line(p,32,32,16,9,16,24,MO,2);line(p,32,32,10,17,16,24,MH,2);line(p,32,32,16,24,22,17,MH,2)
+png(ROOT/"item"/"soulforged_upgrade_smithing_template.png",32,32,p)
+for face in ("top","side"):
+    p=canvas(16,16)
+    for y in range(16):
+        for x in range(16):
+            c=molten_pixel(x,y,min(x,y,15-x,15-y),11)
+            if face=="side" and 4<=x<=11 and 5<=y<=12:
+                c=MR if x in (4,11) or y in (5,12) else MH if (x+y)%3==0 else MO
+            if face=="top" and (x in (7,8) or abs(x-7.5)+abs(y-7.5) in (5,6)): c=MH
+            put(p,16,16,x,y,c)
+    png(ROOT/"block"/("soulforge_"+face+".png"),16,16,p)

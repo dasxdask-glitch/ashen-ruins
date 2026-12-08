@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "ashenruins:soulforged_helmet",
+    "ashenruins:soulforged_chestplate",
+    "ashenruins:soulforged_leggings",
+    "ashenruins:soulforged_boots"
+  ]
+}

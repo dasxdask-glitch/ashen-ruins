@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "ashenruins:soulforged_helmet",
+    "ashenruins:soulforged_chestplate",
+    "ashenruins:soulforged_leggings",
+    "ashenruins:soulforged_boots",
+    "ashenruins:soulforged_sword",
+    "ashenruins:sovereign_blade",
+    "ashenruins:soulforged_pickaxe",
+    "ashenruins:soulforged_axe",
+    "ashenruins:soulforged_shovel",
+    "ashenruins:soulforged_hoe"
+  ]
+}
