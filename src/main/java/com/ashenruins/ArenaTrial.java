@@ -72,7 +72,7 @@ public final class ArenaTrial {
     }
     public static int spawnWave(ServerLevel level,Sovereign boss,BlockPos altar,int wave){
         int count=wave==1?4:wave==2?5:6, spawned=0;
-        var players=level.players().stream().filter(p->p.isAlive()&&!p.isSpectator()&&!p.isCreative()&&ArenaEnvironment.room(altar,p.blockPosition())).toList();
+        var players=level.players().stream().filter(p->p.isAlive()&&!p.isSpectator()&&ArenaEnvironment.room(altar,p.blockPosition())).toList();
         if(players.isEmpty())return 0;
         for(int i=0;i<count;i++){
             EntityType<? extends Mob> type=wave==1?EntityType.ZOMBIFIED_PIGLIN:wave==2?EntityType.WITHER_SKELETON:(i%2==0?EntityType.PIGLIN_BRUTE:EntityType.WITHER_SKELETON);
@@ -90,7 +90,7 @@ public final class ArenaTrial {
                 if(!level.noCollision(mob))continue;
                 if(level.addFreshEntity(mob)){
                     var target=players.stream().min(java.util.Comparator.comparingDouble(mob::distanceToSqr)).orElse(players.get(0));
-                    mob.setTarget(target);
+                    if(!target.isCreative())mob.setTarget(target);
                     spawned++;break;
                 }
             }
