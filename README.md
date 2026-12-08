@@ -19,7 +19,7 @@ Upload a transparent square PNG named `sovereign_spear.png` into `custom_texture
 ## Optional boss music
 See `custom_music/README.md` for a local resource-pack template. No track is bundled. Music plays on clients while a living boss is within 48 blocks, loops and stops after the encounter; it uses the Music slider. Supply a recording you have permission to use.
 ## Build
-Actions > Build Ashen Ruins JAR > Artifacts. Extract the 2.8.3 jar. Local: Java 21, Gradle 8.12.1, Python 3; run python3 tools/generate_textures.py and python3 tools/generate_arena.py, then gradle build. Concept artwork is a visual reference, not the exact in-game model. Version 2.7 has not been playtested.
+Actions > Build Ashen Ruins JAR > Artifacts. Extract the 2.9.0 jar. Local: Java 21, Gradle 8.12.1, Python 3; run python3 tools/generate_textures.py and python3 tools/generate_arena.py, then gradle build. Concept artwork is a visual reference, not the exact in-game model. Version 2.7 has not been playtested.
 
 ## Arena generation troubleshooting
 Version 2.4.1 sets jigsaw depth to 1 (the template has no child connectors), and reduces random-spread spacing from 32 to 24 chunks, with separation 8. Try in a new world with Generate Structures enabled, or explore new Nether chunks in an existing world. Use `/locate structure ashenruins:cinder_colosseum` in the Nether. In a disposable test world, `/place template ashenruins:cinder_colosseum ~ ~ ~` directly places the 47x18x47 template; this overwrites blocks in its footprint. The arena template includes the central altar but no boss.
@@ -48,3 +48,6 @@ Soulforged materials and templates are no longer awarded by the victory chest. C
 Version 2.8.2 adds Repulse, a warned knockback wave for sustained close-range orbiting, with a nine-second cooldown. New colosseums have a 57x57x22 outer shell with an access shaft reaching above the lava sea surrounding the original 47x47 combat area, with a five-block dry buffer and roof. A ladder shaft at the east side of the arena provides an entrance above the usual lava level. Its direction rotates with the structure. Protection applies to the structure footprint. Existing arenas have lava cleared on summoning and periodically during combat. Spawn overrides and server events block ordinary mobs inside natural arenas, and nonpersistent stray mobs are removed during the fight. Named/persistent existing mobs are not deleted. Frontier Bosses is unchanged by this update.
 
 Version 2.8.3 also periodically clears lava near naturally generated arenas while players are inside, even between fights. Existing named or persistent mobs are not removed.
+
+## 2.9 — Nether Empress
+Redesigned Ashen Sovereign as a fully armored female Nether ruler: slim articulated silhouette, stepped crested helmet with masked glowing eyes, gold-edged segmented plate, pointed pauldrons, angular shield and long crimson cape (dark blue in phase 3). The original attack pivots, three-pronged spear, arena rules, rewards and combat stats are retained. The geometry and texture atlas are generated from matching cuboid coordinates. The new appearance requires client-side playtesting.
