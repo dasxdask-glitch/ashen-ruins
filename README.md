@@ -66,3 +66,6 @@ The 18-part hierarchy gives the upper body, elbows, wrists, knees, ankles, sword
 
 ## 3.0.1 — Animation and surface polish
 Remove duplicate and overlapping front armor plates; apply small depth separation to remaining coplanar faces. The redesigned fully covering cuirass uses a single prominent raised armor plate. The greatsword uses charcoal metal, pale edges and rune highlights; emissive masks match each phase. Nine-second intros and defeats now use shorter movement beats with pauses, including sword extraction, rise, shield adjustment and salute. Visual alignment and flicker require in-game confirmation.
+
+## 3.0.2 — Unmasked Empress
+Visible ash-toned face, glowing eyes, layered dark crimson hair with four animated hair parts, wrist-mounted shield with a grip, and a redesigned tapered greatsword with matching illuminated patterns on both broad faces. Existing combat mechanics and player item texture retained. Visual alignment requires playtesting.
