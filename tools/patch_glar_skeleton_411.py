@@ -147,7 +147,7 @@ for p in (root/"build.gradle",root/"src/main/resources/META-INF/neoforge.mods.to
 assets=root/"tools/generate_spartan_assets.py"
 s=assets.read_text()
 s=s.replace('skin=(173,128,92)','skin=(194,190,166)')
-mark=' im.save(R/f\\'textures/entity/{name}.png\\')'
+mark=" im.save(R/f'textures/entity/{name}.png')"
 # The original generator's local variable 'armed' identifies profession/armor.
 addition=""" # All eight roles now have an articulated bone skeleton. Atlas zones are independent of armor.
  for u,v,w,h,z in [(192,0,8,6,8),(192,17,6,2,6),(192,28,2,10,2),(204,28,6,1,4),(228,28,6,2,3),(192,44,2,6,2),(204,44,2,5,2),(216,44,3,3,3),(192,57,2,7,2),(204,57,2,6,2),(216,57,3,2,4)]:
