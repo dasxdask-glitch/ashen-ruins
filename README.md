@@ -144,3 +144,6 @@ Five waves totaling 55 custom troops (7, 9, 11, 13, 15). Guard/ranged/cleric ros
 
 ## 3.5.0 — Royal guard trial
 Three larger waves of 12, 16, 20 troops (48 total), including 34 melee troops. Two new custom entities: Imperial Sentinel with shield shockwave and Imperial Ember Knight with fire burst. Standard guards gain a sweep. Each special has a visible windup, attack pose, sound and recovery. West upper throne faces the entrance ladder; gate passage underneath stays clear. Older five-wave saves migrate safely. Optional wave track remains https://www.youtube.com/watch?v=7qDgZtiPHNA at assets/ashenruins/sounds/music/imperial_trial.ogg; the file itself must be supplied separately. Boss theme continues to use sovereign_theme.ogg. Gameplay testing pending.
+
+## 3.5.1 — Natural Empress voice revision
+Switches the Empress dialogue from British Kokoro bf_emma to American Kokoro af_heart, at normal speed, with only loudness normalization and no metallic echo, pitch shifting, or robotic fallback. Court praise retains bm_george. Per-line voice IDs are logged during generation for verification. Dialogue, gameplay, 750 HP, and music ducking remain unchanged. Voice quality still requires listening in game.
