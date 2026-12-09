@@ -21,7 +21,7 @@ s=s[:i]+'''        if(state()==IDLE||state()==SHIELD_ONLY){
             if(cooldown==0){
                 int[] moves=hasSpear()?(dist>5?new int[]{VOLLEY,SLAM}:new int[]{STRIKE,SWEEP,SLAM,COMBO}):new int[]{SLAM,COMBO,SWEEP};
                 int next=moves[random.nextInt(moves.length)];
-                if(next==lastMove&&moves.length>1)next=moves[(java.util.Arrays.binarySearch(moves,next)>=0?java.util.Arrays.binarySearch(moves,next)+1:1)%moves.length];
+                if(next==lastMove&&moves.length>1){for(int k=0;k<moves.length;k++){if(moves[k]==next){next=moves[(k+1)%moves.length];break;}}}
                 if(dist<=6.5||next==VOLLEY&&dist<=18){
                     getNavigation().stop();lastMove=next;state(next);
                     if(next==SLAM||next==SWEEP||next==COMBO) sound(SoundEvents.ARMOR_EQUIP_IRON.value(),1.1F,.7F);
