@@ -1,6 +1,7 @@
 name: Build Ashen Ruins JAR
 on:
   push:
+    branches-ignore: [glar-4.1-rebuild]
   workflow_dispatch:
 permissions:
   contents: read
