@@ -12,6 +12,13 @@ for name in speech:
  (a/"sounds/voice"/(name+".ogg")).unlink(missing_ok=True)
 p.write_text(json.dumps(j,indent=2)+"\n")
 
+# Give the existing nonverbal imperial unit effects more weight without altering boss music.
+for p in (a/"sounds/unit").glob("*.ogg"):
+ if p.stem.startswith("iron_"):continue
+ tmp=p.with_name(p.stem+".tmp.ogg")
+ subprocess.run(["ffmpeg","-v","error","-y","-i",str(p),"-af","aresample=44100,asetrate=36000,aresample=44100,equalizer=f=180:t=q:w=1.1:g=3,acompressor=threshold=0.15:ratio=2.2:attack=10:release=100,volume=1.15,alimiter=limit=0.94","-c:a","libvorbis","-q:a","5",str(tmp)],check=True)
+ tmp.replace(p)
+
 # All ordinary chests and vaults receive a conservative reduction to rare materials.
 # Never give the Molten Ingot through a vault chest.
 rare={"minecraft:ancient_debris","minecraft:netherite_scrap","minecraft:netherite_ingot"}
@@ -134,7 +141,7 @@ with zipfile.ZipFile(core,"w",zipfile.ZIP_DEFLATED) as z:
 # NBT text fields and compound keys are length-prefixed too. Decode them with the
 # already-authored template codec, rather than doing unsafe raw byte replacement.
 capital=Path(__file__).with_name("patch_glar_capital_412.py").read_text()
-codec={}
+codec={"struct":struct}
 exec(capital[capital.index("fmt="):capital.index("class Template:")],codec)
 def rename_tag(t,v):
  if t==8:return v.replace("glar","glr").replace("GLAR","GLR")
