@@ -1,8 +1,8 @@
-name: Build GLAR 4.1.0
+name: Build GLAR 4.1.1
 on:
   push:
     branches: [glar-4.1-rebuild]
-    paths: ['GLAR-4.1.0-Rebuild-Source*.zip', '.github/workflows/build-glar.yml']
+    paths: ['GLAR-4.1.0-Rebuild-Source*.zip', '.github/workflows/build-glar.yml', 'tools/patch_glar_*_411.py']
   workflow_dispatch:
 concurrency:
   group: glar-rebuild-${{ github.ref }}
@@ -35,11 +35,17 @@ jobs:
           assert old in text, "Expected chest naming call not found"
           p.write_text(text.replace(old, ""))
           PY
+      - name: Apply GLAR 4.1.1 updates
+        run: |
+          python3 -m pip install Pillow
+          python3 tools/patch_glar_guard_411.py glar-build/GLAR-4.1.0-rebuild
+          python3 tools/patch_glar_skeleton_411.py glar-build/GLAR-4.1.0-rebuild
+          python3 tools/patch_glar_world_411.py glar-build/GLAR-4.1.0-rebuild
       - name: Compile NeoForge mod
         working-directory: glar-build/GLAR-4.1.0-rebuild
         run: gradle --no-daemon build --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: GLAR-4.1.0-NeoForge-1.21.1
+          name: GLAR-4.1.1-NeoForge-1.21.1
           path: glar-build/GLAR-4.1.0-rebuild/build/libs/*.jar
           if-no-files-found: error
