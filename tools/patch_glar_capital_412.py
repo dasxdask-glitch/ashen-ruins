@@ -107,6 +107,38 @@ for x in (90,95):
   t.set(x,4,z,"lantern",hanging="false",waterlogged="false")
 for x in range(92,94):
  for z in range(86,99):t.set(x,3,z,"red_carpet")
+# Close irregular facade gaps and use matching centered arches at the
+# archive and brewery. Retain the original material stripes and roof.
+for z in (19,85):
+ for x in range(85,101):
+  for y in range(3,11):
+   opening=91<=x<=93 and 3<=y<=5
+   if opening:t.set(x,y,z,"air")
+   elif t.name_at(x,y,z) in ("minecraft:air","minecraft:cave_air"):
+    t.set(x,y,z,"red_nether_bricks" if y in (5,10) else "polished_blackstone_bricks")
+# Barracks doorway: preserve the central entry, close unintended openings above it.
+for z in range(49,56):
+ for y in range(3,11):
+  if 51<=z<=53 and y<=5:t.set(17,y,z,"air")
+  elif t.name_at(17,y,z)=="minecraft:air":
+   t.set(17,y,z,"red_nether_bricks" if y in (5,10) else "polished_blackstone_bricks")
+# Consolidate existing supply containers into supported, orderly pairs against
+# the walls. Preserve each chest's original loot table; never modify vault chests.
+for old,new,facing in [
+ ((7,3,32),(5,3,32),"east"),((14,3,72),(16,3,71),"west"),
+ ((98,3,32),(99,3,34),"west"),
+ ((99,3,39),(99,3,40),"west"),((99,3,45),(99,3,44),"west"),
+ ((99,3,63),(99,3,62),"west"),((99,3,70),(99,3,66),"west"),
+ ((5,3,36),(5,3,34),"east"),((5,3,57),(5,3,58),"east"),
+ ((16,3,67),(16,3,69),"west")
+]:
+ b=t.at.get(old)
+ if b and b.get("nbt",(10,{}))[1].get("LootTable") and t.name_at(*new)=="minecraft:air":
+  n=copy.deepcopy(b["nbt"][1]);n["id"]=(8,"minecraft:barrel")
+  for axis,v in zip("xyz",new):
+   if axis in n:n[axis]=(3,v)
+  t.set(*new,"barrel",n,facing=facing,open="false")
+  t.set(*old,"air")
 # Only essential wall-mounted signs, at an adjacent solid surface.
 for x,y,z,facing,support,label,subtitle in [
  (89,4,20,"south",(89,4,19),"Imperial Archive","Research"),
@@ -125,10 +157,10 @@ for x1,x2,z1,z2 in ((26,30,26,30),(74,78,26,30),(26,30,74,78),(74,78,74,78)):
 # Replace the two ladder shafts and the 23-block roof passage with one compact
 # access shaft. Keep a ladder from the roof to the district because it spawns at Y=5.
 t.fill(75,3,49,80,18,55,"air")
-t.fill(74,22,49,80,39,55,"air")
-t.fill(86,34,49,104,39,55,"air")
+t.fill(74,19,49,80,39,55,"blackstone")
+t.fill(86,34,49,104,39,55,"blackstone")
 # Remove old horizontal tunnel terminus and upper landing, then cap the surviving shaft.
-t.fill(81,34,49,85,39,55,"air")
+t.fill(81,34,49,85,39,55,"blackstone")
 for y in range(3,35):
  for x in range(81,86):
   for z in range(50,55):
@@ -144,6 +176,11 @@ for x in range(81,86):
  for z in range(50,55):
   if x in (81,85) or z in (50,54):t.set(x,35,z,"polished_blackstone_bricks")
 t.set(81,35,52,"air")
+for y in range(36,40):
+ for x in range(82,85):
+  for z in range(51,54):t.set(x,y,z,"air")
+ t.set(85,y,52,"polished_blackstone_bricks")
+ t.set(84,y,52,"ladder",facing="west",waterlogged="false")
 # Ensure the ladder at the top has a solid backing block and a safe exit.
 t.set(85,35,52,"polished_blackstone_bricks")
 t.set(84,35,52,"ladder",facing="west",waterlogged="false")
