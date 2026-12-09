@@ -273,3 +273,50 @@ t=t.replace("fill(24,2,40,41,2,58,'smooth_stone')","fill(24,2,40,41,2,58,'smooth
 t=t.replace("48.0 if name in ('spartan_guard','spartan_archer') else 24.0","80.0 if name=='spartan_guard' else 50.0 if name=='spartan_archer' else 24.0")
 p.write_text(t);subprocess.run([sys.executable,str(p)],check=True)
 print("Atreyos 700 HP, three escalating phases, dark steel armor, giant spear and sword, cyan emissive eyes, stronger slam, Reinforced Steel gear, persistent trade ranks and wider alleys.")
+
+# Newly generated chunks can receive leaves from trees in adjacent chunks.
+# Limit cleanup to naturally decaying leaves within Ironhold, never player
+# placed persistent leaves. Use a queue so generation itself is not blocked.
+(s/"IronholdFoliage.java").write_text("""package com.glar.ironhold;
+import java.util.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.level.ChunkEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+@EventBusSubscriber(modid="glar")
+public final class IronholdFoliage {
+    private static final Map<ServerLevel,ArrayDeque<ChunkPos>> pending=new WeakHashMap<>();
+    @SubscribeEvent public static void load(ChunkEvent.Load e){
+        if(e.isNewChunk()&&e.getLevel() instanceof ServerLevel l)
+            pending.computeIfAbsent(l,k->new ArrayDeque<>()).add(e.getChunk().getPos());
+    }
+    @SubscribeEvent public static void tick(LevelTickEvent.Post e){
+        if(!(e.getLevel() instanceof ServerLevel l))return;
+        var q=pending.get(l);if(q==null||q.isEmpty())return;
+        ChunkPos cp=q.poll();
+        if(!l.hasChunk(cp.x,cp.z))return;
+        var structure=l.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).get(Ironhold.id("ironhold"));
+        if(structure==null)return;
+        for(var start:l.structureManager().startsForStructure(cp,x->x==structure)){
+            if(!start.isValid())continue;
+            BoundingBox b=start.getPieces().getFirst().getBoundingBox();
+            int x0=Math.max(cp.getMinBlockX(),b.minX()),x1=Math.min(cp.getMaxBlockX(),b.maxX());
+            int z0=Math.max(cp.getMinBlockZ(),b.minZ()),z1=Math.min(cp.getMaxBlockZ(),b.maxZ());
+            int y0=Math.max(l.getMinBuildHeight(),b.minY()+3),y1=Math.min(l.getMaxBuildHeight()-1,b.maxY());
+            BlockPos.MutableBlockPos pos=new BlockPos.MutableBlockPos();
+            for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++)for(int y=y0;y<=y1;y++){
+                pos.set(x,y,z);var st=l.getBlockState(pos);
+                if(st.is(BlockTags.LEAVES)&&st.hasProperty(LeavesBlock.PERSISTENT)&&!st.getValue(LeavesBlock.PERSISTENT))
+                    l.setBlock(pos,Blocks.AIR.defaultBlockState(),3);
+            }
+        }
+    }
+}
+""")
