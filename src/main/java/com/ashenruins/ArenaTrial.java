@@ -54,41 +54,45 @@ public final class ArenaTrial {
             }
         }
     }
-    // Elevated diagonal balcony, clear of all four cardinal gate lanes.
+    // West upper balcony, centered opposite the east entrance ladder.
     public static Vec3 throne(ServerLevel level,BlockPos altar){
-        // Remove the previous version's throne only when its distinctive blocks still match.
-        BlockPos old=altar.offset(0,0,13);
-        if(level.getBlockState(old.above(3)).is(Blocks.POLISHED_BLACKSTONE_BRICKS)&&level.getBlockState(old.offset(0,6,2)).is(Blocks.GILDED_BLACKSTONE)){
-            for(int dx=-2;dx<=2;dx++)for(int dz=-1;dz<=1;dz++)for(int y=1;y<=3;y++){
-                BlockPos p=old.offset(dx,y,dz);
-                if(level.getBlockState(p).is(y==3?Blocks.POLISHED_BLACKSTONE_BRICKS:Blocks.BLACKSTONE))level.setBlock(p,Blocks.AIR.defaultBlockState(),3);
-            }
-            for(int dx=-2;dx<=2;dx++)for(int y=4;y<=6;y++){
-                BlockPos p=old.offset(dx,y,2);
-                if(level.getBlockState(p).is(y==6||Math.abs(dx)==2?Blocks.GILDED_BLACKSTONE:Blocks.POLISHED_BLACKSTONE_BRICKS))level.setBlock(p,Blocks.AIR.defaultBlockState(),3);
-            }
-        }
-        BlockPos seat=altar.offset(11,0,11);
+        BlockPos seat=altar.offset(-20,0,0);
         if(!level.hasChunkAt(seat))return Vec3.atBottomCenterOf(altar.above());
-        for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){
-            BlockPos p=seat.offset(dx,7,dz);
-            if(level.getBlockState(p).isAir()&&level.getEntitiesOfClass(Player.class,new AABB(p)).isEmpty())
-                level.setBlock(p,(Math.abs(dx)==2||Math.abs(dz)==2?Blocks.GILDED_BLACKSTONE:Blocks.POLISHED_BLACKSTONE_BRICKS).defaultBlockState(),3);
+        // Remove the former diagonal throne only when its distinctive platform and crest match.
+        BlockPos old=altar.offset(11,0,11);
+        if(level.hasChunkAt(old)&&level.getBlockState(old.above(7)).is(Blocks.POLISHED_BLACKSTONE_BRICKS)&&level.getBlockState(old.offset(0,11,2)).is(Blocks.GILDED_BLACKSTONE)){
+            for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){
+                BlockPos p=old.offset(dx,7,dz);
+                if(level.getBlockState(p).is(Math.abs(dx)==2||Math.abs(dz)==2?Blocks.GILDED_BLACKSTONE:Blocks.POLISHED_BLACKSTONE_BRICKS))level.setBlock(p,Blocks.AIR.defaultBlockState(),3);
+            }
+            for(int dx=-2;dx<=2;dx++)for(int y=8;y<=11;y++){
+                BlockPos p=old.offset(dx,y,2);
+                if(level.getBlockState(p).is(y==11||Math.abs(dx)==2?Blocks.GILDED_BLACKSTONE:Blocks.POLISHED_BLACKSTONE_BRICKS))level.setBlock(p,Blocks.AIR.defaultBlockState(),3);
+            }
+            for(int dx:new int[]{-2,2})for(int dz:new int[]{-2,2}){
+                int ax=Math.abs(11+dx),az=Math.abs(11+dz),rad=Math.max(Math.max(ax,az),(ax+az+1)/2+3);
+                int terrain=rad>=16?Math.min(10,rad-11)-2:0;
+                for(int y=Math.max(1,terrain+1);y<7;y++){
+                    BlockPos p=old.offset(dx,y,dz);
+                    if(level.getBlockState(p).is(Blocks.POLISHED_BLACKSTONE_BRICKS))level.setBlock(p,Blocks.AIR.defaultBlockState(),3);
+                }
+            }
         }
-        for(int dx:new int[]{-2,2})for(int dz:new int[]{-2,2})for(int y=1;y<7;y++){
-            BlockPos p=seat.offset(dx,y,dz);
+        // Keep the original arch and every block below the balcony untouched.
+        for(int dx=-1;dx<=2;dx++)for(int dz=-3;dz<=3;dz++){
+            BlockPos p=seat.offset(dx,9,dz);
             if(level.getBlockState(p).isAir()&&level.getEntitiesOfClass(Player.class,new AABB(p)).isEmpty())
-                level.setBlock(p,Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(),3);
+                level.setBlock(p,(Math.abs(dz)==3||dx==2?Blocks.GILDED_BLACKSTONE:Blocks.POLISHED_BLACKSTONE_BRICKS).defaultBlockState(),3);
         }
-        for(int dx=-2;dx<=2;dx++)for(int y=8;y<=11;y++){
-            BlockPos p=seat.offset(dx,y,2);
+        for(int dz=-2;dz<=2;dz++)for(int y=10;y<=13;y++){
+            BlockPos p=seat.offset(-2,y,dz);
             if(level.getBlockState(p).isAir()&&level.getEntitiesOfClass(Player.class,new AABB(p)).isEmpty())
-                level.setBlock(p,(y==11||Math.abs(dx)==2?Blocks.GILDED_BLACKSTONE:Blocks.POLISHED_BLACKSTONE_BRICKS).defaultBlockState(),3);
+                level.setBlock(p,(y==13||Math.abs(dz)==2?Blocks.GILDED_BLACKSTONE:Blocks.POLISHED_BLACKSTONE_BRICKS).defaultBlockState(),3);
         }
-        return Vec3.atBottomCenterOf(seat.above(8));
+        return Vec3.atBottomCenterOf(seat.above(10));
     }
-    private static final int[][] WAVE_ROLES={{4,2,1},{5,3,1},{6,3,2},{7,4,2},{8,5,2}};
-    public static int waveSize(int wave){int[] roles=WAVE_ROLES[Math.max(0,Math.min(WAVE_ROLES.length-1,wave-1))];return roles[0]+roles[1]+roles[2];}
+    private static final int[][] WAVE_ROLES={{5,2,1,3,1},{6,3,2,3,2},{7,4,2,4,3}};
+    public static int waveSize(int wave){int[] roles=WAVE_ROLES[Math.max(0,Math.min(WAVE_ROLES.length-1,wave-1))];return java.util.Arrays.stream(roles).sum();}
     public static int spawnWave(ServerLevel level,Sovereign boss,BlockPos altar,int wave,int alreadySpawned){
         int[] roles=WAVE_ROLES[Math.max(0,Math.min(WAVE_ROLES.length-1,wave-1))];
         int count=waveSize(wave), spawned=0;
@@ -96,7 +100,15 @@ public final class ArenaTrial {
         if(players.isEmpty())return 0;
         for(int i=alreadySpawned;i<count;i++){
             boolean placed=false;
-            EntityType<? extends Mob> type=i<roles[0]?AshenRuins.IMPERIAL_GUARD.get():i<roles[0]+roles[1]?AshenRuins.IMPERIAL_PYROMANCER.get():AshenRuins.IMPERIAL_CLERIC.get();
+            int index=i,role=0;
+            while(role<roles.length-1&&index>=roles[role]){index-=roles[role];role++;}
+            EntityType<? extends Mob> type=switch(role){
+                case 0->AshenRuins.IMPERIAL_GUARD.get();
+                case 1->AshenRuins.IMPERIAL_PYROMANCER.get();
+                case 2->AshenRuins.IMPERIAL_CLERIC.get();
+                case 3->AshenRuins.IMPERIAL_SENTINEL.get();
+                default->AshenRuins.IMPERIAL_EMBER_KNIGHT.get();
+            };
             for(int attempt=0;attempt<60;attempt++){
                 int slot=(i*7+attempt)%60;
                 int gate=slot%4, axis=gate/2, sign=gate%2==0?-1:1,dist=20-(slot/4)%5, side=(slot/20)-1;

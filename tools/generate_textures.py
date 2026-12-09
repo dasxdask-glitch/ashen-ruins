@@ -435,7 +435,7 @@ for kind,u,v,a,b,d in [("head",0,0,8,8,8),("body",16,16,8,12,4),("arm",40,16,4,1
 png(ROOT/"entity"/"empress_attendant.png",64,64,p)
 
 # Imperial troop skins, distinct humanoid silhouettes and role palettes.
-for role,base,trim in [("guard",(52,38,47),(202,145,54)),("pyromancer",(112,24,16),(255,122,41)),("cleric",(35,65,66),(125,228,188))]:
+for role,base,trim in [("guard",(52,38,47),(202,145,54)),("pyromancer",(112,24,16),(255,122,41)),("cleric",(35,65,66),(125,228,188)),("sentinel",(51,55,72),(223,188,109)),("ember_knight",(101,32,28),(255,171,50))]:
     p=canvas(64,64)
     for kind,u,v,a,b,d in [("head",0,0,8,8,8),("body",16,16,8,12,4),("arm",40,16,4,12,4),("arm",32,48,4,12,4),("leg",0,16,4,12,4),("leg",16,48,4,12,4)]:
         for face,(fx,fy,fw,fh) in enumerate([(u+d,v,a,d),(u+d+a,v,a,d),(u,v+d,d,b),(u+d,v+d,a,b),(u+d+a,v+d,d,b),(u+2*d+a,v+d,a,b)]):

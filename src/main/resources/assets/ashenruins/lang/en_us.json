@@ -54,7 +54,7 @@
   "dialogue.ashenruins.entrance": "Ashen Empress: Welcome, challenger. You stand before the Gilded Empress. Touch the altar with an empty hand to accept my trial, or depart in peace.",
   "dialogue.ashenruins.wave1": "Ashen Empress: Guards, test our guest.",
   "dialogue.ashenruins.wave2": "Ashen Empress: Impressive. Let us see what you can truly endure.",
-  "dialogue.ashenruins.wave3": "Ashen Empress: You have survived my soldiers. Now face the imperial legion.",
+  "dialogue.ashenruins.wave3": "Ashen Empress: One final trial. My royal guard awaits. Show me your resolve.",
   "dialogue.ashenruins.leap": "Ashen Empress: Enough. Now you shall face the Empress.",
   "dialogue.ashenruins.phase2": "Ashen Empress: My patience has turned to flame.",
   "dialogue.ashenruins.phase3": "Ashen Empress: Behold the fire of my sovereign soul.",
@@ -65,5 +65,7 @@
   "entity.ashenruins.imperial_pyromancer": "Imperial Pyromancer",
   "entity.ashenruins.imperial_cleric": "Imperial Cleric",
   "dialogue.ashenruins.wave4": "Ashen Empress: My finest retainers await. Do not disappoint me.",
-  "dialogue.ashenruins.wave5": "Ashen Empress: One final trial. Let my court witness your resolve."
+  "dialogue.ashenruins.wave5": "Ashen Empress: One final trial. Let my court witness your resolve.",
+  "entity.ashenruins.imperial_sentinel": "Imperial Sentinel",
+  "entity.ashenruins.imperial_ember_knight": "Imperial Ember Knight"
 }

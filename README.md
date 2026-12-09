@@ -141,3 +141,6 @@ Three distinct custom troops (melee guard, ranged pyromancer, healing cleric), w
 
 ## 3.4.9 — Expanded Imperial Trial
 Five waves totaling 55 custom troops (7, 9, 11, 13, 15). Guard/ranged/cleric rosters are 4/2/1, 5/3/1, 6/3/2, 7/4/2, 8/5/2. Armor scaling is capped at the previous third-wave values. Spawn retries preserve partial roster progress rather than skipping missing mobs. New neural voice lines for waves four and five; gates and wave music persist until the last wave is cleared. Old saved leap/combat stages migrate to the new stage indices. 32 court attendants and 750 HP retained. Gameplay testing pending.
+
+## 3.5.0 — Royal guard trial
+Three larger waves of 12, 16, 20 troops (48 total), including 34 melee troops. Two new custom entities: Imperial Sentinel with shield shockwave and Imperial Ember Knight with fire burst. Standard guards gain a sweep. Each special has a visible windup, attack pose, sound and recovery. West upper throne faces the entrance ladder; gate passage underneath stays clear. Older five-wave saves migrate safely. Optional wave track remains https://www.youtube.com/watch?v=7qDgZtiPHNA at assets/ashenruins/sounds/music/imperial_trial.ogg; the file itself must be supplied separately. Boss theme continues to use sovereign_theme.ogg. Gameplay testing pending.

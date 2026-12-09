@@ -30,7 +30,7 @@ public final class Sovereign extends Monster {
     private net.minecraft.core.BlockPos arenaAltar;
     private boolean victoryRewardCreated;
     // Stage 0 is an optional audience; 1-3 are trials, 4 is the leap, 5 is normal combat.
-    private static final int TRIAL_WAVES=5, TRIAL_LEAP_STAGE=TRIAL_WAVES+1, TRIAL_COMBAT=TRIAL_WAVES+2;
+    private static final int TRIAL_WAVES=3, TRIAL_LEAP_STAGE=TRIAL_WAVES+1, TRIAL_COMBAT=TRIAL_WAVES+2;
     private int trialStage=TRIAL_COMBAT, trialWait=40, trialSpawned=0, trialLeap;
     private boolean audienceGreeted;
     private Vec3 throneStart=Vec3.ZERO;
@@ -60,7 +60,7 @@ public final class Sovereign extends Monster {
         if(trialStage<TRIAL_LEAP_STAGE) {
             entityData.set(ATTACK,THRONE);
             Vec3 throne=ArenaTrial.throne(server,arenaAltar);
-            setPos(throne.x,throne.y,throne.z);setYRot(135);setYHeadRot(135);yBodyRot=135;
+            setPos(throne.x,throne.y,throne.z);setYRot(-90);setYHeadRot(-90);yBodyRot=-90;
             entityData.set(FRAME,Math.floorMod(tickCount,1200));
             if(trialStage==0){
                 if(!audienceGreeted){audienceGreeted=true;speak(server,"entrance");}
@@ -367,13 +367,16 @@ public final class Sovereign extends Monster {
         arenaAltar = tag.contains("ArenaAltar") ? net.minecraft.core.BlockPos.of(tag.getLong("ArenaAltar")) : null;
         victoryRewardCreated = tag.getBoolean("VictoryRewardCreated");
         int savedStage=tag.contains("TrialStage")?tag.getInt("TrialStage"):TRIAL_COMBAT;
-        if(tag.contains("TrialStage")&&tag.getInt("TrialWaveCount")<TRIAL_WAVES){
-            if(savedStage==4)savedStage=TRIAL_LEAP_STAGE;
-            else if(savedStage>=5)savedStage=TRIAL_COMBAT;
+        int oldWaveCount=tag.contains("TrialWaveCount")?tag.getInt("TrialWaveCount"):3;
+        boolean finishingOldTrial=tag.contains("TrialStage")&&savedStage>TRIAL_WAVES&&savedStage<=oldWaveCount;
+        if(tag.contains("TrialStage")){
+            if(savedStage==oldWaveCount+1)savedStage=TRIAL_LEAP_STAGE;
+            else if(savedStage>=oldWaveCount+2)savedStage=TRIAL_COMBAT;
+            else if(finishingOldTrial)savedStage=TRIAL_WAVES;
         }
         trialStage=Math.max(0,Math.min(TRIAL_COMBAT,savedStage));
         entityData.set(MUSIC_STAGE,trialStage==0?0:trialStage<TRIAL_LEAP_STAGE?1:2);
-        gateTicks=tag.getInt("GateTicks");trialWait=tag.getInt("TrialWait");trialSpawned=tag.getInt("TrialSpawned");trialLeap=tag.getInt("TrialLeap");
+        gateTicks=tag.getInt("GateTicks");trialWait=tag.getInt("TrialWait");trialSpawned=finishingOldTrial?ArenaTrial.waveSize(TRIAL_WAVES):tag.getInt("TrialSpawned");trialLeap=tag.getInt("TrialLeap");
         audienceGreeted=tag.getBoolean("AudienceGreeted");throneStart=new Vec3(tag.getDouble("ThroneX"),tag.getDouble("ThroneY"),tag.getDouble("ThroneZ"));
         emptySince=tag.contains("ArenaEmptySince")?tag.getLong("ArenaEmptySince"):-1;
         entityData.set(ATTACK,tag.contains("AwakeningFrame")?AWAKENING:IDLE);
