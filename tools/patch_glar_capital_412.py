@@ -66,7 +66,7 @@ assert t.nbt["size"][1][1]==[105,40,105]
 # Archive: centered circulation, matching stacks, research tables, two storage barrels.
 # Keep the enclosing walls and ceiling unchanged.
 for pos,_ in t.signs():t.set(*pos,"air")
-t.fill(86,3,5,99,10,19,"air")
+t.fill(86,3,5,99,10,18,"air")
 # paired bookshelf stacks with access aisles on both sides
 for x in (86,87,98,99):
  for z in (7,8,9,10,13,14,15,16):
@@ -109,8 +109,8 @@ for x in range(92,94):
  for z in range(86,99):t.set(x,3,z,"red_carpet")
 # Only essential wall-mounted signs, at an adjacent solid surface.
 for x,y,z,facing,support,label,subtitle in [
- (89,4,5,"south",(89,4,4),"Imperial Archive","Research"),
- (89,4,99,"north",(89,4,100),"Imperial Brewery","Potion supplies"),
+ (89,4,20,"south",(89,4,19),"Imperial Archive","Research"),
+ (89,4,84,"north",(89,4,85),"Imperial Brewery","Potion supplies"),
  (7,4,19,"south",(7,4,18),"Royal Vault","Empress Key")
 ]:
  if t.name_at(*support) not in ("minecraft:air","minecraft:cave_air"):
@@ -124,7 +124,7 @@ for x1,x2,z1,z2 in ((26,30,26,30),(74,78,26,30),(26,30,74,78),(74,78,74,78)):
     if t.name_at(x,y,z)=="minecraft:blackstone":t.set(x,y,z,"air")
 # Replace the two ladder shafts and the 23-block roof passage with one compact
 # access shaft. Keep a ladder from the roof to the district because it spawns at Y=5.
-t.fill(74,3,49,80,18,55,"air")
+t.fill(75,3,49,80,18,55,"air")
 t.fill(74,22,49,80,39,55,"air")
 t.fill(86,34,49,104,39,55,"air")
 # Remove old horizontal tunnel terminus and upper landing, then cap the surviving shaft.
@@ -155,6 +155,9 @@ for e in t.nbt["entities"][1][1]:
  else:continue
  if "blockPos" in e:e["blockPos"]=(9,(3,[int(v) for v in p]))
  if "Pos" in n:n["Pos"]=(9,(6,p.copy()))
+# Add the new registered merchant on the brewery's clear central path.
+merchant_pos=[92.5,3.0,87.5]
+t.nbt["entities"][1][1].append({"pos":(9,(6,merchant_pos)),"blockPos":(9,(3,[92,3,87])),"nbt":(10,{"id":(8,"glar:imperial_merchant"),"PersistenceRequired":(1,1),"Invulnerable":(1,0),"Rotation":(9,(5,[0.0,0.0]))})})
 # Remove all but one wall-mounted sign from the outpost, already patched by 4.1.1.
 out=Template(D/"structure/imperial_outpost.nbt")
 for pos,_ in out.signs():out.set(*pos,"air")
