@@ -1,8 +1,8 @@
-name: Build GLAR 4.1.1
+name: Build GLR 4.1.2
 on:
   push:
     branches: [glar-4.1-rebuild]
-    paths: ['GLAR-4.1.0-Rebuild-Source*.zip', '.github/workflows/build-glar.yml', 'tools/patch_glar_*_411.py']
+    paths: ['GLAR-4.1.0-Rebuild-Source*.zip', '.github/workflows/build-glar.yml', 'tools/patch_glar_*_411.py', 'tools/patch_glar_*_412.py', 'tools/patch_glr_*_412.py']
   workflow_dispatch:
 concurrency:
   group: glar-rebuild-${{ github.ref }}
@@ -41,11 +41,18 @@ jobs:
           python3 tools/patch_glar_guard_411.py glar-build/GLAR-4.1.0-rebuild
           python3 tools/patch_glar_skeleton_411.py glar-build/GLAR-4.1.0-rebuild
           python3 tools/patch_glar_world_411.py glar-build/GLAR-4.1.0-rebuild
+      - name: Apply GLR 4.1.2 updates
+        run: |
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          python3 tools/patch_glar_capital_412.py glar-build/GLAR-4.1.0-rebuild
+          python3 tools/patch_glr_citizens_412.py glar-build/GLAR-4.1.0-rebuild
+          python3 tools/patch_glr_empire_412.py glar-build/GLAR-4.1.0-rebuild
+          python3 tools/patch_glr_finalize_412.py glar-build/GLAR-4.1.0-rebuild
       - name: Compile NeoForge mod
         working-directory: glar-build/GLAR-4.1.0-rebuild
         run: gradle --no-daemon build --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: GLAR-4.1.1-NeoForge-1.21.1
+          name: GLR-4.1.2-NeoForge-1.21.1
           path: glar-build/GLAR-4.1.0-rebuild/build/libs/*.jar
           if-no-files-found: error
