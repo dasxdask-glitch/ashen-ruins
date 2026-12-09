@@ -320,3 +320,36 @@ public final class IronholdFoliage {
     }
 }
 """)
+
+# Reinforced Steel smithing template: an original 16px engraved tablet in
+# the Silence-trim visual style, with stepped dark-steel edges and cyan inlay.
+# Keep the existing item ID, recipe and model texture reference.
+template=Image.new("RGBA",(16,16));draw=ImageDraw.Draw(template)
+rows=[
+"................",
+"....OOOOOOOO....",
+"...OhhhhhhhhO...",
+"..OhMMMMMMMMdO..",
+"..OhMddAAddMdO..",
+".OhMMdAMMAdMMdO.",
+".OhMdAMddMAdMdO.",
+".OhMAMdMMdMAMdO.",
+".OhMdAMddMAdMdO.",
+".OhMMdAMMAdMMdO.",
+"..OhMddAAddMdO..",
+"..OhMMMMMMMMdO..",
+"...OddddddddO...",
+"....OOOOOOOO....",
+"................",
+"................"
+]
+palette={"O":(28,36,43,255),"h":(137,151,160,255),"M":(75,88,98,255),"d":(43,54,64,255),"A":(58,178,202,255)}
+assert len(rows)==16 and all(len(row)==16 for row in rows)
+for yy,row in enumerate(rows):
+ for xx,key in enumerate(row):
+  if key!=".":draw.point((xx,yy),fill=palette[key])
+draw.point((7,4),fill=(116,218,231,255));draw.point((6,6),fill=(101,209,224,255))
+template.save(a/"textures/item/gladiator_upgrade_template.png")
+# Verify that the template remains a normal 16x16 transparent item sprite.
+assert Image.open(a/"textures/item/gladiator_upgrade_template.png").size==(16,16)
+print("Reinforced Steel upgrade template: dark steel, engraved symmetric pattern and restrained cyan inlay.")
