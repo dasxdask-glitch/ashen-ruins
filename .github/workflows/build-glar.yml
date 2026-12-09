@@ -1,8 +1,8 @@
-name: Build GLR 4.1.2
+name: Build GLR 4.1.3
 on:
   push:
     branches: [glar-4.1-rebuild]
-    paths: ['GLAR-4.1.0-Rebuild-Source*.zip', '.github/workflows/build-glar.yml', 'tools/patch_glar_*_411.py', 'tools/patch_glar_*_412.py', 'tools/patch_glr_*_412.py']
+    paths: ['GLAR-4.1.0-Rebuild-Source*.zip', '.github/workflows/build-glar.yml', 'tools/patch_glar_*_411.py', 'tools/patch_glar_*_412.py', 'tools/patch_glr_*_412.py', 'tools/patch_glr_*_413.py']
   workflow_dispatch:
 concurrency:
   group: glar-rebuild-${{ github.ref }}
@@ -47,12 +47,20 @@ jobs:
           python3 tools/patch_glar_capital_412.py glar-build/GLAR-4.1.0-rebuild
           python3 tools/patch_glr_citizens_412.py glar-build/GLAR-4.1.0-rebuild
           python3 tools/patch_glr_empire_412.py glar-build/GLAR-4.1.0-rebuild
+          python3 tools/patch_glr_village_413.py glar-build/GLAR-4.1.0-rebuild
+          python3 tools/patch_glr_equipment_413.py glar-build/GLAR-4.1.0-rebuild
           python3 tools/patch_glr_finalize_412.py glar-build/GLAR-4.1.0-rebuild
+          python3 - <<'PY'
+          from pathlib import Path
+          root=Path("glar-build/GLAR-4.1.0-rebuild")
+          for p in (root/"build.gradle",root/"src/main/resources/META-INF/neoforge.mods.toml"):
+              p.write_text(p.read_text().replace("4.1.2","4.1.3"))
+          PY
       - name: Compile NeoForge mod
         working-directory: glar-build/GLAR-4.1.0-rebuild
         run: gradle --no-daemon build --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: GLR-4.1.2-NeoForge-1.21.1
+          name: GLR-4.1.3-NeoForge-1.21.1
           path: glar-build/GLAR-4.1.0-rebuild/build/libs/*.jar
           if-no-files-found: error
