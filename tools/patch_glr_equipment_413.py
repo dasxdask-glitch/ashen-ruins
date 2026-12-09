@@ -26,7 +26,7 @@ public final class GeneralSpearItem extends TridentItem {
         if(l.addFreshEntity(shot)){if(!p.isCreative())stack.shrink(1);p.playSound(SoundEvents.TRIDENT_THROW.value(),1F,1F);}
     }
 }
-""".replace("SoundEvents.TRIDENT_THROW.value()","SoundEvents.TRIDENT_THROW"))
+""")
 p=s/"GeneralSpearProjectile.java";t=p.read_text()
 t=t.replace("private boolean charged;","private boolean charged,recoverable;")
 t=t.replace("    public void setCharged","    public void setRecoverable(boolean value){recoverable=value;}\n    private void finish(){if(recoverable&&!charged)spawnAtLocation(getItem().copy());discard();}\n    public void setCharged")
