@@ -33,10 +33,15 @@ jobs:
       - name: Verify generated voice files
         run: |
           test "$(find src/main/resources/assets/ashenruins/sounds/voice -name '*.ogg' | wc -l)" -eq 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Empress-voice-preview
+          path: src/main/resources/assets/ashenruins/sounds/voice/entrance.ogg
+          if-no-files-found: error
       - name: Compile mod
         run: gradle --no-daemon build
       - uses: actions/upload-artifact@v4
         with:
           name: Ashen-Ruins-NeoForge-1.21.1
-          path: build/libs/ashen-ruins-neoforge-1.21.1-3.5.1.jar
+          path: build/libs/ashen-ruins-neoforge-1.21.1-3.5.2.jar
           if-no-files-found: error

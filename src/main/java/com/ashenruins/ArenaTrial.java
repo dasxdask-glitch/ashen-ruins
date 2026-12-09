@@ -54,42 +54,66 @@ public final class ArenaTrial {
             }
         }
     }
-    // West upper balcony, centered opposite the east entrance ladder.
+    private static final Direction[] CARDINAL={Direction.NORTH,Direction.EAST,Direction.SOUTH,Direction.WEST};
+    private static BlockPos radial(BlockPos altar,Direction side,int distance,int lateral,int height){
+        Direction across=side.getClockWise();
+        return altar.offset(side.getStepX()*distance+across.getStepX()*lateral,height,side.getStepZ()*distance+across.getStepZ()*lateral);
+    }
+    // Generated colosseums rotate. Detect the real ladder, not a world-coordinate assumption.
+    public static Direction ladderSide(ServerLevel level,BlockPos altar){
+        for(Direction side:CARDINAL){
+            for(int d=24;d<=26;d++)for(int lateral=-1;lateral<=1;lateral++)for(int y=2;y<=14;y+=2){
+                BlockPos p=radial(altar,side,d,lateral,y);
+                if(level.hasChunkAt(p)&&level.getBlockState(p).is(Blocks.LADDER))return side;
+            }
+        }
+        return null;
+    }
+    public static boolean spectatorArea(BlockPos altar,BlockPos pos){
+        int x=Math.abs(pos.getX()-altar.getX()),z=Math.abs(pos.getZ()-altar.getZ());
+        int rad=Math.max(Math.max(x,z),(x+z+1)/2+3);
+        // All four gate axes and royal balconies are forbidden to spectators.
+        return x>=5&&z>=5&&rad>=16&&rad<=20&&x+z<=36
+            &&!(Math.abs(pos.getX()-altar.getX()-11)<=3&&Math.abs(pos.getZ()-altar.getZ()-11)<=3)
+            &&pos.getY()>=altar.getY()+2&&pos.getY()<=altar.getY()+10;
+    }
+    // Royal platform directly opposite the actual entrance, above the arch, with clear headroom.
+    // Return null while the real ladder chunks are loading; never silently place it on the altar.
     public static Vec3 throne(ServerLevel level,BlockPos altar){
-        BlockPos seat=altar.offset(-20,0,0);
-        if(!level.hasChunkAt(seat))return Vec3.atBottomCenterOf(altar.above());
-        // Remove the former diagonal throne only when its distinctive platform and crest match.
-        BlockPos old=altar.offset(11,0,11);
-        if(level.hasChunkAt(old)&&level.getBlockState(old.above(7)).is(Blocks.POLISHED_BLACKSTONE_BRICKS)&&level.getBlockState(old.offset(0,11,2)).is(Blocks.GILDED_BLACKSTONE)){
-            for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){
-                BlockPos p=old.offset(dx,7,dz);
-                if(level.getBlockState(p).is(Math.abs(dx)==2||Math.abs(dz)==2?Blocks.GILDED_BLACKSTONE:Blocks.POLISHED_BLACKSTONE_BRICKS))level.setBlock(p,Blocks.AIR.defaultBlockState(),3);
+        Direction ladder=ladderSide(level,altar);
+        if(ladder==null){
+            if(ArenaEnvironment.generatedAltar(level,altar)!=null)return null;
+            ladder=Direction.EAST;
+        }
+        Direction side=ladder.getOpposite();
+        BlockPos seat=radial(altar,side,19,0,10);
+        if(!level.hasChunkAt(seat))return null;
+        // Only remove the old platform if its distinctive constructed crest is still present.
+        BlockPos old=altar.offset(-20,0,0);
+        if(side!=Direction.WEST&&level.hasChunkAt(old)&&level.getBlockState(old.above(9)).is(Blocks.POLISHED_BLACKSTONE_BRICKS)&&level.getBlockState(old.offset(-2,13,0)).is(Blocks.GILDED_BLACKSTONE)){
+            for(int dx=-1;dx<=2;dx++)for(int dz=-3;dz<=3;dz++){
+                BlockPos p=old.offset(dx,9,dz);
+                if(level.getBlockState(p).is(Math.abs(dz)==3||dx==2?Blocks.GILDED_BLACKSTONE:Blocks.POLISHED_BLACKSTONE_BRICKS))level.setBlock(p,Blocks.AIR.defaultBlockState(),3);
             }
-            for(int dx=-2;dx<=2;dx++)for(int y=8;y<=11;y++){
-                BlockPos p=old.offset(dx,y,2);
-                if(level.getBlockState(p).is(y==11||Math.abs(dx)==2?Blocks.GILDED_BLACKSTONE:Blocks.POLISHED_BLACKSTONE_BRICKS))level.setBlock(p,Blocks.AIR.defaultBlockState(),3);
-            }
-            for(int dx:new int[]{-2,2})for(int dz:new int[]{-2,2}){
-                int ax=Math.abs(11+dx),az=Math.abs(11+dz),rad=Math.max(Math.max(ax,az),(ax+az+1)/2+3);
-                int terrain=rad>=16?Math.min(10,rad-11)-2:0;
-                for(int y=Math.max(1,terrain+1);y<7;y++){
-                    BlockPos p=old.offset(dx,y,dz);
-                    if(level.getBlockState(p).is(Blocks.POLISHED_BLACKSTONE_BRICKS))level.setBlock(p,Blocks.AIR.defaultBlockState(),3);
-                }
+            // Do not carve the original outer wall.
+        }
+        for(int d=17;d<=20;d++)for(int lateral=-3;lateral<=3;lateral++){
+            BlockPos p=radial(altar,side,d,lateral,9);
+            if(!level.hasChunkAt(p))return null;
+            if(level.getBlockState(p).isAir()){
+                if(!level.getEntitiesOfClass(Player.class,new AABB(p)).isEmpty())return null;
+                level.setBlock(p,(Math.abs(lateral)==3||d==17?Blocks.GILDED_BLACKSTONE:Blocks.POLISHED_BLACKSTONE_BRICKS).defaultBlockState(),3);
             }
         }
-        // Keep the original arch and every block below the balcony untouched.
-        for(int dx=-1;dx<=2;dx++)for(int dz=-3;dz<=3;dz++){
-            BlockPos p=seat.offset(dx,9,dz);
+        for(int lateral=-2;lateral<=2;lateral++)for(int y=10;y<=13;y++){
+            BlockPos p=radial(altar,side,21,lateral,y);
             if(level.getBlockState(p).isAir()&&level.getEntitiesOfClass(Player.class,new AABB(p)).isEmpty())
-                level.setBlock(p,(Math.abs(dz)==3||dx==2?Blocks.GILDED_BLACKSTONE:Blocks.POLISHED_BLACKSTONE_BRICKS).defaultBlockState(),3);
+                level.setBlock(p,(y==13||Math.abs(lateral)==2?Blocks.GILDED_BLACKSTONE:Blocks.POLISHED_BLACKSTONE_BRICKS).defaultBlockState(),3);
         }
-        for(int dz=-2;dz<=2;dz++)for(int y=10;y<=13;y++){
-            BlockPos p=seat.offset(-2,y,dz);
-            if(level.getBlockState(p).isAir()&&level.getEntitiesOfClass(Player.class,new AABB(p)).isEmpty())
-                level.setBlock(p,(y==13||Math.abs(dz)==2?Blocks.GILDED_BLACKSTONE:Blocks.POLISHED_BLACKSTONE_BRICKS).defaultBlockState(),3);
-        }
-        return Vec3.atBottomCenterOf(seat.above(10));
+        Vec3 center=Vec3.atBottomCenterOf(seat);
+        AABB space=new AABB(center.x-.94,center.y,center.z-.94,center.x+.94,center.y+3.9,center.z+.94);
+        if(!level.noCollision(null,space))return null;
+        return center;
     }
     private static final int[][] WAVE_ROLES={{5,2,1,3,1},{6,3,2,3,2},{7,4,2,4,3}};
     public static int waveSize(int wave){int[] roles=WAVE_ROLES[Math.max(0,Math.min(WAVE_ROLES.length-1,wave-1))];return java.util.Arrays.stream(roles).sum();}

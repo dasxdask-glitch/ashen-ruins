@@ -147,3 +147,6 @@ Three larger waves of 12, 16, 20 troops (48 total), including 34 melee troops. T
 
 ## 3.5.1 — Natural Empress voice revision
 Switches the Empress dialogue from British Kokoro bf_emma to American Kokoro af_heart, at normal speed, with only loudness normalization and no metallic echo, pitch shifting, or robotic fallback. Court praise retains bm_george. Per-line voice IDs are logged during generation for verification. Dialogue, gameplay, 750 HP, and music ducking remain unchanged. Voice quality still requires listening in game.
+
+## 3.5.2 — Court placement and audio fixes
+Detects the actual ladder direction in rotated generated arenas and places the royal balcony directly opposite it. Seats are individually anchored, restricted to four quadrant terraces, and cannot occupy cardinal throne/gate lanes. Legacy unanchored attendants are replaced automatically. Uses af_bella voice with direct per-player dialogue playback, no pitch/echo effects and stronger music ducking. A separate entrance voice preview is included in CI artifacts. If custom music files are absent, wave and boss stages use distinct vanilla Nether and dragon music events; the specific requested YouTube wave song still requires an authorized audio file. 750 HP and three-wave roster unchanged. Gameplay testing pending.
