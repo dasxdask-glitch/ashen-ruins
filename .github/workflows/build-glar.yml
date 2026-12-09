@@ -2,7 +2,7 @@ name: Build GLAR 4.1.0
 on:
   push:
     branches: [glar-4.1-rebuild]
-    paths: ['GLAR-4.1.0-Rebuild-Source.zip']
+    paths: ['GLAR-4.1.0-Rebuild-Source*.zip', '.github/workflows/build-glar.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,7 +20,7 @@ jobs:
         with:
           gradle-version: '8.12.1'
       - name: Extract GLAR project
-        run: unzip -q GLAR-4.1.0-Rebuild-Source.zip -d glar-build
+        run: unzip -q "GLAR-4.1.0-Rebuild-Source (1).zip" -d glar-build
       - name: Compile NeoForge mod
         working-directory: glar-build/GLAR-4.1.0-rebuild
         run: gradle --no-daemon build --stacktrace
